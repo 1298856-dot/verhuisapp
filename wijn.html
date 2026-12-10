@@ -695,7 +695,7 @@ svg.i{stroke-width:1.8}
       <textarea id="s_linkbox" rows="4" readonly hidden style="margin-top:10px"></textarea>
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
-      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 10-12 13:30 (foutmelding zichtbaar)</p>
+      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 10-12 14:00</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -1832,6 +1832,23 @@ function pvVanWijn(w) {
     }); });
     return r;
 }
+function pvEerder(w) {
+    var l = logAlle().filter(function (x) { return x.wijnId === w.id && x.proef; }).sort(function (a, b) { return String(b.datum).localeCompare(String(a.datum)); });
+    return l.length ? '<div class="gt">Eerder geproefd</div><div class="rijen">' + l.map(function (x) { return "<div><b>".concat(esc(nlDat(x.datum)), "</b><span>").concat(esc(x.proef), "</span></div>"); }).join('') + '</div>' : '';
+}
+// Na opslaan het open wijnscherm verversen, op hetzelfde tabblad
+function pvVers(id) {
+    var root = wide() ? $('#pane') : $('#ov'), on = root.querySelector('#dtabs button.on'), tabje = on && on.getAttribute('data-dt');
+    if (wide()) {
+        if (selId)
+            showPane(selId);
+    }
+    else if (history.state && history.state.ov === 'detail')
+        renderOv(history.state);
+    var b = tabje && root.querySelector('#dtabs [data-dt="' + tabje + '"]');
+    if (b)
+        b.click();
+}
 function proefTxt(x) { return [x.proef, x.kopen === 'ja' ? 'opnieuw kopen' : x.kopen === 'nee' ? 'niet opnieuw kopen' : ''].filter(Boolean).join(' · '); }
 function sluitLog() { var el = $('#ls'); el.classList.remove('open'); el.innerHTML = ''; el.onclick = null; el.onchange = null; el.oninput = null; }
 function openLog(w, opt) {
@@ -1876,8 +1893,7 @@ function openLog(w, opt) {
                     return [3 /*break*/, 4];
                 case 4:
                     tekenLog();
-                    if (wide() && selId)
-                        showPane(selId);
+                    pvVers(w.id);
                     return [2 /*return*/];
             }
         });
@@ -3946,7 +3962,7 @@ function detailHTML(w) {
         var _b = __read(_a, 2), t = _b[0], keys = _b[1];
         var r = keys.filter(function (k) { return w[k]; }).map(function (k) { return "<div><b>".concat(LBL[k], "</b><span>").concat((k === 'prijs' || k === 'waarde') ? '€ ' : '').concat(esc(w[k])).concat(k === 'waarde' ? waardeTag(w) : '').concat(k === 'alcohol' && !/%/.test(w[k]) ? ' %' : '', "</span></div>"); }).join('');
         return r ? "<div class=\"gt\">".concat(t, "</div><div class=\"rijen\">").concat(r, "</div>") : '';
-    }).join(''), "\n    </div>\n    <div class=\"dpane\" data-dp=\"p\" hidden>\n    ").concat((w.score || w.vivino || w.parker) ? "<div class=\"scores\">".concat([['Eigen', w.score], ['Vivino', w.vivino], ['Parker', w.parker]].map(function (_a) {
+    }).join(''), "\n    </div>\n    <div class=\"dpane\" data-dp=\"p\" hidden>\n    <button class=\"knop ik\" id=\"bProef\" type=\"button\">").concat(ico('glas'), "<span>Smaken en aroma\u2019s kiezen</span></button>\n    ").concat(pvEerder(w), "\n    ").concat((w.score || w.vivino || w.parker) ? "<div class=\"scores\">".concat([['Eigen', w.score], ['Vivino', w.vivino], ['Parker', w.parker]].map(function (_a) {
         var _b = __read(_a, 2), n = _b[0], x = _b[1];
         return "<div><b>".concat(x ? esc(x) : '–', "</b><small>").concat(n, "</small></div>");
     }).join(''), "</div>") : '', "\n    ").concat(DET.filter(function (d) { return d[0] === 'Proeven'; }).map(function (_a) {
@@ -3967,6 +3983,7 @@ function bindDetail(root, w) {
     r('#min').onclick = function () { return boekAf(w); };
     r('#plus').onclick = function () { return zetAantal(w, (w.aantal || 0) + 1); };
     r('#bLog').onclick = function () { return openLog(w); };
+    r('#bProef').onclick = function () { return openLog(w); };
     r('#bMand').onclick = function () { var aan = mandWissel(w.id); r('#bMand').innerHTML = mandIco(aan); r('#bMand').classList.toggle('on', aan); toast(aan ? 'In het mandje voor vanavond' : 'Uit het mandje', 2500); };
     var wissel = function () { return __awaiter(_this, void 0, void 0, function () {
         var prev, nu, j, gbd, bt, e_18;
@@ -4521,7 +4538,7 @@ function detailExtraHTML(w) {
     var feiten = [w.jaar, w.type, w.zoetheid].filter(Boolean);
     var rij = function (l, v) { return v ? "<div><b>".concat(l, "</b><span>").concat(esc(v), "</span></div>") : ''; };
     var geproefd = el ? "<div class=\"gt\">Geproefd</div><div class=\"rijen\">".concat(rij('Waar', w.waar)).concat(rij('Met wie', w.metwie)).concat(rij('Wanneer', nlDat(w.proefdatum))).concat(rij('Sterren', w.sterren ? sterTxt(w.sterren) : '')).concat(rij('Kenmerken', proefTxt(w))).concat(rij('Notitie', w.notitie), "</div>") : (w.notitie ? "<div class=\"gt\">Waarom op de lijst</div><div class=\"rijen\">".concat(rij('Notitie', w.notitie), "</div>") : '');
-    return "<div class=\"det\" style=\"--tc:".concat(tcol(w), "\">\n    ").concat(w.fotoId ? "<div class=\"foto big\" style=\"background-image:url('".concat(fotoUrl(w.fotoId), "')\"></div>") : '', "\n    <div class=\"gbadge\" style=\"display:block\"><span>").concat(el ? 'Elders geproefd · niet in je voorraad' : 'Op je wenslijst', "</span></div>\n    <h3>").concat(esc(w.naam), "</h3><div class=\"p\">").concat(esc(w.producent), "</div>\n    <div class=\"facts\">").concat(feiten.map(function (f, i) { return "<span class=\"fact\">".concat(i === 1 ? '<i></i>' : '').concat(esc(f), "</span>"); }).join(''), "</div>\n    ").concat(geproefd, "\n    ").concat(DET.filter(function (d) { return d[0] !== 'Aankoop & plek'; }).map(function (_a) {
+    return "<div class=\"det\" style=\"--tc:".concat(tcol(w), "\">\n    ").concat(w.fotoId ? "<div class=\"foto big\" style=\"background-image:url('".concat(fotoUrl(w.fotoId), "')\"></div>") : '', "\n    <div class=\"gbadge\" style=\"display:block\"><span>").concat(el ? 'Elders geproefd · niet in je voorraad' : 'Op je wenslijst', "</span></div>\n    <h3>").concat(esc(w.naam), "</h3><div class=\"p\">").concat(esc(w.producent), "</div>\n    <div class=\"facts\">").concat(feiten.map(function (f, i) { return "<span class=\"fact\">".concat(i === 1 ? '<i></i>' : '').concat(esc(f), "</span>"); }).join(''), "</div>\n    ").concat(geproefd, "\n    ").concat(el ? "<button class=\"knop sec ik\" id=\"bProefE\" type=\"button\">".concat(ico('glas'), "<span>Smaken en aroma\u2019s kiezen</span></button>") : '', "\n    ").concat(DET.filter(function (d) { return d[0] !== 'Aankoop & plek'; }).map(function (_a) {
         var _b = __read(_a, 2), t = _b[0], keys = _b[1];
         var r = keys.filter(function (k) { return w[k]; }).map(function (k) { return "<div><b>".concat(LBL[k], "</b><span>").concat(esc(w[k])).concat(k === 'alcohol' && !/%/.test(w[k]) ? ' %' : '', "</span></div>"); }).join('');
         return r ? "<div class=\"gt\">".concat(t, "</div><div class=\"rijen\">").concat(r, "</div>") : '';
@@ -4563,6 +4580,9 @@ function bindWens(root, w) {
 }
 function bindExtra(root, w) {
     var _this = this;
+    var pe = root.querySelector('#bProefE');
+    if (pe)
+        pe.onclick = function () { return toonForm(w); };
     var r = function (s) { return root.querySelector(s); };
     r('#bEdit').onclick = function () { return toonForm(w); };
     r('#bDel').onclick = function () { if (confirm('“' + w.naam + '” verwijderen?'))

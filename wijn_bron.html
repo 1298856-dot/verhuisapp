@@ -695,7 +695,7 @@ svg.i{stroke-width:1.8}
       <textarea id="s_linkbox" rows="4" readonly hidden style="margin-top:10px"></textarea>
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
-      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 10-12 13:30 (foutmelding zichtbaar)</p>
+      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 10-12 14:00</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -1297,6 +1297,16 @@ function pvVanWijn(w){
   }));
   return r;
 }
+function pvEerder(w){
+  const l = logAlle().filter(x => x.wijnId === w.id && x.proef).sort((a, b) => String(b.datum).localeCompare(String(a.datum)));
+  return l.length ? '<div class="gt">Eerder geproefd</div><div class="rijen">' + l.map(x => `<div><b>${esc(nlDat(x.datum))}</b><span>${esc(x.proef)}</span></div>`).join('') + '</div>' : '';
+}
+// Na opslaan het open wijnscherm verversen, op hetzelfde tabblad
+function pvVers(id){
+  const root = wide() ? $('#pane') : $('#ov'), on = root.querySelector('#dtabs button.on'), tabje = on && on.getAttribute('data-dt');
+  if(wide()){ if(selId) showPane(selId); } else if(history.state && history.state.ov === 'detail') renderOv(history.state);
+  const b = tabje && root.querySelector('#dtabs [data-dt="' + tabje + '"]'); if(b) b.click();
+}
 function proefTxt(x){ return [x.proef, x.kopen === 'ja' ? 'opnieuw kopen' : x.kopen === 'nee' ? 'niet opnieuw kopen' : ''].filter(Boolean).join(' · '); }
 function sluitLog(){ const el = $('#ls'); el.classList.remove('open'); el.innerHTML = ''; el.onclick = null; el.onchange = null; el.oninput = null; }
 function openLog(w, opt){
@@ -1320,7 +1330,7 @@ function openLog(w, opt){
     sluitLog();
     try{ const j = await api({action:'logAdd', log:l}); logboek.push(j.queued ? l : (j.log || l)); LS.set('wijn_log', JSON.stringify(logboek)); toast('In het logboek gezet'); }
     catch(e){ toast('Logboek niet opgeslagen: ' + e.message + (/Onbekende actie/.test(e.message) ? ' (werk Code.gs bij)' : ''), 6000); }
-    tekenLog(); if(wide() && selId) showPane(selId);
+    tekenLog(); pvVers(w.id);
   };
 }
 function openLogEdit(id){
@@ -2285,6 +2295,8 @@ function detailHTML(w){
     ${DET.filter(d => d[0] !== 'Proeven').map(([t, keys]) => { const r = keys.filter(k => w[k]).map(k => `<div><b>${LBL[k]}</b><span>${(k === 'prijs' || k === 'waarde') ? '€ ' : ''}${esc(w[k])}${k === 'waarde' ? waardeTag(w) : ''}${k === 'alcohol' && !/%/.test(w[k]) ? ' %' : ''}</span></div>`).join(''); return r ? `<div class="gt">${t}</div><div class="rijen">${r}</div>` : ''; }).join('')}
     </div>
     <div class="dpane" data-dp="p" hidden>
+    <button class="knop ik" id="bProef" type="button">${ico('glas')}<span>Smaken en aroma’s kiezen</span></button>
+    ${pvEerder(w)}
     ${(w.score || w.vivino || w.parker) ? `<div class="scores">${[['Eigen',w.score],['Vivino',w.vivino],['Parker',w.parker]].map(([n,x]) => `<div><b>${x ? esc(x) : '–'}</b><small>${n}</small></div>`).join('')}</div>` : ''}
     ${DET.filter(d => d[0] === 'Proeven').map(([t, keys]) => { const r = keys.filter(k => w[k]).map(k => `<div><b>${LBL[k]}</b><span>${(k === 'prijs' || k === 'waarde') ? '€ ' : ''}${esc(w[k])}${k === 'waarde' ? waardeTag(w) : ''}${k === 'alcohol' && !/%/.test(w[k]) ? ' %' : ''}</span></div>`).join(''); return r ? `<div class="gt">${t}</div><div class="rijen">${r}</div>` : ''; }).join('')}
     </div>
@@ -2317,6 +2329,7 @@ function bindDetail(root, w){
   r('#min').onclick = () => boekAf(w);
   r('#plus').onclick = () => zetAantal(w, (w.aantal || 0) + 1);
   r('#bLog').onclick = () => openLog(w);
+  r('#bProef').onclick = () => openLog(w);
   r('#bMand').onclick = () => { const aan = mandWissel(w.id); r('#bMand').innerHTML = mandIco(aan); r('#bMand').classList.toggle('on', aan); toast(aan ? 'In het mandje voor vanavond' : 'Uit het mandje', 2500); };
   const wissel = async () => {
     const prev = w.grabbelton || '', nu = isGr(w) ? '' : 'ja';
@@ -2670,6 +2683,7 @@ function detailExtraHTML(w){
     <h3>${esc(w.naam)}</h3><div class="p">${esc(w.producent)}</div>
     <div class="facts">${feiten.map((f,i) => `<span class="fact">${i === 1 ? '<i></i>' : ''}${esc(f)}</span>`).join('')}</div>
     ${geproefd}
+    ${el ? `<button class="knop sec ik" id="bProefE" type="button">${ico('glas')}<span>Smaken en aroma’s kiezen</span></button>` : ''}
     ${DET.filter(d => d[0] !== 'Aankoop & plek').map(([t, keys]) => { const r = keys.filter(k => w[k]).map(k => `<div><b>${LBL[k]}</b><span>${esc(w[k])}${k === 'alcohol' && !/%/.test(w[k]) ? ' %' : ''}</span></div>`).join(''); return r ? `<div class="gt">${t}</div><div class="rijen">${r}</div>` : ''; }).join('')}
     ${w.status === 'wens' ? `${(w.prijs || w.gekochtbij || w.waarde) ? `<div class="gt">Wenslijst</div><div class="rijen">${rij('Richtprijs', w.prijs ? '€ ' + w.prijs : '')}${rij('Waarde nu', w.waarde ? '€ ' + w.waarde + waardeTag(w) : '')}${rij('Waar te koop', w.gekochtbij)}</div>` : ''}` : ''}
     ${el ? `<button class="knop sec ik" id="bWens" style="margin-top:14px">${ico('hart')}<span>${w.wens === 'ja' ? 'Van de wenslijst halen' : 'Op de wenslijst zetten'}</span></button>` : ''}
@@ -2687,6 +2701,7 @@ function bindWens(root, w){
   };
 }
 function bindExtra(root, w){
+  const pe = root.querySelector('#bProefE'); if(pe) pe.onclick = () => toonForm(w);
   const r = s => root.querySelector(s);
   r('#bEdit').onclick = () => toonForm(w);
   r('#bDel').onclick = () => { if(confirm('“' + w.naam + '” verwijderen?')) verwijderWijn(w); };
