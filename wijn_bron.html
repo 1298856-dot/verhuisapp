@@ -438,6 +438,7 @@ svg.i{stroke-width:1.8}
 
 /* smaaklijst */
 .weg{display:none !important}
+.pvv .chip{max-width:100%;white-space:normal;text-align:left;padding-top:6px;padding-bottom:6px;line-height:1.25}
 .pv textarea.pveigen{width:100%;box-sizing:border-box}
 .pvh{border:1px solid var(--line);border-radius:12px;margin:0 0 8px;padding:0 8px;background:var(--card)}
 .pvh>summary,.pvg>summary{cursor:pointer;min-height:44px;line-height:44px;outline:0}
@@ -695,7 +696,7 @@ svg.i{stroke-width:1.8}
       <textarea id="s_linkbox" rows="4" readonly hidden style="margin-top:10px"></textarea>
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
-      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 10-12 14:00</p>
+      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 10-12 14:30</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -754,7 +755,7 @@ const DET = [
   ['Aankoop & plek', ['vak','aankoop','gekochtbij','prijs','waarde']],
   ['Proeven', ['smaak','body','zoetheid','alcohol','serveertemp','decanteren','drinkmoment','eten','opmerkingen']]
 ];
-const LBL = {zoetheid:'Zoetheid',waarde:'Waarde nu',grabbelton:'Grabbelton',naam:'Naam',producent:'Producent',jaar:'Jaar',type:'Type',stijl:'Stijl',land:'Land',regio:'Regio',druiven:'Druiven',vak:'Vak',aankoop:'Aankoop',gekochtbij:'Gekocht bij',smaak:'Smaakprofiel',body:'Body',alcohol:'Alcohol',serveertemp:'Serveertemperatuur',decanteren:'Decanteren',drinkmoment:'Drinkmoment',eten:'Eetcombinatie',drinkvanaf:'Drinken vanaf',drinktot:'Drinken tot',drinkbron:'Bron drinkvenster',drinkvenster:'Drinkvenster',prijs:'Inkoopprijs',score:'Eigen score',vivino:'Vivino',parker:'Parker',opmerkingen:'Opmerkingen'};
+const LBL = {profiel:'Aroma’s',zoetheid:'Zoetheid',waarde:'Waarde nu',grabbelton:'Grabbelton',naam:'Naam',producent:'Producent',jaar:'Jaar',type:'Type',stijl:'Stijl',land:'Land',regio:'Regio',druiven:'Druiven',vak:'Vak',aankoop:'Aankoop',gekochtbij:'Gekocht bij',smaak:'Smaakprofiel',body:'Body',alcohol:'Alcohol',serveertemp:'Serveertemperatuur',decanteren:'Decanteren',drinkmoment:'Drinkmoment',eten:'Eetcombinatie',drinkvanaf:'Drinken vanaf',drinktot:'Drinken tot',drinkbron:'Bron drinkvenster',drinkvenster:'Drinkvenster',prijs:'Inkoopprijs',score:'Eigen score',vivino:'Vivino',parker:'Parker',opmerkingen:'Opmerkingen'};
 const TCOL = {Rood:'#8a2432',Wit:'#c9bb4f',Rosé:'#e58fa0',Bubbels:'#d9a94a',Oranje:'#dc7a31',Dessert:'#a86b2c'};
 const tcol = w => TCOL[w.type] || '#8f8384';
 const IC = {
@@ -1207,6 +1208,7 @@ const PV_SCHUIF = [
 ];
 const PROEF = [['Mondgevoel',['Soepel','Rond','Stevig']],['Afdronk',['Korte afdronk','Lange afdronk']],['Oordeel',['Nog te jong','Op zijn top','Over zijn top']]];
 const PV_EIGEN = 'Eigen smaak: ';
+const PV_PROF = ['int','zuur','tan'];   // body en zoetheid staan al als eigen veld in het wijnformulier
 const proefLijst = t => String(t || '').split(/\s*,\s*/).filter(Boolean);
 // Opslag in het bestaande veld 'proef': kenmerken met komma's, de vrije tekst altijd als laatste
 function proefSplits(t){
@@ -1216,24 +1218,24 @@ function proefSplits(t){
 // Bubbels, Dessert en Oranje volgen de witte lijst; onbekend type toont alles
 function pvSoort(type){ return type === 'Rood' ? 'r' : type === 'Rosé' ? 'p' : ['Wit','Bubbels','Dessert','Oranje'].indexOf(type) >= 0 ? 'w' : ''; }
 function pvPast(kl, soort){ return !soort || (soort === 'p' ? kl.indexOf('p') > 0 : kl.charAt(0) === 'b' || kl.charAt(0) === soort); }
-function proefHTML(x, type){
-  const d = proefSplits(x && x.proef), k = x && x.kopen, over = d.tags.slice();
+function proefHTML(x, type, prof){
+  const d = proefSplits(prof ? x && x.profiel : x && x.proef), k = x && x.kopen, over = d.tags.slice();
   const neem = t => { const i = over.indexOf(t); if(i < 0) return false; over.splice(i, 1); return true; };
   const tegel = (s, gi) => `<button type="button" class="pvt ${neem(s[0]) ? 'on' : ''}" data-pt="${esc(s[0])}" data-kl="${s[1]}" style="border-top-color:${PV_TINT[gi]}">${esc(s[0])}</button>`;
   const lijst = PV_HOOFD.map((h, hi) => `<details class="pvh" ${hi === 0 ? 'open' : ''}><summary><b>${h[0]}</b> <span>${h[1]}</span><em></em></summary>` +
     SMAKEN.map((g, gi) => g[0] !== h[0] ? '' : (() => { const t = g[2].map(s => tegel(s, gi)).join(''); return `<details class="pvg" ${/pvt on/.test(t) ? 'open' : ''}><summary><i style="background:${PV_TINT[gi]}"></i>${g[1]}<em></em></summary><div class="pvts">${t}</div></details>`; })()).join('') +
     `</details>`).join('');
   const waarde = {};
-  PV_SCHUIF.forEach(q => q[2].forEach((v, i) => { if(neem(q[1] + ': ' + v)) waarde[q[0]] = i + 1; }));
-  const schuiven = PV_SCHUIF.map(q => `<div class="pvs" data-sk="${q[0]}"><div class="pvsk"><span>${q[1]}</span><b></b><button type="button" class="pvw" aria-label="${q[1]} wissen">×</button></div><input type="range" min="0" max="${q[2].length}" step="1" value="${waarde[q[0]] || 0}" aria-label="${q[1]}"><div class="pvse"><span>${q[2][0]}</span><span>${q[2][q[2].length - 1]}</span></div></div>`).join('');
-  const chips = PROEF.map(g => `<div class="lsl">${g[0]}</div><div class="ptags">${g[1].map(t => `<button type="button" class="chip ${neem(t) ? 'on' : ''}" data-pt="${esc(t)}">${esc(t)}</button>`).join('')}</div>`).join('');
+  PV_SCHUIF.filter(q => !prof || PV_PROF.indexOf(q[0]) >= 0).forEach(q => q[2].forEach((v, i) => { if(neem(q[1] + ': ' + v)) waarde[q[0]] = i + 1; }));
+  const schuiven = PV_SCHUIF.filter(q => !prof || PV_PROF.indexOf(q[0]) >= 0).map(q => `<div class="pvs" data-sk="${q[0]}"><div class="pvsk"><span>${q[1]}</span><b></b><button type="button" class="pvw" aria-label="${q[1]} wissen">×</button></div><input type="range" min="0" max="${q[2].length}" step="1" value="${waarde[q[0]] || 0}" aria-label="${q[1]}"><div class="pvse"><span>${q[2][0]}</span><span>${q[2][q[2].length - 1]}</span></div></div>`).join('');
+  const chips = (prof ? [] : PROEF).map(g => `<div class="lsl">${g[0]}</div><div class="ptags">${g[1].map(t => `<button type="button" class="chip ${neem(t) ? 'on' : ''}" data-pt="${esc(t)}">${esc(t)}</button>`).join('')}</div>`).join('');
   // eerder vastgelegde kenmerken die niet in de lijst staan blijven bewaard
   const oud = over.length ? `<div class="lsl">Eerder vastgelegd</div><div class="ptags">${over.map(t => `<button type="button" class="chip on" data-pt="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : '';
   return `<div class="pv" data-type="${esc(type || '')}">
-    <div class="lsl">Eigen smaaknotitie</div><textarea class="pveigen" rows="2" placeholder="Wat proef of ruik je? Vrij in te vullen" aria-label="Eigen smaaknotitie">${esc(d.eigen)}</textarea>
+    <div class="lsl">${prof ? 'Eigen aanvulling' : 'Eigen smaaknotitie'}</div><textarea class="pveigen" rows="2" placeholder="${prof ? 'Wat verwacht je nog meer?' : 'Wat proef of ruik je? Vrij in te vullen'}" aria-label="${prof ? 'Eigen aanvulling' : 'Eigen smaaknotitie'}">${esc(d.eigen)}</textarea>
     <div class="lsl">Aroma's en smaken</div><div class="pvgk"></div><div class="pvlijst">${lijst}</div><button type="button" class="pvalles"></button>
     ${oud}<div class="lsl">Structuur</div>${schuiven}${chips}</div>`
-    + `<div class="lsl">Opnieuw kopen?</div><div class="ptags" id="lsKopen"><button type="button" class="chip ${k === 'ja' ? 'on' : ''}" data-kp="ja">Ja</button><button type="button" class="chip ${k === 'nee' ? 'on' : ''}" data-kp="nee">Nee</button></div>`;
+    + (prof ? '' : `<div class="lsl">Opnieuw kopen?</div><div class="ptags" id="lsKopen"><button type="button" class="chip ${k === 'ja' ? 'on' : ''}" data-kp="ja">Ja</button><button type="button" class="chip ${k === 'nee' ? 'on' : ''}" data-kp="nee">Nee</button></div>`);
 }
 function pvBij(box){
   const soort = box.getAttribute('data-alles') ? '' : pvSoort(box.getAttribute('data-type'));
@@ -1274,28 +1276,61 @@ function proefBind(el){
 function proefLees(el){
   const k = el.querySelector('[data-kp].on'), box = el.querySelector('.pv');
   const tags = Array.prototype.map.call(box.querySelectorAll('[data-pt].on'), b => b.getAttribute('data-pt'));
-  PV_SCHUIF.forEach(q => { const v = +box.querySelector('.pvs[data-sk="' + q[0] + '"] input').value; if(v) tags.push(q[1] + ': ' + q[2][v - 1]); });
+  PV_SCHUIF.forEach(q => { const i = box.querySelector('.pvs[data-sk="' + q[0] + '"] input'), v = i ? +i.value : 0; if(v) tags.push(q[1] + ': ' + q[2][v - 1]); });
   const eigen = box.querySelector('.pveigen').value.replace(/\s+/g, ' ').trim();
   if(eigen) tags.push(PV_EIGEN + eigen);
   return {proef: tags.join(', '), kopen: k ? k.getAttribute('data-kp') : ''};
 }
 // Kleurfilter volgt het typeveld in het formulier 'Elders geproefd'
 function pvTypeVolg(){
-  const box = document.querySelector('#elProef .pv'), sel = document.getElementById('f_type');
-  if(box && sel && box.getAttribute('data-type') !== sel.value){ box.setAttribute('data-type', sel.value); box.removeAttribute('data-alles'); pvBij(box); }
+  const sel = document.getElementById('f_type'); if(!sel) return;
+  document.querySelectorAll('#elProef .pv, #fProfiel .pv').forEach(box => {
+    if(box.getAttribute('data-type') !== sel.value){ box.setAttribute('data-type', sel.value); box.removeAttribute('data-alles'); pvBij(box); }
+  });
 }
 document.addEventListener('click', pvTypeVolg); document.addEventListener('change', pvTypeVolg);
 // ---- Kiezen: wat is er bij een wijn geproefd ----
-function pvVanWijn(w){
-  const l = logboek.filter(x => x.wijnId === w.id).map(x => ({d: String(x.datum || ''), p: x.proef}));
-  if(w.proef) l.push({d: String(w.proefdatum || ''), p: w.proef});
-  l.sort((a, b) => b.d.localeCompare(a.d));
+function pvUit(teksten){
   const r = {groep: {}, tan: '', zuur: ''};
-  l.forEach(x => proefSplits(x.p).tags.forEach(t => {
+  teksten.forEach(p => proefSplits(p).tags.forEach(t => {
     SMAKEN.forEach(g => { if(g[2].some(s => s[0] === t)) r.groep[g[1]] = 1; });
     [['tan','Tannine: '],['zuur','Zuur: ']].forEach(z => { if(!r[z[0]] && t.indexOf(z[1]) === 0){ const i = PV_VIJF.indexOf(t.slice(z[1].length)); if(i >= 0) r[z[0]] = i < 2 ? 'Laag' : i === 2 ? 'Midden' : 'Hoog'; } });
   }));
   return r;
+}
+function pvVanWijn(w){
+  const l = logboek.filter(x => x.wijnId === w.id).map(x => ({d: String(x.datum || ''), p: x.proef}));
+  if(w.proef) l.push({d: String(w.proefdatum || ''), p: w.proef});
+  l.sort((a, b) => b.d.localeCompare(a.d));
+  const g = pvUit(l.map(x => x.p)), v = pvUit([w.profiel]);
+  const gg = Object.keys(g.groep).length > 0;
+  return {groep: gg ? g.groep : v.groep, tan: g.tan || v.tan, zuur: g.zuur || v.zuur,
+    bron: {groep: gg ? 'geproefd' : 'verwacht', tan: g.tan ? 'geproefd' : 'verwacht', zuur: g.zuur ? 'geproefd' : 'verwacht'}};
+}
+// Waar komt de treffer in Kiezen vandaan
+function pvBronTxt(w){
+  const p = pvVanWijn(w), s = {};
+  ['groep','tan','zuur'].forEach(k => { if(kz[k].size) s[p.bron[k]] = 1; });
+  return Object.keys(s).sort().join(' en ');
+}
+// ---- Verwacht profiel: voorstel van Claude ----
+const pvPlat = t => String(t == null ? '' : t).toLowerCase().replace(/\s+/g, ' ').trim();
+function pvSchaal(k, v){
+  const q = PV_SCHUIF.find(z => z[0] === k), EN = {low:'laag', high:'hoog', light:'licht', pronounced:'uitgesproken', 'medium minus':'medium(-)', 'medium plus':'medium(+)', 'medium-':'medium(-)', 'medium+':'medium(+)'};
+  const t = pvPlat(v).replace(/\s+\(/, '('), n = EN[t] || t;
+  return q[2].indexOf(n) >= 0 ? q[1] + ': ' + n : '';
+}
+function pvVoorstel(raw){
+  const namen = {}; SMAKEN.forEach(g => g[2].forEach(s => { namen[pvPlat(s[0])] = s[0]; }));
+  const lijst = x => (Array.isArray(x) ? x : String(x || '').split(/[,;]/)).map(lkClean).filter(Boolean);
+  const tags = [], overig = [];
+  lijst(raw.aromas).forEach(a => { const n = namen[pvPlat(a)]; if(!n) overig.push(a); else if(tags.indexOf(n) < 0) tags.push(n); });
+  lijst(raw.aromas_overig).forEach(a => { const n = namen[pvPlat(a)]; if(n){ if(tags.indexOf(n) < 0) tags.push(n); } else overig.push(a); });
+  [['zuur','zuur'],['tan','tannine'],['int','aroma_intensiteit']].forEach(z => { const t = lkClean(raw[z[1]]); if(t){ const r = pvSchaal(z[0], t); if(r) tags.push(r); } });
+  return {tags: tags, overig: overig.join(', ').slice(0, 200)};
+}
+function pvVerwachtHTML(w){
+  return w.profiel ? `<div class="gt">Verwacht (smaakprofiel)</div><div class="rijen"><div><b>Profiel</b><span>${esc(w.profiel)}</span></div></div>` : '';
 }
 function pvEerder(w){
   const l = logAlle().filter(x => x.wijnId === w.id && x.proef).sort((a, b) => String(b.datum).localeCompare(String(a.datum)));
@@ -1668,8 +1703,8 @@ function tekenKies(){
   const groepen = SMAKEN.map(g => g[1]).filter(g => telG[g] || kz.groep.has(g)).map(g => [g, g + ' (' + (telG[g] || 0) + ')']);
   const niv = (k, t) => (geproefd.some(p => p[k]) || kz[k].size) ? grp(t, k, [['Laag'],['Midden'],['Hoog']]) : '';
   const proefH = `<details class="kzm kzp1" ${np || kzProefOpen ? 'open' : ''}><summary>Smaak en structuur${np ? ' (' + np + ')' : ''}</summary>` +
-    (groepen.length || niv('tan', '') || niv('zuur', '') ? (groepen.length ? grp('Smaakgroep', 'groep', groepen) : '') + niv('tan', 'Tannine') + niv('zuur', 'Zuur') + '<div class="kzh">Op basis van je eigen proefnotities.</div>'
-      : '<div class="kzh">Nog niets vastgelegd. Kies smaken bij Beoordelen, dan kun je hier filteren.</div>') + '</details>';
+    (groepen.length || niv('tan', '') || niv('zuur', '') ? (groepen.length ? grp('Smaakgroep', 'groep', groepen) : '') + niv('tan', 'Tannine') + niv('zuur', 'Zuur') + '<div class="kzh">Je eigen proefnotitie gaat voor, anders het verwachte profiel.</div>'
+      : '<div class="kzh">Nog niets vastgelegd. Kies smaken bij de wijn of bij Beoordelen, dan kun je hier filteren.</div>') + '</details>';
   $('#kzf').innerHTML =
     grp(ico('kies') + 'Eten', 'eten', KZ_ETEN.map(x => [x[0]]), '', 1) +
     grp(ico('drink') + 'Moment', 'mom', KZ_MOM.map(x => [x[0]]), '', 1) +
@@ -1688,7 +1723,7 @@ function tekenKies(){
   }
   if(np){
     const zonderP = act().filter(w => w.aantal > 0 && !Object.keys(pvVanWijn(w).groep).length && !pvVanWijn(w).tan && !pvVanWijn(w).zuur).length;
-    if(zonderP) hints.push(zonderP + ' zonder proefnotitie tellen niet mee');
+    if(zonderP) hints.push(zonderP + ' zonder smaakgegevens tellen niet mee');
   }
   const pick = kz.pick && l.find(w => w.id === kz.pick);
   $('#kzr').innerHTML = !actief ? '' :
@@ -1710,7 +1745,8 @@ function kzExtra(w, groot){
   } else reden = [b ? b + (w.body ? '' : '*') : '', w.alcohol && String(w.alcohol).replace('.', ',').replace(/\s*%?$/, '') + ' %', stl].filter(Boolean).join(' · ');
   const dec = String(w.decanteren || ''), temp = w.serveertemp || TYPE_TEMP[w.type] || '', tips = [temp ? 'Serveren ' + temp : '', dec && !/^nee/i.test(dec) ? 'Decanteren ' + dec.replace(/^ja,\s*/i, '') : ''].filter(Boolean).join(' · ');
   const aan = mandGet().ids.indexOf(w.id) >= 0;
-  return (reden ? `<div class="kzx"><b>${esc(reden)}</b></div>` : '') + (tips ? `<div class="kzx" style="color:var(--muted)">${esc(tips)}</div>` : '') + `<button type="button" class="knop sec kzm2" data-kzm="${esc(w.id)}" style="margin:8px 0 0;min-height:40px">${aan ? 'In mandje ✓' : 'Dit drinken we'}</button>`;
+  const pb = pvBronTxt(w);
+  return (pb ? `<div class="kzx pvb">Smaak: ${pb}</div>` : '') + (reden ? `<div class="kzx"><b>${esc(reden)}</b></div>` : '') + (tips ? `<div class="kzx" style="color:var(--muted)">${esc(tips)}</div>` : '') + `<button type="button" class="knop sec kzm2" data-kzm="${esc(w.id)}" style="margin:8px 0 0;min-height:40px">${aan ? 'In mandje ✓' : 'Dit drinken we'}</button>`;
 }
 function nogBeoordelen(){ const m = mandGet(); return m.ids.map(id => wines.find(w => w.id === id)).filter(w => w && w.aantal > 0 && !isGr(w) && !isHist(w) && m.dt[w.id] && m.dt[w.id] < m.d); }
 function tekenBeoord(){
@@ -2296,6 +2332,7 @@ function detailHTML(w){
     </div>
     <div class="dpane" data-dp="p" hidden>
     <button class="knop ik" id="bProef" type="button">${ico('glas')}<span>Smaken en aroma’s kiezen</span></button>
+    ${pvVerwachtHTML(w)}
     ${pvEerder(w)}
     ${(w.score || w.vivino || w.parker) ? `<div class="scores">${[['Eigen',w.score],['Vivino',w.vivino],['Parker',w.parker]].map(([n,x]) => `<div><b>${x ? esc(x) : '–'}</b><small>${n}</small></div>`).join('')}</div>` : ''}
     ${DET.filter(d => d[0] === 'Proeven').map(([t, keys]) => { const r = keys.filter(k => w[k]).map(k => `<div><b>${LBL[k]}</b><span>${(k === 'prijs' || k === 'waarde') ? '€ ' : ''}${esc(w[k])}${k === 'waarde' ? waardeTag(w) : ''}${k === 'alcohol' && !/%/.test(w[k]) ? ' %' : ''}</span></div>`).join(''); return r ? `<div class="gt">${t}</div><div class="rijen">${r}</div>` : ''; }).join('')}
@@ -2511,7 +2548,7 @@ function lkNormaliseer(o, ctx){
   // Feiten zonder bron in een nieuw-formaat antwoord: laag vertrouwen
   if(nieuw) LK_FEITEN.forEach(k => { if(vals[k] && !bronnen[k]){ zk[k] = 'laag'; bronnen[k] = ''; } });
   const nietGevonden = (Array.isArray(raw.niet_gevonden) ? raw.niet_gevonden : []).map(x => ak(lkClean(x))).filter(Boolean);
-  return {vals, bronnen, zk, herkenning, warn: W, nietGevonden, nieuwFormaat: nieuw};
+  return {profiel: pvVoorstel(raw), vals, bronnen, zk, herkenning, warn: W, nietGevonden, nieuwFormaat: nieuw};
 }
 
 // Voegt/vervangt de regel "Bronnen dd-mm-jjjj: veld: bron; veld: bron" in opmerkingen, zonder dubbelen.
@@ -2543,7 +2580,7 @@ function lkTermen(land){
 }
 
 // c: {naam, producent, jaar, land, bekend:'tekst', leeg:'tekst', venster:'geen'|'inschatting'|'bron', datum}
-const LK_PV = '2026-12-09';
+const LK_PV = '2026-12-10';
 function lkPrompt(c){
   const wijn = c.naam || c.producent ? [c.naam, c.producent && c.producent !== c.naam ? 'van ' + c.producent : '', c.jaar ? 'jaargang ' + c.jaar : ''].filter(Boolean).join(' ') : '(naam onbekend: zie de foto van het etiket die ik meestuur)';
   const termen = lkTermen(c.land);
@@ -2595,6 +2632,9 @@ function lkPrompt(c){
   L.push('• vivino: alleen een score die je werkelijk op een Vivino-pagina hebt gezien (bv. 4.1). Kun je Vivino niet lezen: leeg. parker: alleen een bestaande Parker/Wine Advocate-score voor deze wijn en jaargang; de meeste wijnen hebben die niet, dan leeg.');
   L.push('• waarde: actuele gangbare consumentenprijs per fles in euro (getal), alleen als je die in een webshop of op Wine-Searcher zag; anders leeg. Dit is de waarde nu, niet de aankoopprijs.');
   L.push('• zoetheid: precies Droog / Halfdroog / Zoet / Zeer zoet, uitsluitend als een bron het zegt (bv. droog, off-dry, doux, liquoreux). Geen uitspraak: leeg.');
+  L.push('• aromas: lijst met aroma’s en smaken die in een proefnotitie van producent, importeur of criticus van deze wijn staan (bij voorkeur deze jaargang). Gebruik uitsluitend deze namen, letterlijk: ' + SMAKEN.map(g => g[1] + ': ' + g[2].map(s => s[0]).join(', ')).join(' | ') + '.');
+  L.push('   – Vertaal een term uit een andere taal alleen als de betekenis dezelfde is (cassis = Zwarte bes). Past een genoemde term niet in de lijst, zet die dan in aromas_overig. Leid nooit iets af uit druif, streek, kleur of je eigen kennis. Geen proefnotitie gevonden: laat aromas leeg.');
+  L.push('• zuur en tannine: laag / medium(-) / medium / medium(+) / hoog. aroma_intensiteit: licht / medium(-) / medium / medium(+) / uitgesproken. Alleen invullen als een bron het zegt.');
   L.push('• opmerkingen: hooguit 2 korte zinnen, alleen wat ik moet weten: tegenstrijdige bronnen, een andere jaargang als bron, een oude jaargang, twijfel over de wijn. Geen reclametekst.');
   L.push('');
   L.push('STAP 6 – CONTROLEER VOOR JE ANTWOORDT');
@@ -2604,7 +2644,7 @@ function lkPrompt(c){
   L.push('• Liever een leeg veld dan een gok.');
   L.push('');
   L.push('ANTWOORD met alleen dit ene JSON-object, zonder tekst ervoor of erna. Laat sleutels die je niet weet leeg ("").');
-  L.push('{"herkenning":"zeker | waarschijnlijk | onzeker","naam":"","jaar":"","producent":"","land":"","regio":"","druiven":"","type":"","stijl":"","smaak":"","body":"","zoetheid":"","drinkmoment":"","eten":"","alcohol":"","serveertemp":"","decanteren":"","drinkvanaf":"","drinktot":"","drinkbron":"","vivino":"","parker":"","waarde":"","opmerkingen":"",');
+  L.push('{"herkenning":"zeker | waarschijnlijk | onzeker","naam":"","jaar":"","producent":"","land":"","regio":"","druiven":"","type":"","stijl":"","smaak":"","body":"","zoetheid":"","drinkmoment":"","eten":"","alcohol":"","serveertemp":"","decanteren":"","drinkvanaf":"","drinktot":"","drinkbron":"","vivino":"","parker":"","waarde":"","opmerkingen":"","aromas":[],"aromas_overig":[],"zuur":"","tannine":"","aroma_intensiteit":"",');
   L.push(' "bronnen":{"alcohol":"producentfiche domein.com","druiven":"webshop naam"},');
   L.push(' "zekerheid":{"alcohol":"hoog | middel | laag"},');
   L.push(' "niet_gevonden":["body","vivino"]}');
@@ -2683,6 +2723,7 @@ function detailExtraHTML(w){
     <h3>${esc(w.naam)}</h3><div class="p">${esc(w.producent)}</div>
     <div class="facts">${feiten.map((f,i) => `<span class="fact">${i === 1 ? '<i></i>' : ''}${esc(f)}</span>`).join('')}</div>
     ${geproefd}
+    ${el ? '' : pvVerwachtHTML(w)}
     ${el ? `<button class="knop sec ik" id="bProefE" type="button">${ico('glas')}<span>Smaken en aroma’s kiezen</span></button>` : ''}
     ${DET.filter(d => d[0] !== 'Aankoop & plek').map(([t, keys]) => { const r = keys.filter(k => w[k]).map(k => `<div><b>${LBL[k]}</b><span>${esc(w[k])}${k === 'alcohol' && !/%/.test(w[k]) ? ' %' : ''}</span></div>`).join(''); return r ? `<div class="gt">${t}</div><div class="rijen">${r}</div>` : ''; }).join('')}
     ${w.status === 'wens' ? `${(w.prijs || w.gekochtbij || w.waarde) ? `<div class="gt">Wenslijst</div><div class="rijen">${rij('Richtprijs', w.prijs ? '€ ' + w.prijs : '')}${rij('Waarde nu', w.waarde ? '€ ' + w.waarde + waardeTag(w) : '')}${rij('Waar te koop', w.gekochtbij)}</div>` : ''}` : ''}
@@ -2852,13 +2893,14 @@ function showForm(w, md){
     keys.forEach(k => { const x = veld(FM[k], w); if(x.half){ buf += x.html; if(++pend === 2){ flush(); pend = 0; } } else { flush(); pend = 0; inner += x.html; } });
     flush();
     html += `<details class="sec" ${open || (heeft && titel !== 'Meer details') ? 'open' : ''}><summary>${titel}</summary><div class="in">${inner}</div></details>`;
-    if(gi === 0) html += geprHTML;
+    if(gi === 0){ html += geprHTML; if(mode !== 'elders') html += `<details class="sec" id="fProfiel" ${w.profiel ? 'open' : ''}><summary>Smaakprofiel (verwacht)</summary><div class="in"><div class="klein">Wat je van deze wijn verwacht. Wat je zelf proeft, leg je vast bij Proeven.</div><div id="fProfielIn">${proefHTML(w, w.type, true)}</div></div></details>`; }
   });
   html += `<div class="savebar"><button class="knop" id="bSave">${nieuw && !mode ? 'Wijn toevoegen' : 'Opslaan'}</button></div>`;
   openOv(nieuw ? (mode === 'elders' ? 'Elders geproefd' : mode === 'wens' ? 'Op de wenslijst' : 'Nieuwe wijn') : 'Bewerken', html, '');
   if(mode === 'elders'){ proefBind($('#elProef')); $('#elStars').onclick = e => { const b = e.target.closest('button'); if(!b) return; const aan = b.classList.contains('on') && !b.nextElementSibling.classList.contains('on'); const n = aan ? 0 : +b.dataset.s; Array.prototype.forEach.call($('#elStars').children, q => q.classList.toggle('on', +q.dataset.s <= n)); }; }
 
   segBind($('#ov'));
+  if($('#fProfielIn')) proefBind($('#fProfielIn'));
   $('#fotoBox').onclick = () => $('#fotoIn').click();
   $('#fotoIn').onchange = async e => {
     const file = e.target.files[0]; e.target.value = ''; if(!file) return;
@@ -2988,7 +3030,43 @@ function showForm(w, md){
       R.querySelector('#lkRows').appendChild(row);
     });
     resten();
+    pvTypeVolg();
+    if($('#fProfielIn') && (N.profiel.tags.length || N.profiel.overig)) voorstel(N);
     toast((gevuld.length ? gevuld.length + ' velden ingevuld' : 'Niets automatisch ingevuld') + (check.length ? ' · ' + check.length + ' om te controleren' : ''), 3500);
+  };
+  // Niets komt in het profiel zonder 'Overnemen'
+  const voorstel = N => {
+    const nu = proefSplits(proefLees($('#fProfielIn')).proef), kop = t => t.indexOf(': ') > 0 ? t.slice(0, t.indexOf(': ')) : '';
+    const bron = N.bronnen.aromas || N.bronnen.profiel || '', zk = N.zk.aromas || N.zk.profiel || '';
+    const aan = N.herkenning !== 'onzeker' && zk !== 'laag' && !!bron;
+    const nieuw = N.profiel.tags.filter(t => nu.tags.indexOf(t) < 0);
+    const overig = N.profiel.overig && nu.eigen.indexOf(N.profiel.overig) < 0 ? N.profiel.overig : '';
+    if(!nieuw.length && !overig) return;
+    const row = document.createElement('div'); row.className = 'rv pvv';
+    row.innerHTML = `<b>Voorstel smaken en aroma’s</b><div class="bron">${esc([bron ? 'bron: ' + bron : 'geen bron opgegeven', zk ? 'zekerheid: ' + zk : ''].filter(Boolean).join(' · '))}</div><div class="klein">Tik om aan of uit te zetten.</div><div class="ptags">` +
+      nieuw.map(t => { const bestaat = kop(t) && nu.tags.find(o => kop(o) === kop(t)); return `<button type="button" class="chip ${aan && !bestaat ? 'on' : ''}" data-vs="${esc(t)}">${esc(t)}${bestaat ? ' (nu ' + esc(bestaat.slice(bestaat.indexOf(': ') + 2)) + ')' : ''}</button>`; }).join('') +
+      (overig ? `<button type="button" class="chip ${aan ? 'on' : ''}" data-vs="" data-eigen="1">Eigen aanvulling: ${esc(overig)}</button>` : '') +
+      `</div><div class="rvb"><button type="button" data-a="rep">Overnemen</button><button type="button" data-a="skip">Negeren</button></div>`;
+    row.onclick = e => {
+      const c = e.target.closest('.chip'); if(c){ c.classList.toggle('on'); return; }
+      const act = e.target.getAttribute('data-a'); if(!act) return;
+      if(act === 'rep'){
+        const nu2 = proefSplits(proefLees($('#fProfielIn')).proef);
+        let tags = nu2.tags.slice(), eigen = nu2.eigen, n = 0;
+        row.querySelectorAll('.chip.on').forEach(b => {
+          n++;
+          if(b.getAttribute('data-eigen')){ eigen = [eigen, overig].filter(Boolean).join(', '); return; }
+          const t = b.getAttribute('data-vs'); if(kop(t)) tags = tags.filter(o => kop(o) !== kop(t)); tags.push(t);
+        });
+        if(n){
+          const type = val('type'); if(eigen) tags.push(PV_EIGEN + eigen);
+          $('#fProfielIn').innerHTML = proefHTML({profiel: tags.join(', ')}, type, true); proefBind($('#fProfielIn'));
+          $('#fProfiel').open = true; applied.profiel = bron; syncBron();
+        }
+      }
+      row.remove();
+    };
+    R.querySelector('#lkRows').appendChild(row);
   };
   $('#bSave').onclick = async () => {
     const x = {};
@@ -3003,6 +3081,7 @@ function showForm(w, md){
         x.wens = $('#f_wens').checked ? 'ja' : '';
       }
     }
+    if($('#fProfielIn')) x.profiel = proefLees($('#fProfielIn')).proef;
     if(!x.naam){ toast('Naam is verplicht'); const d = $('#f_naam').closest('details'); d.open = true; $('#f_naam').focus(); return; }
     if(!mode && x.aantal !== undefined) x.aantal = Number(x.aantal) || 0;
     if(x.waarde !== undefined && String(x.waarde) !== String(w.waarde || '')) x.waardedatum = x.waarde ? dagStr() : '';
@@ -3018,6 +3097,7 @@ function showForm(w, md){
           btn.disabled = true; btn.textContent = 'Opslaan …';
           const y = {id: dub.id, status: '', wens: '', aantal: plus0}, lgDub = elderLogVan(dub);
           F.forEach(f => { if(x[f.k] && f.k !== 'aantal') y[f.k] = x[f.k]; });
+          if(x.profiel) y.profiel = x.profiel;
           try{
             const j = await api({action:'save', wijn:y, foto: fotoData ? fotoData.split(',')[1] : undefined});
             const i0 = wines.findIndex(z => z.id === dub.id); if(i0 >= 0 && j.wijn) wines[i0] = j.wijn; else Object.assign(dub, y);
@@ -3055,6 +3135,7 @@ function showForm(w, md){
       LS.set('wijn_cache', JSON.stringify(wines));
       const id = j.wijn.id; teken();
       const kwijt = F.filter(f => x[f.k] && !j.wijn[f.k]).map(f => f.l);
+      if(x.profiel && !j.wijn.profiel) kwijt.push('Smaakprofiel (verwacht)');
       if(mode && !j.wijn.status){ toast('Werk Code.gs bij en implementeer een nieuwe versie: deze wijn komt anders in je voorraad te staan.', 12000); }
       if(kwijt.length) toast('Let op: niet opgeslagen door de Sheet: ' + kwijt.join(', ') + '. Werk Code.gs bij en implementeer een nieuwe versie.', 9000);
       else if(!(mode && !j.wijn.status)) toast(nieuw ? (mode === 'wens' ? 'Op de wenslijst gezet' : mode === 'elders' ? 'Elders geproefd toegevoegd' : 'Toegevoegd') : 'Opgeslagen');
