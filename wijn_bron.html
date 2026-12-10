@@ -484,6 +484,11 @@ button.gmeer{display:block;width:100%;min-height:40px;border:0;background:transp
 button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--brand);border-radius:17px;background:transparent;color:var(--brand);font-family:inherit;font-weight:600;font-size:calc(15px*var(--fs));cursor:pointer}
 .lrs{border-top:1px solid var(--line)}.lrs>summary{min-height:44px;line-height:44px;font-weight:700;color:var(--brand);cursor:pointer}.lr{margin:0 0 12px}.lr h4{margin:6px 0 2px;font-size:calc(17px*var(--fs))}.lr p{margin:2px 0;font-size:calc(15px*var(--fs));line-height:1.4}
 .lkbw a{word-break:break-all}
+.cseg button{font-size:calc(15px*var(--fs))}
+.gerecht .gst{display:flex;align-items:center;border-top:1px solid var(--line);padding-top:10px;margin:10px 2px 7px;color:var(--text);font-size:calc(16px*var(--fs))}
+.gerecht .gst small{margin-left:auto;font-weight:400;color:var(--muted);font-size:calc(13px*var(--fs))}
+.gerecht .gnr{display:inline-block;width:22px;height:22px;line-height:22px;margin-right:8px;border-radius:11px;background:var(--brand);color:#fff;text-align:center;font-size:13px;font-weight:700}
+.ztk{margin-top:8px}.ztk .chip{min-height:40px;margin:0 6px 0 0;padding:0 12px;font-size:calc(15px*var(--fs))}
 /* BEGIN-OUD */
 .nogap .top>*+*{margin-left:10px}
 .nogap .top>i:first-child,.nogap .top>svg:first-child{margin-right:10px}
@@ -714,7 +719,7 @@ button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--b
       <textarea id="s_linkbox" rows="4" readonly hidden style="margin-top:10px"></textarea>
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
-      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 10-12 16:45</p>
+      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 10-12 17:30</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -1336,7 +1341,7 @@ function pvVanWijn(w){
 // Waar komt de treffer in Kiezen vandaan
 function pvBronTxt(w){
   const p = pvVanWijn(w), s = {};
-  ['groep','tan','zuur'].forEach(k => { if(kz[k].size) s[p.bron[k]] = 1; });
+  ['groep','tan'].forEach(k => { if(kz[k].size) s[p.bron[k]] = 1; });
   return Object.keys(s).sort().join(' en ');
 }
 // ---- Verwacht profiel: voorstel van Claude ----
@@ -1640,7 +1645,7 @@ const KZ_MOM = [
 ];
 const KZ_STAT = [['klaar','Drinkbaar',['laatste','piek','nu','beter']],['opdrinken','Eerst opdrinken',['laatste','over']],['piek','Op dronk',['piek','nu']],['alles','Alles',null]];
 const KZ_RANG = {over:0, laatste:1, piek:2, nu:3, beter:4, bewaren:5};
-const kzNieuw = () => ({saus:new Set(), ber:new Set(), meer:{}, eten:new Set(), mom:new Set(), type:new Set(), body:new Set(), smaak:new Set(), groep:new Set(), tan:new Set(), zuur:new Set(), stat:'klaar', q:'', pick:null});
+const kzNieuw = () => ({saus:new Set(), ber:new Set(), meer:{}, eten:new Set(), type:new Set(), land:new Set(), druif:new Set(), body:new Set(), zoet:new Set(), prijs:new Set(), groep:new Set(), tan:new Set(), stat:'klaar', q:'', pick:null});
 let kzProefOpen = false;
 let kz = kzNieuw();
 const kf = {type:new Set(), zoet:new Set(), body:new Set(), smaak:new Set(), mom:new Set(), eten:new Set()};
@@ -1687,6 +1692,29 @@ function bodyVan(w){
   if(/(^|[^a-z])(licht|delicaat|sprankel|knisper)/.test(t) || (alc && alc <= 12.5)) return 'Licht';
   return 'Middel';
 }
+const DRUIF_SYN = {'garnacha':'Grenache / Garnacha','grenache':'Grenache / Garnacha','syrah':'Syrah / Shiraz','shiraz':'Syrah / Shiraz','pinot gris':'Pinot Gris / Grigio','pinot grigio':'Pinot Gris / Grigio','viura':'Viura / Macabeo','macabeo':'Viura / Macabeo','garnacha blanca':'Grenache blanc','grenache blanc':'Grenache blanc','corvina veronese':'Corvina','tinta del pais':'Tempranillo','tinto fino':'Tempranillo'};
+function druivenVan(w){
+  const uit = [];
+  String(w.druiven || '').replace(/\([^)]*\)/g, '').replace(/\d+\s*%/g, '').split(/\s*(?:,|\/|\+|&|;| en )\s*/).forEach(d => {
+    d = d.trim(); if(!d) return;
+    const n = DRUIF_SYN[d.toLowerCase()] || d.charAt(0).toUpperCase() + d.slice(1);
+    if(uit.indexOf(n) < 0) uit.push(n);
+  });
+  return uit;
+}
+const KZ_PRIJS = [['a','Onder € 10'],['b','€ 10 t/m 20'],['c','Boven € 20']];
+function prijsKlasse(w){
+  const p = parseFloat(String(w.waarde || w.prijs || '').replace(/[^0-9.,]/g, '').replace(',', '.'));
+  return !p ? '' : p < 10 ? 'a' : p <= 20 ? 'b' : 'c';
+}
+const KZ_TEST = {
+  type: (w, v) => w.type === v,
+  land: (w, v) => String(w.land || '').trim() === v,
+  druif: (w, v) => druivenVan(w).indexOf(v) >= 0,
+  body: (w, v) => bodyVan(w) === v,
+  zoet: (w, v) => String(w.zoetheid || '') === v,
+  prijs: (w, v) => prijsKlasse(w) === v
+};
 function kzToggle(g, v){
   if(g === 'stat') kz.stat = v;
   else { const s = kz[g]; if(s.has(v)) s.delete(v); else { if(g === 'eten' || g === 'ber') s.clear(); if(g === 'saus' && (v === 'Mild pittig' || v === 'Heet')){ s.delete('Mild pittig'); s.delete('Heet'); } s.add(v); } kz.meer = {}; }
@@ -1697,16 +1725,11 @@ function kzLijst(negeerStatus){
   const words = kz.q.toLowerCase().split(/\s+/).filter(Boolean), stat = KZ_STAT.find(x => x[0] === kz.stat)[2];
   return act().filter(w => {
     if(!(w.aantal > 0)) return false;
-    const mom = String(w.drinkmoment||'').toLowerCase();
-    if(kz.mom.size && ![...kz.mom].some(k => kzHit(mom, KZ_MOM.find(x => x[0] === k)[1]))) return false;
-    if(kz.type.size && !kz.type.has(w.type)) return false;
-    if(kz.body.size && !kz.body.has(bodyVan(w))) return false;
-    if(kz.smaak.size && !Array.from(kz.smaak).some(t => smaakHit(w, t))) return false;
-    if(kz.groep.size || kz.tan.size || kz.zuur.size){
+    if(Object.keys(KZ_TEST).some(g => kz[g].size && !Array.from(kz[g]).some(v => KZ_TEST[g](w, v)))) return false;
+    if(kz.groep.size || kz.tan.size){
       const p = pvVanWijn(w);
       if(kz.groep.size && !Array.from(kz.groep).some(g => p.groep[g])) return false;
       if(kz.tan.size && !kz.tan.has(p.tan)) return false;
-      if(kz.zuur.size && !kz.zuur.has(p.zuur)) return false;
     }
     if(words.length && !zoekHit(w, kz.q, ['naam','producent','eten','smaak','drinkmoment','druiven','regio','land'])) return false;
     if(!negeerStatus && stat && !stat.includes(venster(w).st)) return false;
@@ -2011,36 +2034,49 @@ function kzKies(){
 function tekenKies(){
   const chip = (g, v, on, label) => `<button class="chip ${on ? 'on' : ''}" data-g="${g}" data-v="${esc(v)}">${esc(label || v)}</button>`;
   const grp = (t, g, items, extra, scroll) => `<div class="kzl">${t}</div><div class="chips ${scroll ? '' : 'w'}">${items.map(([v,l]) => chip(g, v, kz[g].has(v), l)).join('')}</div>${extra || ''}`;
-  const meer = kz.mom.size + kz.type.size + kz.body.size + kz.smaak.size + (kz.stat !== 'klaar' ? 1 : 0);
-  const np = kz.groep.size + kz.tan.size + kz.zuur.size;
-  const actief = gerechtAan() || np + meer > 0;
-  const geproefd = act().filter(w => w.aantal > 0).map(pvVanWijn);
+  const np = kz.groep.size + kz.tan.size;
+  const meer = np + Object.keys(KZ_TEST).reduce((n, g) => n + kz[g].size, 0) + (kz.stat !== 'klaar' ? 1 : 0);
+  const actief = gerechtAan() || meer > 0;
+  const voorraad = act().filter(w => w.aantal > 0);
+  const geproefd = voorraad.map(pvVanWijn);
   const telG = {}; geproefd.forEach(p => Object.keys(p.groep).forEach(g => { telG[g] = (telG[g] || 0) + 1; }));
   const groepen = SMAKEN.map(g => g[1]).filter(g => telG[g] || kz.groep.has(g)).map(g => [g, g + ' (' + (telG[g] || 0) + ')']);
-  const niv = (k, t) => (geproefd.some(p => p[k]) || kz[k].size) ? grp(t, k, [['Laag'],['Midden'],['Hoog']]) : '';
-  const proefH = `<details class="kzm kzp1" ${np || kzProefOpen ? 'open' : ''}><summary>Smaak en structuur${np ? ' (' + np + ')' : ''}</summary>` +
-    (groepen.length || niv('tan', '') || niv('zuur', '') ? (groepen.length ? grp('Smaakgroep', 'groep', groepen) : '') + niv('tan', 'Tannine') + niv('zuur', 'Zuur') + '<div class="kzh">Je eigen proefnotitie gaat voor, anders het verwachte profiel.</div>'
-      : '<div class="kzh">Nog niets vastgelegd. Kies smaken bij de wijn of bij Beoordelen, dan kun je hier filteren.</div>') + '</details>';
-  const stap = (t, g, items) => `<div class="gst">${t}</div><div class="chips w">${items.map(v => chip(g, v, kz[g].has(v))).join('')}</div>`;
+  // een filter verschijnt alleen als er iets te kiezen valt
+  const keuze = (t, g, items, min) => {
+    const r = items.map(([v, lb]) => ({v, lb: lb || v, n: voorraad.filter(w => KZ_TEST[g](w, v)).length})).filter(x => x.n >= (min || 1) || kz[g].has(x.v));
+    return r.length > 1 || kz[g].size ? grp(t, g, r.map(x => [x.v, x.lb + ' (' + x.n + ')'])) : '';
+  };
+  const opAantal = lijst => { const c = {}; lijst.forEach(v => { if(v) c[v] = (c[v] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a] || a.localeCompare(b)); };
+  const landen = opAantal(voorraad.map(w => String(w.land || '').trim()));
+  const druiven = opAantal([].concat.apply([], voorraad.map(druivenVan)));
+  const filters =
+    keuze('Kleur', 'type', ['Rood','Wit','Rosé','Bubbels','Dessert','Oranje'].map(x => [x])) +
+    keuze('Land', 'land', landen.map(x => [x])) +
+    keuze('Druif', 'druif', druiven.map(x => [x]), 2) +
+    keuze('Body', 'body', [['Licht'],['Middel'],['Vol']]) +
+    keuze('Zoetheid', 'zoet', ['Droog','Halfdroog','Zoet','Zeer zoet'].map(x => [x])) +
+    (groepen.length ? grp('Aroma', 'groep', groepen) : '') +
+    (geproefd.some(p => p.tan) || kz.tan.size ? grp('Tannine', 'tan', [['Laag'],['Midden'],['Hoog']]) : '') +
+    keuze('Prijs per fles', 'prijs', KZ_PRIJS) +
+    `<div class="kzl">Drinkvenster</div><div class="chips w">${KZ_STAT.map(([k,l]) => chip('stat', k, kz.stat === k, l)).join('')}</div>`;
+  const stap = (nr, t, hint, g, items) => `<div class="gst"><span class="gnr">${nr}</span><b>${t}</b><small>${hint}</small></div><div class="chips w">${items.map(v => chip(g, v, kz[g].has(v))).join('')}</div>`;
   $('#kzf').innerHTML =
     '<div class="gerecht">' + (gerechtAan() ? '' : '<button type="button" class="gknop" data-leer="1">Leer</button>') + '<h2>Wat eten we?</h2>' +
-    stap('Hoofdingrediënt', 'eten', G_HOOFD.map(x => x[0])) +
-    stap('Saus of smaakmaker', 'saus', G_SAUS) +
-    stap('Bereiding', 'ber', G_BER) + '</div>' +
-    proefH +
-    `<details class="kzm" ${meer ? 'open' : ''}><summary>Meer filters${meer ? ' (' + meer + ')' : ''}</summary>` +
-    grp('Moment', 'mom', KZ_MOM.map(x => [x[0]])) +
-    grp('Smaak', 'smaak', smaakOpties().map(x => [x[0], x[1]])) +
-    grp('Type', 'type', ['Rood','Wit','Rosé','Bubbels'].map(x => [x])) +
-    grp('Body', 'body', [['Licht'],['Middel'],['Vol']]) +
-    `<div class="kzl">Drinkvenster</div><div class="chips w">${KZ_STAT.map(([k,l]) => chip('stat', k, kz.stat === k, l)).join('')}</div></details>`;
+    stap(1, 'Hoofdgerecht', 'kies er één', 'eten', G_HOOFD.map(x => x[0])) +
+    stap(2, 'Saus en smaak', 'meer mag', 'saus', G_SAUS) +
+    stap(3, 'Bereiding', 'mag je overslaan', 'ber', G_BER) + '</div>' +
+    `<details class="kzm kzp1" ${meer || kzProefOpen ? 'open' : ''}><summary>Meer filters${meer ? ' (' + meer + ')' : ''}</summary>` + filters + '</details>';
   const l = kzLijst(), inL = {};
   l.forEach(w => { inL[w.id] = 1; });
   const weg = kzLijst(true).filter(w => !inL[w.id]);
   const hints = [];
-  if(kz.mom.size){
-    const zonder = act().filter(w => w.aantal > 0 && !(w.drinkmoment||'').trim()).length;
-    if(zonder) hints.push(zonder + ' zonder drinkmoment tellen niet mee');
+  if(kz.prijs.size){
+    const zonder = act().filter(w => w.aantal > 0 && !prijsKlasse(w)).length;
+    if(zonder) hints.push(zonder + ' zonder prijs tellen niet mee');
+  }
+  if(kz.zoet.size){
+    const zonder = act().filter(w => w.aantal > 0 && !w.zoetheid).length;
+    if(zonder) hints.push(zonder + ' zonder zoetheid tellen niet mee');
   }
   if(np){
     const zonderP = act().filter(w => w.aantal > 0 && !Object.keys(pvVanWijn(w).groep).length && !pvVanWijn(w).tan && !pvVanWijn(w).zuur).length;
@@ -2064,7 +2100,7 @@ function kzExtra(w){
   const v = venster(w), dec = String(w.decanteren || ''), gen = etenGenoemd(w);
   const regel = [gen.length ? 'Bij deze fles genoemd: ' + gen.join(', ').toLowerCase() : '', w.serveertemp ? 'Serveren ' + w.serveertemp : '', dec && !/^nee/i.test(dec) ? 'Decanteren ' + dec.replace(/^ja,\s*/i, '') : '', v.st === 'over' ? 'Proef eerst' : ''].filter(Boolean).join(' · ');
   const aan = mandGet().ids.indexOf(w.id) >= 0;
-  const pb = kz.groep.size + kz.tan.size + kz.zuur.size ? pvBronTxt(w) : '';
+  const pb = kz.groep.size + kz.tan.size ? pvBronTxt(w) : '';
   return (pb ? `<div class="kzx pvb">Smaak: ${pb}</div>` : '') + (regel ? `<div class="kzx">${esc(regel)}</div>` : '') + `<button type="button" class="kzm2 ${aan ? 'on' : ''}" data-kzm="${esc(w.id)}">${aan ? 'In mandje ✓' : 'Dit drinken we'}</button>`;
 }
 function nogBeoordelen(){ const m = mandGet(); return m.ids.map(id => wines.find(w => w.id === id)).filter(w => w && w.aantal > 0 && !isGr(w) && !isHist(w) && m.dt[w.id] && m.dt[w.id] < m.d); }
@@ -2562,19 +2598,60 @@ function ontbreekt(w){
   }).map(x => x[0]);
 }
 const ctlWijnen = () => act().filter(w => ctlLeeg || w.aantal > 0).concat(wines.filter(isExtra));
+// Welke ontbrekende gegevens veranderen het advies bij een gerecht? uit = doet niet mee, twijfel = indeling onzeker
+function eetCheck(w){
+  const uit = [], twijfel = [], st = stijlVan(w);
+  if(!venster(w).st) uit.push('Drinkvenster ontbreekt');
+  if(!st) uit.push('Type of wijnstijl ontbreekt');
+  else if(!STIJLEN.some(x => x[0] === w.wijnstijl)){
+    const rood = w.type === 'Rood', wit = w.type === 'Wit' || w.type === 'Oranje';
+    const zoet = w.zoetheid === 'Zoet' || w.zoetheid === 'Zeer zoet';
+    if((rood || wit) && !zoet){
+      const dr = String(w.druiven || '').toLowerCase(), t = dr + ' ' + String(w.naam || '').toLowerCase();
+      const bekend = STIJL_DRUIF.some(r => r[0].test(t) && / rood$/.test(r[1]) === rood) || (wit && /chardonnay|barrica|barrique/.test(t)) || (rood && /ripasso|amarone|port/.test(t));
+      if(!bekend) twijfel.push(dr.trim() ? 'Druif niet herkend' : 'Druiven ontbreken');
+      if(wit && /chardonnay/.test(t) && !w.body) twijfel.push('Body ontbreekt');
+    }
+    if(!w.zoetheid && ['Wit','Rosé','Bubbels','Oranje'].indexOf(w.type) >= 0) twijfel.push('Zoetheid ontbreekt (nu: droog)');
+  }
+  return {uit, twijfel, stijl: st};
+}
+const eetLijst = () => act().filter(w => w.aantal > 0).map(w => ({w, c: eetCheck(w)})).filter(x => x.c.uit.length || x.c.twijfel.length).sort((a, b) => String(a.w.naam).localeCompare(String(b.w.naam)));
+function eetHTML(){
+  const l = eetLijst();
+  const rij = x => `<div class="crij" data-id="${esc(x.w.id)}"><b>${esc(x.w.naam)}${x.w.jaar ? ' ' + esc(x.w.jaar) : ''}</b><div class="cm2">${x.c.stijl ? 'Nu ingedeeld als: ' + esc(x.c.stijl) : 'Niet ingedeeld'}</div><div class="cmis">${x.c.uit.concat(x.c.twijfel).map(t => '<i>' + esc(t) + '</i>').join('')}</div>${x.c.twijfel.some(t => /^Zoetheid/.test(t)) ? '<div class="ztk">' + ['Droog','Halfdroog','Zoet'].map(z => `<button type="button" class="chip" data-zt="${z}" data-wid="${esc(x.w.id)}">${z}</button>`).join('') + '</div>' : ''}</div>`;
+  const blok = (t, r) => r.length ? `<div class="gk">${t} (${r.length})</div>` + r.map(rij).join('') : '';
+  return '<div class="klein" style="margin:0 0 8px">Wijnen met voorraad waarbij het advies bij een gerecht iets mist. Tik op een wijn om aan te vullen. Klopt de indeling niet, kies dan zelf de ‘Wijnstijl bij eten’.</div>'
+    + (l.some(x => x.c.twijfel.some(t => /^Zoetheid/.test(t))) ? '<div class="klein" style="margin:0 0 8px"><b>Zoetheid invullen:</b> kijk op het etiket. Droog: dry, sec, trocken. Halfdroog: demi-sec, halbtrocken, lieblich. Zoet: dessertzoet. Bij bubbels is brut droog en sec al halfdroog.</div>' : '')
+    + (l.length ? blok('Doen niet mee in het advies', l.filter(x => x.c.uit.length)) + blok('Indeling onzeker', l.filter(x => !x.c.uit.length)) : '<p class="klein">Alle wijnen met voorraad zijn compleet voor het advies.</p>');
+}
+// alleen een leeg veld vullen; ongedaan maken zet het weer leeg
+async function zetZoetheid(w, z){
+  const oud = w.zoetheid || '';
+  const ververs = () => { teken(); ctlKnop(); if(ovCtl()) showControle(); };
+  w.zoetheid = z; ververs();
+  try{
+    await api({action:'save', wijn:{id:w.id, zoetheid:z}});
+    LS.set('wijn_cache', JSON.stringify(wines));
+    if(z) toast(w.naam + ': ' + z.toLowerCase(), 4000, {label:'Ongedaan', fn: () => zetZoetheid(w, oud)});
+  }catch(e){ w.zoetheid = oud; ververs(); toast('Niet opgeslagen: ' + e.message, 6000); }
+}
+const ovCtl = () => ctlTab === 'eet' && !!document.querySelector('#ov.open [data-ct=eet]');
 function ctlTelling(){
   const sk = ctlSkip(), l = ctlWijnen();
-  return {zoek: l.filter(w => !zoekStatus(w).actueel && sk[w.id] !== LK_PV).length, mis: l.filter(w => ontbreekt(w).length).length};
+  return {zoek: l.filter(w => !zoekStatus(w).actueel && sk[w.id] !== LK_PV).length, mis: l.filter(w => ontbreekt(w).length).length, eet: eetLijst().length};
 }
 function showControle(){
   const t = ctlTelling(), l = ctlWijnen();
-  let h = `<div class="cseg"><button type="button" data-ct="zoek" class="${ctlTab === 'zoek' ? 'on' : ''}">Opnieuw opzoeken (${t.zoek})</button><button type="button" data-ct="mis" class="${ctlTab === 'mis' ? 'on' : ''}">Ontbrekend (${t.mis})</button></div>`;
-  h += `<div class="cvr"><span>${ctlLeeg ? 'Inclusief lege flessen' : 'Alleen wijnen met voorraad'} · plus Elders en Wenslijst (basisvelden)</span><button type="button" id="ctLeeg">${ctlLeeg ? 'Verberg lege' : 'Toon ook lege'}</button></div>`;
+  let h = `<div class="cseg"><button type="button" data-ct="zoek" class="${ctlTab === 'zoek' ? 'on' : ''}">Opzoeken (${t.zoek})</button><button type="button" data-ct="mis" class="${ctlTab === 'mis' ? 'on' : ''}">Ontbrekend (${t.mis})</button><button type="button" data-ct="eet" class="${ctlTab === 'eet' ? 'on' : ''}">Bij eten (${t.eet})</button></div>`;
+  if(ctlTab !== 'eet') h += `<div class="cvr"><span>${ctlLeeg ? 'Inclusief lege flessen' : 'Alleen wijnen met voorraad'} · plus Elders en Wenslijst (basisvelden)</span><button type="button" id="ctLeeg">${ctlLeeg ? 'Verberg lege' : 'Toon ook lege'}</button></div>`;
   if(ctlTab === 'zoek'){
     const sk = ctlSkip();
     const rij = l.filter(w => !zoekStatus(w).actueel && sk[w.id] !== LK_PV).map(w => ({w, s: zoekStatus(w)})).sort((a, b) => (a.s.datum ? 1 : 0) - (b.s.datum ? 1 : 0) || String(a.w.naam).localeCompare(String(b.w.naam)));
     h += `<div class="klein" style="margin:0 0 10px">Wijnen die nog niet met de huidige zoekopdracht (${esc(LK_PV)}) zijn opgezocht. Tik op een wijn, kies Gegevens zoeken met Claude en vink ‘Alle velden opnieuw’ aan. Na opslaan verdwijnt de wijn uit deze lijst.</div>`;
     h += rij.length ? rij.map(x => `<div class="crij" data-id="${esc(x.w.id)}"><b>${esc(x.w.naam)}${x.w.jaar ? ' ' + esc(x.w.jaar) : ''}${isExtra(x.w) ? ' <span class="elt">' + (x.w.status === 'wens' ? 'Wenslijst' : 'Elders') + '</span>' : ''}</b><div class="cm2">${x.s.datum ? 'Opgezocht ' + esc(x.s.datum) + (x.s.versie ? ' · zoekopdracht ' + esc(x.s.versie) : ' · oudere zoekopdracht') : 'Nog nooit opgezocht'}</div><div class="cmis"><button type="button" class="chip" data-skip="${esc(x.w.id)}" style="min-height:34px;padding:0 12px;font-size:15px">Overslaan</button></div></div>`).join('') : '<p class="klein">Alles is opgezocht met de huidige zoekopdracht.</p>';
+  } else if(ctlTab === 'eet'){
+    h += eetHTML();
   } else {
     const per = {}; l.forEach(w => ontbreekt(w).forEach(k => { per[k] = (per[k] || 0) + 1; }));
     const aan = ctlAan();
@@ -2589,16 +2666,17 @@ function showControle(){
   openOv('Controle', h, '');
   const o = $('#ov'); o.scrollTop = sc;
   o.querySelectorAll('[data-ct]').forEach(b => { b.onclick = () => { ctlTab = b.getAttribute('data-ct'); showControle(); }; });
-  $('#ctLeeg').onclick = () => { ctlLeeg = !ctlLeeg; showControle(); };
+  const cl = $('#ctLeeg'); if(cl) cl.onclick = () => { ctlLeeg = !ctlLeeg; showControle(); };
   const ci = $('#ctInst'); if(ci) ci.onclick = () => { ctlInst = !ctlInst; showControle(); };
   o.querySelectorAll('[data-cs]').forEach(b => { b.onclick = () => { const k = b.getAttribute('data-cs'), a = ctlAan(), i = a.indexOf(k); if(i >= 0) a.splice(i, 1); else a.push(k); LS.set('wijn_ctl_velden', JSON.stringify(a)); if(ctlVeld === k) ctlVeld = ''; showControle(); }; });
   o.querySelectorAll('[data-cv]').forEach(b => { b.onclick = () => { ctlVeld = ctlVeld === b.getAttribute('data-cv') ? '' : b.getAttribute('data-cv'); showControle(); }; });
   o.querySelectorAll('[data-skip]').forEach(b => { b.onclick = e => { e.stopPropagation(); const sk = ctlSkip(); sk[b.getAttribute('data-skip')] = LK_PV; LS.set('wijn_ctl_skip', JSON.stringify(sk)); showControle(); }; });
+  o.querySelectorAll('[data-zt]').forEach(b => { b.onclick = e => { e.stopPropagation(); const w = wines.find(x => x.id === b.getAttribute('data-wid')); if(w && !w.zoetheid) zetZoetheid(w, b.getAttribute('data-zt')); }; });
   o.querySelectorAll('.crij').forEach(r => { r.onclick = () => { const w = wines.find(x => x.id === r.getAttribute('data-id')); if(w) toonForm(w); }; });
 }
 function ctlKnop(){ const t0 = ctlTelling(), ca = $('#cAl'), cs = $('#bCtlS');
-  if(ca){ const tot = t0.zoek + t0.mis; ca.hidden = !tot; ca.textContent = tot ? 'Controle nodig: ' + t0.zoek + ' opzoeken · ' + t0.mis + ' aanvullen' : ''; }
-  if(cs) cs.textContent = (t0.zoek + t0.mis) ? t0.zoek + ' opzoeken · ' + t0.mis + ' aanvullen' : 'Alles compleet';
+  if(ca){ const tot = t0.zoek + t0.mis + t0.eet, eetT = t0.eet ? ' · ' + t0.eet + ' bij eten' : ''; ca.hidden = !tot; ca.textContent = tot ? 'Controle nodig: ' + t0.zoek + ' opzoeken · ' + t0.mis + ' aanvullen' + eetT : ''; }
+  if(cs) cs.textContent = (t0.zoek + t0.mis + t0.eet) ? t0.zoek + ' opzoeken · ' + t0.mis + ' aanvullen' + (t0.eet ? ' · ' + t0.eet + ' bij eten' : '') : 'Alles compleet';
   const n = $('#cN'); if(!n) return; const t = t0; n.textContent = (t.zoek + t.mis) ? t.zoek + ' · ' + t.mis : '✓'; }
 
 // ===================== OVERLAY + TERUG-GEBAAR =====================
