@@ -467,6 +467,14 @@ svg.i{stroke-width:1.8}
 .pvs input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:15px;border:3px solid var(--card);background:var(--brand)}
 .pvs.leeg0 input[type=range]::-webkit-slider-thumb{background:var(--muted)}
 .pvse{display:flex;justify-content:space-between;color:var(--muted);font-size:calc(12px*var(--fs))}
+/* glas, mandje-tegel, gerecht */
+.wg{display:block;margin:0 auto 3px;width:calc(24px*var(--fs));height:calc(32px*var(--fs))}.wg svg{display:block;width:100%;height:100%}
+.mand{padding:0 12px}.mand>summary{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;min-height:56px;cursor:pointer;list-style:none;outline:0}.mand>summary::-webkit-details-marker{display:none}
+.mand>summary svg.i{width:calc(26px*var(--fs));height:calc(26px*var(--fs));margin-right:12px;-webkit-flex:none;flex:none}.mdt{-webkit-flex:1;flex:1;min-width:0}.mdt b{display:block;font-size:calc(18px*var(--fs))}.mdt small{display:block;color:var(--muted);font-size:calc(14px*var(--fs))}.mdp{font-size:calc(26px*var(--fs));color:var(--muted)}.mand[open] .mdp{-webkit-transform:rotate(90deg);transform:rotate(90deg)}.mand[open]{padding-bottom:10px}
+.gerecht h2{margin:2px 0 6px;font-size:calc(22px*var(--fs))}.gst{margin:8px 2px 3px;color:var(--muted);font-size:calc(14px*var(--fs));font-weight:600}.gerecht .chips{padding-bottom:0}#kzf .gerecht .chip{min-height:34px;padding:0 10px;font-size:calc(14px*var(--fs))}.gerecht .chips.w{gap:5px}.kzbar>span{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;white-space:nowrap;-webkit-flex:none;flex:none}.kzbar>span .knop{width:auto;margin:0 0 0 8px}
+.gstijl{margin:18px 0 2px;padding:0 0 6px;border-bottom:2px solid var(--brand)}.gstijl small{display:block;color:var(--muted);font-weight:700;font-size:calc(13px*var(--fs));text-transform:uppercase;letter-spacing:.05em}.gstijl small.best{color:var(--brand)}.gstijl h3{margin:2px 0;font-size:calc(20px*var(--fs))}.gstijl div{color:var(--muted);font-size:calc(15px*var(--fs))}.gwaar{font-size:calc(15px*var(--fs))}
+button.kzm2{display:inline-block;margin:8px 0 0;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:18px;background:transparent;color:var(--brand);font-weight:600;font-size:calc(15px*var(--fs));font-family:inherit;cursor:pointer}button.kzm2.on{background:var(--brand);border-color:var(--brand);color:#fff}
+button.gmeer{display:block;width:100%;min-height:40px;border:0;background:transparent;color:var(--brand);font-family:inherit;font-weight:600;font-size:calc(16px*var(--fs));cursor:pointer}
 /* BEGIN-OUD */
 .nogap .top>*+*{margin-left:10px}
 .nogap .top>i:first-child,.nogap .top>svg:first-child{margin-right:10px}
@@ -579,6 +587,9 @@ svg.i{stroke-width:1.8}
 .nogap .link-bad>*+*{margin-left:8px}
 .nogap .link-bad>i:first-child,.nogap .link-bad>svg:first-child{margin-right:8px}
 .nogap .link-bad>i:first-child+*,.nogap .link-bad>svg:first-child+*{margin-left:0}
+.nogap .gerecht .chips.w>*+*{margin-left:5px}
+.nogap .gerecht .chips.w>i:first-child,.nogap .gerecht .chips.w>svg:first-child{margin-right:5px}
+.nogap .gerecht .chips.w>i:first-child+*,.nogap .gerecht .chips.w>svg:first-child+*{margin-left:0}
 /* END-OUD */
 </style>
 </head>
@@ -642,8 +653,6 @@ svg.i{stroke-width:1.8}
     <section class="view" id="v_drink"><div class="wrap">
       <div class="top"><div><h1>Kiezen</h1></div></div>
       <div class="mandBox"></div>
-      <div id="dlast"></div>
-      <div class="zoek"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M21 21l-6 -6"></path></svg><input id="kzq" type="search" placeholder="Wat eten we? bv. lasagne, lam, vis …" autocomplete="off" autocapitalize="off" enterkeyhint="search"></div>
       <div id="kzf"></div>
       <div id="kzr"></div>
       <div class="chips" id="dchips"></div>
@@ -696,7 +705,7 @@ svg.i{stroke-width:1.8}
       <textarea id="s_linkbox" rows="4" readonly hidden style="margin-top:10px"></textarea>
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
-      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 10-12 14:30</p>
+      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 10-12 15:30</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -1011,27 +1020,32 @@ function snelOk(w){
   const st = venster(w).st;
   return snel === 'nu' ? ['laatste','piek','nu'].includes(st) : snel === 'aand' ? ['over','laatste'].includes(st) : (prijsVan(w) > 0 && prijsVan(w) <= 15);
 }
+const GLAS = {Rood:['#8a2432','#5e1722'], Wit:['#e3d36a','#8f8030'], 'Rosé':['#ee9aab','#b4566b'], Bubbels:['#ecc873','#9a742a'], Oranje:['#dc7a31','#98501a'], Dessert:['#a86b2c','#71461a']};
+function glasHTML(w){
+  const k = GLAS[w.type] || ['#bcb2b2','#7d7272'], t = esc(w.type || 'Onbekend type');
+  const bel = w.type === 'Bubbels' ? '<circle cx="9" cy="13" r="1.5" fill="#fff"/><circle cx="14" cy="9" r="1.2" fill="#fff"/><circle cx="14.5" cy="14.5" r="1" fill="#fff"/>' : '';
+  return `<span class="wg" title="${t}"><svg viewBox="0 0 24 32" role="img" aria-label="${t}"><path d="M5 2h14c1 3 1.7 6.2 1.7 9 0 5.2-3.9 8.6-8.7 8.6S3.3 16.200 3.3 11c0-2.8.7-6 1.7-9z" fill="${k[0]}" stroke="${k[1]}" stroke-width="1.6"/><path d="M12 19.500V29M6.500 30h11" fill="none" stroke="${k[1]}" stroke-width="2.200" stroke-linecap="round"/>${bel}</svg></span>`;
+}
 function extraCard(w, tag){
   const sub = [w.producent, w.jaar].filter(Boolean).map(esc).join(' · ');
-  const tpb = `<span class="tpb"><i style="background:${tcol(w)}"></i>${esc(w.type || 'Onbekend')}</span>`;
   const foto = w.fotoId ? `<div class="thumb" style="background-image:url('${fotoUrl(w.fotoId).replace('w1000','w200')}')"></div>` : `<div class="thumb" aria-hidden="true"><svg class="i" viewBox="0 0 22 30"><path d="M8 2h6v6l3 5v14H5V13l3-5z"/><path d="M5 18h12"/></svg></div>`;
   const lastL = isHist(w) ? logAlle().filter(x => x.wijnId === w.id)[0] : null;
   const r1 = isHist(w) ? esc(lastL ? [nlDat(lastL.datum), lastL.sterren ? sterTxt(lastL.sterren) : ''].filter(Boolean).join(' · ') : 'Eerder in je kelder') : w.status === 'elders' ? [w.sterren ? sterTxt(w.sterren) : '', w.waar, nlDat(w.proefdatum)].filter(Boolean).map(esc).join(' · ') : [w.prijs ? '€ ' + w.prijs : '', w.gekochtbij, w.notitie || (w.waar ? 'Geproefd bij ' + w.waar : '')].filter(Boolean).map(esc).join(' · ');
-  return `<div class="card ${selId === w.id && wide() ? 'sel' : ''}" data-id="${esc(w.id)}" style="--tc:${tcol(w)}">${foto}<div class="cm"><div class="cn">${esc(w.naam)}</div>${sub ? `<div class="cp">${sub}</div>` : ''}<div class="cs">${tag ? `<span class="stg2">${isHist(w) ? 'Historie' : w.status === 'elders' ? 'Elders geproefd' : 'Wenslijst'}</span>` : ''}${tpb}${r1 ? `<span>${r1}</span>` : ''}</div></div></div>`;
+  return `<div class="card ${selId === w.id && wide() ? 'sel' : ''}" data-id="${esc(w.id)}" style="--tc:${tcol(w)}">${foto}<div class="cm"><div class="cn">${esc(w.naam)}</div>${sub ? `<div class="cp">${sub}</div>` : ''}<div class="cs">${tag ? `<span class="stg2">${isHist(w) ? 'Historie' : w.status === 'elders' ? 'Elders geproefd' : 'Wenslijst'}</span>` : ''}${r1 ? `<span>${r1}</span>` : ''}</div></div><div class="cnt">${glasHTML(w)}</div></div>`;
 }
 function cardHTML(w, extra){
   if(isExtra(w)) return extraCard(w);
   const v = venster(w), op = w.aantal > 0;
   const sub = [w.producent, w.jaar].filter(Boolean).map(esc).join(' · ');
   const pil = op && v.st ? `<span class="pil st-${v.st}"><i></i>${esc(v.txt)}</span>` : '';
-  const rest = pil ? '' : [w.regio || w.land, vakLabel(w)].filter(Boolean).map(esc).join(' · ');
-  const tpb = `<span class="tpb"><i style="background:${tcol(w)}"></i>${esc(w.type || 'Onbekend')}</span>${w.zoetheid && w.zoetheid !== 'Droog' ? `<span class="tpz">${esc(w.zoetheid)}</span>` : ''}`;
+  const rest = pil ? '' : [w.regio || w.land].filter(Boolean).map(esc).join(' · ');
+  const zt = w.zoetheid && w.zoetheid !== 'Droog' ? `<span class="tpz">${esc(w.zoetheid)}</span>` : '';
   const foto = w.fotoId ? `<div class="thumb" style="background-image:url('${fotoUrl(w.fotoId).replace('w1000','w200')}')"></div>`
     : `<div class="thumb" aria-hidden="true"><svg class="i" viewBox="0 0 22 30"><path d="M8 2h6v6l3 5v14H5V13l3-5z"/><path d="M5 18h12"/></svg></div>`;
   return `<div class="card ${selId === w.id && wide() ? 'sel' : ''}" data-id="${esc(w.id)}" style="--tc:${tcol(w)}">
     ${foto}
-    <div class="cm"><div class="cn">${esc(w.naam)}</div>${sub ? `<div class="cp">${sub}</div>` : ''}<div class="cs">${tpb}${pil}${rest ? `<span>${rest}</span>` : ''}</div>${extra || ''}${op ? dbk(v) : ''}</div>
-    <div class="cnt ${w.aantal > 0 ? '' : 'nul'}"><b>${w.aantal||0}</b><small>${(w.aantal||0) === 1 ? 'fles' : 'flessen'}</small>${pil && w.vak ? `<small class="vk">${esc(vakLabel(w))}</small>` : ''}</div>
+    <div class="cm"><div class="cn">${esc(w.naam)}</div>${sub ? `<div class="cp">${sub}</div>` : ''}<div class="cs">${zt}${pil}${rest ? `<span>${rest}</span>` : ''}</div>${extra || ''}${op ? dbk(v) : ''}</div>
+    <div class="cnt ${w.aantal > 0 ? '' : 'nul'}">${glasHTML(w)}<b>${w.aantal||0}</b><small>${(w.aantal||0) === 1 ? 'fles' : 'flessen'}</small>${w.vak ? `<small class="vk">${esc(vakLabel(w))}</small>` : ''}</div>
   </div>`;
 }
 const isGr = w => /^(ja|1|true|x)$/i.test(String(w.grabbelton||'').trim());
@@ -1042,7 +1056,7 @@ const act = () => wines.filter(w => !isGr(w) && !isExtra(w) && !isHist(w));
 const nlDat = d => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); return m ? m[3] + '-' + m[2] + '-' + m[1] : (d || ''); };
 const grabLijst = () => wines.filter(w => isGr(w) && !isExtra(w) && !isHist(w));
 const nulWijnen = () => wines.filter(w => !isGr(w) && !isExtra(w) && !isHist(w) && !(w.aantal > 0));
-function teken(){ tekenExtra(); tekenKelder(); tekenDrink(); tekenLast(); tekenBeoord(); tekenKies(); tekenGrab(); tekenMand(); tekenLog(); if(tab === 'plat' && !$('#ls').classList.contains('open')) tekenPlat(); }
+function teken(){ tekenExtra(); tekenKelder(); tekenDrink(); tekenBeoord(); tekenKies(); tekenGrab(); tekenMand(); tekenLog(); if(tab === 'plat' && !$('#ls').classList.contains('open')) tekenPlat(); }
 // ---- Vanavond-mandje ----
 const dagStr = (off) => { const d = new Date(Date.now() - (off || 0)); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 function mandGet(){
@@ -1074,15 +1088,17 @@ function prepTips(w){
   if(st === 'laatste') t.push('Laatste jaar van het drinkvenster: drink hem op');
   return t;
 }
+let mandOpen = false;
 function tekenMand(){
   try{ tekenBeoord(); }catch(e){}
   const m = mandGet(), l = m.ids.map(id => wines.find(w => w.id === id)).filter(w => w && w.aantal > 0 && !isGr(w) && !isHist(w))
     .sort((a, b) => (TYPE_VOLG[a.type] === undefined ? 5 : TYPE_VOLG[a.type]) - (TYPE_VOLG[b.type] === undefined ? 5 : TYPE_VOLG[b.type]));
-  const html = l.length ? `<div class="mand"><div class="gk">${ico('mand')}<span>Mandje: nog af te boeken en te beoordelen (${l.length})</span></div><button type="button" class="chip" id="mKaart" style="min-height:36px;margin:0 0 8px">Wijnkaart maken van deze wijnen</button>
+  const nb = nogBeoordelen().length;
+  const html = l.length ? `<details class="mand" ${mandOpen ? 'open' : ''}><summary>${ico('mand')}<span class="mdt"><b>Mandje</b><small>${l.length} ${l.length === 1 ? 'wijn' : 'wijnen'}${nb ? ' · ' + nb + ' nog beoordelen' : ''}</small></span><span class="mdp" aria-hidden="true">›</span></summary><button type="button" class="chip" id="mKaart" style="min-height:36px;margin:0 0 8px">Wijnkaart maken van deze wijnen</button>
     <input class="mGerecht" placeholder="Wat eten we? (komt in het logboek)" value="${esc(m.gerecht || '')}" autocomplete="off">
     ${l.map((w, i) => `<div class="mw" data-id="${esc(w.id)}"><div class="mn">${l.length > 1 ? (i + 1) + '. ' : ''}${esc(w.naam)}${w.jaar ? ' ' + esc(w.jaar) : ''}</div>${m.dt[w.id] && m.dt[w.id] !== m.d ? '<div class="mt" style="color:var(--accent)">Gekozen op ' + esc(m.dt[w.id].split('-').reverse().join('-')) + ': hoe was hij? Boek af om te beoordelen.</div>' : ''}
       <div class="mt">${prepTips(w).map(esc).join('<br>') || 'Geen voorbereiding nodig.'}</div>
-      <div class="mb"><button type="button" class="mAf">Afboeken en beoordelen</button><button type="button" class="mDet">Open</button><button type="button" class="mUit">Uit mandje</button></div></div>`).join('')}</div>` : '';
+      <div class="mb"><button type="button" class="mAf">Afboeken en beoordelen</button><button type="button" class="mDet">Open</button><button type="button" class="mUit">Uit mandje</button></div></div>`).join('')}</details>` : '';
   document.querySelectorAll('.mandBox').forEach(b => { b.innerHTML = html; });
 }
 // ---- Aantal wijzigen en afboeken ----
@@ -1511,7 +1527,8 @@ document.addEventListener('click', e => {
   const lvb = e.target.closest('#logv [data-lv]'); if(lvb){ logWissel(lvb.getAttribute('data-lv')); return; }
   const lfb = e.target.closest('#logf [data-lf]'); if(lfb){ logFilter(lfb.getAttribute('data-lf')); return; }
   const sw = e.target.closest('#logstat [data-sw]'); if(sw){ if(sw.getAttribute('data-sw') && wines.some(w => w.id === sw.getAttribute('data-sw'))) toonDetail(sw.getAttribute('data-sw')); return; }
-  if(e.target.closest('#beoord')){ setTab('drink'); return; }
+  if(e.target.closest('#beoord')){ mandOpen = true; tekenMand(); setTab('drink'); return; }
+  const mds = e.target.closest('.mand > summary'); if(mds) mandOpen = !mds.parentNode.open;
   const kzd = e.target.closest('#chips [data-kz]'); if(kzd){ if(kf.zoet.has(kzd.dataset.kz)) kf.zoet.delete(kzd.dataset.kz); else kf.zoet.add(kzd.dataset.kz); tekenKelder(); return; }
   if(e.target.closest('[data-gb]')){ setTab('grab'); return; }
   if(e.target.closest('#cAl') || e.target.closest('#bCtl')){ ovOpen({ov:'controle'}); return; }
@@ -1526,10 +1543,10 @@ document.addEventListener('click', e => {
   if(e.target.closest('#xTerug')){ setTab('beheer'); return; }
   if(e.target.closest('#xNieuw')){ toonForm(null, xMode); return; }
   if(e.target.closest('#iTerug')){ setTab('beheer'); return; }
-  const dl = e.target.closest('#dlast [data-dl]'); if(dl){ toonDetail(dl.dataset.dl); return; }
   if(e.target.closest('#kzf .kzp1 > summary')) kzProefOpen = !e.target.closest('.kzp1').open;
   const kc = e.target.closest('#v_drink .chip[data-g]'); if(kc){ kzToggle(kc.dataset.g, kc.dataset.v); return; }
   if(e.target.closest('#kzPick')){ kzKies(); return; }
+  const gm = e.target.closest('#kzr [data-meer]'); if(gm){ kz.meer[gm.getAttribute('data-meer')] = 1; tekenKies(); return; }
   if(e.target.closest('#kzWis')){ kzWis(); return; }
   const c = e.target.closest('.card'); if(c){ if(q && c.closest('#lijst')) recentAdd(q); toonDetail(c.dataset.id); return; }
   const sg = e.target.closest('.seg button'); if(sg && sg.dataset.sv){ setTab(sg.dataset.sv); return; }
@@ -1611,7 +1628,7 @@ const KZ_MOM = [
 ];
 const KZ_STAT = [['klaar','Drinkbaar',['laatste','piek','nu','beter']],['opdrinken','Eerst opdrinken',['laatste','over']],['piek','Op dronk',['piek','nu']],['alles','Alles',null]];
 const KZ_RANG = {over:0, laatste:1, piek:2, nu:3, beter:4, bewaren:5};
-const kzNieuw = () => ({eten:new Set(), mom:new Set(), type:new Set(), body:new Set(), smaak:new Set(), groep:new Set(), tan:new Set(), zuur:new Set(), stat:'klaar', q:'', pick:null});
+const kzNieuw = () => ({saus:new Set(), ber:new Set(), meer:{}, eten:new Set(), mom:new Set(), type:new Set(), body:new Set(), smaak:new Set(), groep:new Set(), tan:new Set(), zuur:new Set(), stat:'klaar', q:'', pick:null});
 let kzProefOpen = false;
 let kz = kzNieuw();
 const kf = {type:new Set(), zoet:new Set(), body:new Set(), smaak:new Set(), mom:new Set(), eten:new Set()};
@@ -1660,7 +1677,7 @@ function bodyVan(w){
 }
 function kzToggle(g, v){
   if(g === 'stat') kz.stat = v;
-  else { const s = kz[g]; if(s.has(v)) s.delete(v); else s.add(v); }
+  else { const s = kz[g]; if(s.has(v)) s.delete(v); else { if(g === 'eten' || g === 'ber') s.clear(); if(g === 'saus' && (v === 'Mild pittig' || v === 'Heet')){ s.delete('Mild pittig'); s.delete('Heet'); } s.add(v); } kz.meer = {}; }
   kz.pick = null; tekenKies();
 }
 function kzWis(){ const q = kz.q; kz = kzNieuw(); kz.q = q; tekenKies(); }
@@ -1668,8 +1685,7 @@ function kzLijst(negeerStatus){
   const words = kz.q.toLowerCase().split(/\s+/).filter(Boolean), stat = KZ_STAT.find(x => x[0] === kz.stat)[2];
   return act().filter(w => {
     if(!(w.aantal > 0)) return false;
-    const eten = String(w.eten||'').toLowerCase(), mom = String(w.drinkmoment||'').toLowerCase();
-    if(kz.eten.size && ![...kz.eten].some(k => kzHit(eten, KZ_ETEN.find(x => x[0] === k)[1]))) return false;
+    const mom = String(w.drinkmoment||'').toLowerCase();
     if(kz.mom.size && ![...kz.mom].some(k => kzHit(mom, KZ_MOM.find(x => x[0] === k)[1]))) return false;
     if(kz.type.size && !kz.type.has(w.type)) return false;
     if(kz.body.size && !kz.body.has(bodyVan(w))) return false;
@@ -1685,9 +1701,147 @@ function kzLijst(negeerStatus){
     return true;
   }).sort((a,b) => (KZ_RANG[venster(a).st] ?? 9) - (KZ_RANG[venster(b).st] ?? 9) || SORT.drink(a,b));
 }
+// ===================== WIJN BIJ GERECHT (waarden en gewichten zijn een inschatting) =====================
+// naam, kleur, body 1-3, zoet 0-2, zuur 1-3, tannine 0-3, alcohol 1-3, fruitig, hout, voorbeeld, temperatuur
+const STIJLEN = [
+  ['Mousserend droog','wit',1,0,3,0,2,0,0,'Cava, Crémant brut','6–8 °C'],
+  ['Fris strak wit','wit',1,0,3,0,2,0,0,'Sauvignon Blanc, Albariño, Muscadet','7–10 °C'],
+  ['Grüner Veltliner','wit',2,0,3,0,2,0,0,'Oostenrijk','8–10 °C'],
+  ['Rond fruitig wit','wit',2,0,2,0,2,1,0,'Pinot Gris, droge Chenin','8–10 °C'],
+  ['Vol houtgerijpt wit','wit',3,0,2,0,3,0,1,'Chardonnay op eik','10–13 °C'],
+  ['Lichtzoete Riesling','wit',1,1,3,0,1,1,0,'Kabinett, feinherb','7–9 °C'],
+  ['Halfdroge Chenin','wit',2,1,3,0,2,1,0,'Vouvray demi-sec','8–10 °C'],
+  ['Aromatisch wit','wit',2,1,1,0,3,1,0,'Gewürztraminer','8–10 °C'],
+  ['Droge rosé','rosé',2,0,2,1,2,1,0,'Provence','8–10 °C'],
+  ['Halfzoete rosé','rosé',1,1,2,0,1,1,0,'Rosé d’Anjou','7–9 °C'],
+  ['Licht fris rood','rood',1,0,3,1,2,1,0,'Gamay, lichte Pinot Noir','12–14 °C'],
+  ['Sappig Italiaans rood','rood',2,0,3,1,2,1,0,'Barbera, Sangiovese','14–16 °C'],
+  ['Zacht fruitig rood','rood',2,0,2,2,3,1,0,'Merlot, Grenache','15–17 °C'],
+  ['Kruidig vol rood','rood',3,0,2,2,3,1,0,'Syrah, Shiraz','16–18 °C'],
+  ['Stevig tanninerijk rood','rood',3,0,2,3,3,0,1,'Cabernet Sauvignon, Barolo','16–18 °C'],
+  ['Lichtzoet mousserend','wit',1,2,3,0,1,1,0,'Moscato d’Asti','6–8 °C'],
+  ['Zoete witte wijn','wit',3,2,2,0,2,1,0,'Sauternes, late oogst','8–10 °C'],
+  ['Port','rood',3,2,2,2,3,1,0,'Ruby, LBV','14–16 °C']
+];
+// hoofdingrediënt: kracht, vet
+const G_HOOFD = [['Rood vlees',3,1],['Lam & wild',3,0],['Varken & kalf',2,1],['Gevogelte',2,0],['Vis',1,0],['Schaaldieren',1,0],['Pasta & rijst',2,0],['Vegetarisch',1,0],['Gemengd',2,0],['Kaas',2,1],['Dessert',2,0]];
+const G_SAUS = ['Jus','Room, boter, kokos','Tomaat, citroen, mosterd','Zoet','Mild pittig','Heet','Soja, paddenstoel, kaas','Bittere groente','Gerookt'];
+const G_BER = ['Rauw of gestoomd','Gebakken','Gegrild','Gestoofd'];
+function gerechtProfiel(){
+  const h = G_HOOFD.filter(x => kz.eten.has(x[0]))[0], s = kz.saus, b = Array.from(kz.ber)[0] || '';
+  const d = {k: h ? h[1] : 2, v: h ? h[2] : 0, z: 0, p: 0, a: 0, u: 0, g: 0, hoofd: h ? h[0] : ''};
+  if(d.hoofd === 'Dessert') d.z = 2;
+  if(s.has('Jus')) d.u = 1;
+  if(s.has('Room, boter, kokos')){ d.v = 1; if(d.k < 2) d.k = 2; }
+  if(s.has('Tomaat, citroen, mosterd')) d.a = 1;
+  if(s.has('Zoet')) d.z = Math.max(d.z, 1);
+  if(s.has('Mild pittig')) d.p = 1;
+  if(s.has('Heet')) d.p = 2;
+  if(s.has('Soja, paddenstoel, kaas') || s.has('Bittere groente')) d.u = 1;
+  if(s.has('Gerookt')) d.g = 1;
+  if(b === 'Rauw of gestoomd') d.k = Math.max(1, d.k - 1);
+  if(b === 'Gegrild') d.k = Math.min(3, d.k + 1);
+  if(b === 'Gestoofd') d.k = Math.max(2, d.k);
+  return d;
+}
+// null = valt af
+function stijlScore(st, d){
+  const kl = st[1], b = st[2], z = st[3], a = st[4], t = st[5], al = st[6], f = st[7], h = st[8];
+  const vis = d.hoofd === 'Vis' || d.hoofd === 'Schaaldieren', vlees = d.hoofd === 'Rood vlees' || d.hoofd === 'Lam & wild';
+  if(z < d.z || (d.p === 2 && (t > 1 || al > 2)) || (vis && t >= 2)) return null;
+  let p = 4 - 2 * Math.abs(d.k - b);
+  if(d.a) p += a === 3 ? 3 : a === 1 ? -3 : 0;
+  if(d.u) p += t <= 1 ? 3 : t === 3 ? -3 : 0;
+  if(d.p === 1) p += (al <= 2 ? 1 : -1) + (z === 1 ? 1 : 0);
+  if(d.p === 2 && z === 1) p += 2;
+  if(d.v) p += a === 3 ? 1 : a === 1 ? -1 : 0;
+  if((d.z === 0 && d.p === 0 && z > 0) || (z === 2 && d.z < 2)) p -= 4;
+  if(d.g) p += (f && t <= 2 ? 2 : 0) - (h || t === 3 ? 2 : 0);
+  if(vis && kl === 'rood') p -= 3;
+  if(vlees && !d.p) p += t >= 2 ? 2 : (kl === 'wit' ? -2 : 0);
+  return p;
+}
+const STIJL_DRUIF = [
+  [/gew(ü|u)rz/, 'Aromatisch wit'], [/gr(ü|u)ner/, 'Grüner Veltliner'],
+  [/sauvignon blanc|albari|alvarinho|muscadet|melon de|verdejo|loureiro|picpoul|riesling|pinot grigio|viura|macabeo|vinho verde|assyrtiko/, 'Fris strak wit'],
+  [/pinot gris|pinot blanc|chenin|vermentino|viognier|marsanne|roussanne|garnacha blanca|grenache blanc|tempranillo blanco|verdicchio|silvaner/, 'Rond fruitig wit'],
+  [/cabernet|nebbiolo|barolo|barbaresco|tannat|sagrantino/, 'Stevig tanninerijk rood'],
+  [/syrah|shiraz|malbec|mourv|primitivo|zinfandel|amarone|ripasso|maturana|petite sirah/, 'Kruidig vol rood'],
+  [/barbera|sangiovese|chianti|dolcetto|corvina|valpolicella/, 'Sappig Italiaans rood'],
+  [/gamay|beaujolais|pinot noir|sp(ä|a)tburgunder/, 'Licht fris rood'],
+  [/merlot|grenache|garnacha|tempranillo|bonarda|carmen/, 'Zacht fruitig rood']
+];
+function stijlAuto(w){
+  const naam = String(w.naam || '').toLowerCase(), dr = String(w.druiven || '').toLowerCase(), eerst = dr.split(/[,\/+&]/)[0], zt = String(w.zoetheid || '');
+  const zoet = zt === 'Zoet' || zt === 'Zeer zoet', half = /half|licht ?zoet|off/i.test(zt), bd = bodyVan(w), type = w.type;
+  const hout = /(^|[^a-z])(hout|eik|vat|barrique|vanille|boterig|toast)/.test(String(w.smaak || '').toLowerCase() + ' ' + String(w.profiel || '').toLowerCase());
+  if(/(^|[^a-z])port([^a-z]|$)|tawny|ruby port|late bottled/.test(naam)) return 'Port';
+  if(type === 'Bubbels') return zoet || half || /moscato|asti/.test(naam + ' ' + dr) ? 'Lichtzoet mousserend' : 'Mousserend droog';
+  if(type === 'Dessert' || zoet) return type === 'Rood' ? 'Port' : 'Zoete witte wijn';
+  if(type === 'Rosé') return half ? 'Halfzoete rosé' : 'Droge rosé';
+  if(type === 'Wit' && half) return /riesling/.test(dr + naam) ? 'Lichtzoete Riesling' : /gew/.test(dr) ? 'Aromatisch wit' : 'Halfdroge Chenin';
+  const rood = type === 'Rood', wit = type === 'Wit' || type === 'Oranje';
+  const pas = txt => STIJL_DRUIF.filter(r => r[0].test(txt) && / rood$/.test(r[1]) === rood)[0];
+  if(rood){
+    const tan = pvVanWijn(w).tan;
+    const r = (/ripasso|amarone/.test(naam) ? [0, 'Kruidig vol rood'] : null) || pas(eerst) || pas(dr) || pas(naam);
+    let st = r ? r[1] : bd === 'Licht' ? 'Licht fris rood' : bd === 'Vol' ? 'Kruidig vol rood' : 'Zacht fruitig rood';
+    if(tan === 'Hoog') st = 'Stevig tanninerijk rood';
+    else if(tan === 'Laag' && (st === 'Zacht fruitig rood' || st === 'Kruidig vol rood' || st === 'Stevig tanninerijk rood')) st = 'Sappig Italiaans rood';
+    return st;
+  }
+  if(!wit) return '';
+  if(/barrica|barrique|blanco reserva|reserva blanco/.test(naam)) return 'Vol houtgerijpt wit';
+  if(/chardonnay/.test(eerst || naam)) return hout || bd === 'Vol' ? 'Vol houtgerijpt wit' : bd === 'Licht' ? 'Fris strak wit' : 'Rond fruitig wit';
+  const r = pas(eerst) || pas(dr) || pas(naam);
+  if(r) return r[1];
+  return hout && bd === 'Vol' ? 'Vol houtgerijpt wit' : bd === 'Licht' ? 'Fris strak wit' : 'Rond fruitig wit';
+}
+const stijlVan = w => STIJLEN.some(x => x[0] === w.wijnstijl) ? w.wijnstijl : stijlAuto(w);
+// eigen veld 'eten' van de fles noemt dit gerecht
+function etenGenoemd(w){
+  const gr = [];
+  kz.eten.forEach(h => gr.push(h === 'Pasta & rijst' ? 'Pasta & pizza' : h));
+  if(kz.saus.has('Mild pittig') || kz.saus.has('Heet')) gr.push('Pittig & Aziatisch');
+  if(kz.ber.has('Gegrild')) gr.push('Gegrild / BBQ');
+  const t = String(w.eten || '').toLowerCase();
+  return gr.filter(g => { const e = KZ_ETEN.filter(x => x[0] === g)[0]; return e && kzHit(t, e[1]); });
+}
+const gerechtAan = () => kz.eten.size + kz.saus.size + kz.ber.size > 0;
+function gerechtAdvies(flessen){
+  const d = gerechtProfiel(), bij = {};
+  flessen.forEach(w => { const st = stijlVan(w); (bij[st] = bij[st] || []).push(w); });
+  Object.keys(bij).forEach(k => bij[k].sort((a, b) => (etenGenoemd(b).length ? 1 : 0) - (etenGenoemd(a).length ? 1 : 0)));
+  const n = st => (bij[st[0]] || []).length;
+  const c = STIJLEN.map((st, i) => ({st, i, p: stijlScore(st, d)})).filter(x => x.p !== null).sort((a, b) => b.p - a.p || n(b.st) - n(a.st) || a.i - b.i);
+  if(!c.length) return {d, keuze: []};
+  const top = c[0].p, keuze = [c[0]];
+  const ander = c.filter(x => x.st[1] !== c[0].st[1] && x.p >= top - 3 && x.p > 0)[0];
+  if(ander) keuze.push(ander);
+  c.forEach(x => { if(keuze.length < 3 && keuze.indexOf(x) < 0 && x.p >= top - 3 && x.p > 0) keuze.push(x); });
+  if(!keuze.some(x => n(x.st))){ const k = c.filter(x => n(x.st) && x.p >= top - 4 && x.p > 0)[0]; if(k) keuze.push(k); }
+  keuze.sort((a, b) => b.p - a.p);
+  return {d, keuze: keuze.map(x => ({naam: x.st[0], vb: x.st[9], temp: x.st[10], best: x.p === top, flessen: bij[x.st[0]] || []}))};
+}
+function gerechtUitleg(d){
+  const u = [];
+  if(d.z) u.push('wijn minstens zo zoet als het gerecht');
+  if(d.p === 2) u.push('weinig tannine en alcohol bij heet eten');
+  if(d.p === 1) u.push('niet te veel alcohol bij pittig');
+  if(d.a) u.push('frisse zuren bij een zuur gerecht');
+  if(d.u) u.push('weinig tannine bij umami of bitter');
+  if(d.g) u.push('rijp fruit en weinig hout bij gerookt');
+  if(d.hoofd === 'Vis' || d.hoofd === 'Schaaldieren') u.push('rood kan bij vis metaalachtig smaken');
+  if((d.hoofd === 'Rood vlees' || d.hoofd === 'Lam & wild') && !d.p) u.push('bij dit vlees mag tannine');
+  u.push(['', 'lichte', 'middelzware', 'stevige'][d.k] + ' wijn');
+  return u.join(' · ');
+}
+
 function kzKies(){
-  const l = kzLijst(); if(!l.length){ toast('Niets om uit te kiezen'); return; }
-  const r = KZ_RANG[venster(l[0]).st] ?? 9, top = l.filter(w => (KZ_RANG[venster(w).st] ?? 9) === r);
+  let l = kzLijst();
+  if(gerechtAan()){ const a = gerechtAdvies(l).keuze.filter(x => x.flessen.length)[0]; l = a ? a.flessen : []; }
+  if(!l.length){ toast('Niets om uit te kiezen'); return; }
+  const r = Math.min.apply(null, l.map(w => KZ_RANG[venster(w).st] ?? 9)), top = l.filter(w => (KZ_RANG[venster(w).st] ?? 9) === r);
   let k = top[Math.floor(Math.random() * top.length)];
   if(top.length > 1 && k.id === kz.pick) k = top[(top.indexOf(k) + 1) % top.length];
   kz.pick = k.id; tekenKies();
@@ -1695,9 +1849,9 @@ function kzKies(){
 function tekenKies(){
   const chip = (g, v, on, label) => `<button class="chip ${on ? 'on' : ''}" data-g="${g}" data-v="${esc(v)}">${esc(label || v)}</button>`;
   const grp = (t, g, items, extra, scroll) => `<div class="kzl">${t}</div><div class="chips ${scroll ? '' : 'w'}">${items.map(([v,l]) => chip(g, v, kz[g].has(v), l)).join('')}</div>${extra || ''}`;
-  const meer = kz.type.size + kz.body.size + kz.smaak.size + (kz.stat !== 'klaar' ? 1 : 0);
+  const meer = kz.mom.size + kz.type.size + kz.body.size + kz.smaak.size + (kz.stat !== 'klaar' ? 1 : 0);
   const np = kz.groep.size + kz.tan.size + kz.zuur.size;
-  const actief = kz.eten.size + kz.mom.size + np + meer + (kz.q.trim() ? 1 : 0);
+  const actief = gerechtAan() || np + meer > 0;
   const geproefd = act().filter(w => w.aantal > 0).map(pvVanWijn);
   const telG = {}; geproefd.forEach(p => Object.keys(p.groep).forEach(g => { telG[g] = (telG[g] || 0) + 1; }));
   const groepen = SMAKEN.map(g => g[1]).filter(g => telG[g] || kz.groep.has(g)).map(g => [g, g + ' (' + (telG[g] || 0) + ')']);
@@ -1705,48 +1859,56 @@ function tekenKies(){
   const proefH = `<details class="kzm kzp1" ${np || kzProefOpen ? 'open' : ''}><summary>Smaak en structuur${np ? ' (' + np + ')' : ''}</summary>` +
     (groepen.length || niv('tan', '') || niv('zuur', '') ? (groepen.length ? grp('Smaakgroep', 'groep', groepen) : '') + niv('tan', 'Tannine') + niv('zuur', 'Zuur') + '<div class="kzh">Je eigen proefnotitie gaat voor, anders het verwachte profiel.</div>'
       : '<div class="kzh">Nog niets vastgelegd. Kies smaken bij de wijn of bij Beoordelen, dan kun je hier filteren.</div>') + '</details>';
+  const stap = (t, g, items) => `<div class="gst">${t}</div><div class="chips w">${items.map(v => chip(g, v, kz[g].has(v))).join('')}</div>`;
   $('#kzf').innerHTML =
-    grp(ico('kies') + 'Eten', 'eten', KZ_ETEN.map(x => [x[0]]), '', 1) +
-    grp(ico('drink') + 'Moment', 'mom', KZ_MOM.map(x => [x[0]]), '', 1) +
+    '<div class="gerecht"><h2>Wat eten we?</h2>' +
+    stap('Hoofdingrediënt', 'eten', G_HOOFD.map(x => x[0])) +
+    stap('Saus of smaakmaker', 'saus', G_SAUS) +
+    stap('Bereiding', 'ber', G_BER) + '</div>' +
     proefH +
     `<details class="kzm" ${meer ? 'open' : ''}><summary>Meer filters${meer ? ' (' + meer + ')' : ''}</summary>` +
+    grp('Moment', 'mom', KZ_MOM.map(x => [x[0]])) +
     grp('Smaak', 'smaak', smaakOpties().map(x => [x[0], x[1]])) +
     grp('Type', 'type', ['Rood','Wit','Rosé','Bubbels'].map(x => [x])) +
     grp('Body', 'body', [['Licht'],['Middel'],['Vol']]) +
     `<div class="kzl">Drinkvenster</div><div class="chips w">${KZ_STAT.map(([k,l]) => chip('stat', k, kz.stat === k, l)).join('')}</div></details>`;
   const l = kzLijst(), alle = kzLijst(true).length - l.length;
   const hints = [];
-  if(alle > 0) hints.push(alle + ' wijn' + (alle === 1 ? '' : 'en') + ' verborgen door het drinkvenster-filter (kies “Alles” onder Meer filters)');
-  if(kz.eten.size || kz.mom.size){
-    const zonder = act().filter(w => w.aantal > 0 && !(kz.eten.size ? (w.eten||'') : (w.drinkmoment||'')).trim()).length;
-    if(zonder) hints.push(zonder + ' zonder ' + (kz.eten.size ? 'eetcombinatie' : 'drinkmoment') + ' tellen niet mee');
+  if(alle > 0) hints.push(alle + ' wijn' + (alle === 1 ? '' : 'en') + ' niet drinkrijp en daarom verborgen');
+  if(kz.mom.size){
+    const zonder = act().filter(w => w.aantal > 0 && !(w.drinkmoment||'').trim()).length;
+    if(zonder) hints.push(zonder + ' zonder drinkmoment tellen niet mee');
   }
   if(np){
     const zonderP = act().filter(w => w.aantal > 0 && !Object.keys(pvVanWijn(w).groep).length && !pvVanWijn(w).tan && !pvVanWijn(w).zuur).length;
     if(zonderP) hints.push(zonderP + ' zonder smaakgegevens tellen niet mee');
   }
   const pick = kz.pick && l.find(w => w.id === kz.pick);
-  $('#kzr').innerHTML = !actief ? '' :
-    `<div class="kzbar"><b>${l.length} ${l.length === 1 ? 'wijn' : 'wijnen'}</b><span><button class="kzw" id="kzWis" type="button">Wis</button>${l.length ? '<button class="knop" id="kzPick" type="button">Kies voor mij</button>' : ''}</span></div>`
-    + (hints.length ? `<div class="kzh">${hints.map(esc).join('<br>')}</div>` : '')
-    + (pick ? `<div class="gk">Mijn keuze</div><div class="kzp">${cardHTML(pick, kzExtra(pick, true))}</div>` : '')
-    + (pick ? '<div class="gk">Alle opties</div>' : '')
-    + (l.length ? l.map(w => cardHTML(w, kzExtra(w))).join('') : `<div class="leeg">${act().length ? 'Geen wijn voldoet aan al deze filters. Haal er een weg of kies “Alles”.' : 'Nog geen wijnen.'}</div>`);
+  let res = '';
+  if(actief){
+    res = `<div class="kzbar"><b>${gerechtAan() ? 'Advies' : l.length + (l.length === 1 ? ' wijn' : ' wijnen')}</b><span><button class="kzw" id="kzWis" type="button">Wis</button>${l.length ? '<button class="knop" id="kzPick" type="button">Kies voor mij</button>' : ''}</span></div>`
+      + (hints.length ? `<div class="kzh">${hints.map(esc).join('<br>')}</div>` : '')
+      + (pick ? `<div class="gk">Mijn keuze</div><div class="kzp">${cardHTML(pick, kzExtra(pick))}</div>` : '');
+    if(gerechtAan()){
+      const adv = gerechtAdvies(l);
+      res += `<div class="kzh gwaar">Let op: ${esc(gerechtUitleg(adv.d))}</div>`;
+      res += adv.keuze.map(a => {
+        const open = kz.meer[a.naam], toon = open ? a.flessen : a.flessen.slice(0, 3);
+        return `<div class="gstijl"><small class="${a.best ? 'best' : ''}">${a.best ? 'Beste keus' : 'Ook goed'}</small><h3>${esc(a.naam)}</h3><div>${esc(a.vb)} · ${a.temp}</div></div>`
+          + (a.flessen.length ? toon.map(w => cardHTML(w, kzExtra(w))).join('') + (a.flessen.length > 3 && !open ? `<button type="button" class="gmeer" data-meer="${esc(a.naam)}">Nog ${a.flessen.length - 3} uit je kelder</button>` : '') : '<div class="kzh">Niet in je kelder.</div>');
+      }).join('') || '<div class="leeg">Hier past geen stijl uit de lijst goed bij.</div>';
+    } else res += l.length ? l.map(w => cardHTML(w, kzExtra(w))).join('') : `<div class="leeg">${act().length ? 'Geen wijn voldoet aan al deze filters. Haal er een weg of kies “Alles”.' : 'Nog geen wijnen.'}</div>`;
+  }
+  $('#kzr').innerHTML = res;
   const sec = actief ? 'none' : '';
   $('#dlijst').style.display = sec; $('#dchips').style.display = sec;
 }
-function kzExtra(w, groot){
-  const gr = KZ_ETEN.filter(x => kz.eten.has(x[0]) || zNorm(kz.q).split(' ').some(wd => wd && gerechtGroepen(wd).indexOf(x[0]) >= 0)).map(x => x[0]);
-  const b = bodyVan(w), v = venster(w), stl = {over:'Over datum', laatste:'Laatste kans', piek:'Op dronk', nu:'Drinkbaar', beter:'Wordt beter', bewaren:'Bewaren'}[v.st];
-  let reden = '';
-  if(gr.length){
-    const pas = gr.filter(g => kzHit(String(w.eten || '').toLowerCase(), KZ_ETEN.find(y => y[0] === g)[1]));
-    reden = (pas.length ? 'Past bij ' + pas.join(', ') : '') + (b ? (pas.length ? ' · ' : '') + b : '') + (stl ? ' · ' + stl : '');
-  } else reden = [b ? b + (w.body ? '' : '*') : '', w.alcohol && String(w.alcohol).replace('.', ',').replace(/\s*%?$/, '') + ' %', stl].filter(Boolean).join(' · ');
-  const dec = String(w.decanteren || ''), temp = w.serveertemp || TYPE_TEMP[w.type] || '', tips = [temp ? 'Serveren ' + temp : '', dec && !/^nee/i.test(dec) ? 'Decanteren ' + dec.replace(/^ja,\s*/i, '') : ''].filter(Boolean).join(' · ');
+function kzExtra(w){
+  const v = venster(w), dec = String(w.decanteren || ''), gen = etenGenoemd(w);
+  const regel = [gen.length ? 'Bij deze fles genoemd: ' + gen.join(', ').toLowerCase() : '', w.serveertemp ? 'Serveren ' + w.serveertemp : '', dec && !/^nee/i.test(dec) ? 'Decanteren ' + dec.replace(/^ja,\s*/i, '') : '', v.st === 'over' ? 'Proef eerst' : ''].filter(Boolean).join(' · ');
   const aan = mandGet().ids.indexOf(w.id) >= 0;
-  const pb = pvBronTxt(w);
-  return (pb ? `<div class="kzx pvb">Smaak: ${pb}</div>` : '') + (reden ? `<div class="kzx"><b>${esc(reden)}</b></div>` : '') + (tips ? `<div class="kzx" style="color:var(--muted)">${esc(tips)}</div>` : '') + `<button type="button" class="knop sec kzm2" data-kzm="${esc(w.id)}" style="margin:8px 0 0;min-height:40px">${aan ? 'In mandje ✓' : 'Dit drinken we'}</button>`;
+  const pb = kz.groep.size + kz.tan.size + kz.zuur.size ? pvBronTxt(w) : '';
+  return (pb ? `<div class="kzx pvb">Smaak: ${pb}</div>` : '') + (regel ? `<div class="kzx">${esc(regel)}</div>` : '') + `<button type="button" class="kzm2 ${aan ? 'on' : ''}" data-kzm="${esc(w.id)}">${aan ? 'In mandje ✓' : 'Dit drinken we'}</button>`;
 }
 function nogBeoordelen(){ const m = mandGet(); return m.ids.map(id => wines.find(w => w.id === id)).filter(w => w && w.aantal > 0 && !isGr(w) && !isHist(w) && m.dt[w.id] && m.dt[w.id] < m.d); }
 function tekenBeoord(){
@@ -1754,14 +1916,6 @@ function tekenBeoord(){
   if(b){ b.hidden = !l.length; b.textContent = l.length ? 'Nog te beoordelen: ' + l.length + (l.length === 1 ? ' wijn' : ' wijnen') + ' · ' + l.slice(0, 2).map(w => w.naam).join(', ') + (l.length > 2 ? ' …' : '') : ''; }
   if(t) t.classList.toggle('mark', l.length > 0);
 }
-function tekenLast(){
-  const l = act().filter(w => w.aantal > 0 && ['over','laatste'].indexOf(venster(w).st) >= 0).sort(SORT.drink);
-  const fl = l.reduce((a, w) => a + (+w.aantal || 0), 0), nO = l.filter(w => venster(w).st === 'over').length;
-  $('#dlast').innerHTML = l.length ? `<div class="dlast"><b>Laatste kans: ${l.length} ${l.length === 1 ? 'wijn' : 'wijnen'} · ${fl} fl.</b><div class="kzx" style="color:var(--muted);margin:-2px 0 6px">${nO} over datum + ${l.length - nO} direct drinken</div><div class="chips" style="padding-bottom:0">${l.map(w => `<button class="chip" data-dl="${esc(w.id)}">${esc(w.naam)}${w.jaar ? ' ' + esc(w.jaar) : ''} · ${w.aantal}x</button>`).join('')}</div></div>` : '';
-}
-$('#kzq').addEventListener('input', e => { kz.q = e.target.value; kz.pick = null; tekenKies(); });
-
-
 // ===================== OPSLAG: vakken, plattegrond, inventaris, aanvullijst =====================
 const LAYOUT_STD = {t:0, kasten:[{id:1, naam:'Kast 1', van:1, tot:25, blk:[]}, {id:2, naam:'Kast 2', van:26, tot:50, blk:[]}], rekken:[{id:1, naam:'Flessenrek', rijen:6, plekken:8}]};
 let LAYOUT = (() => { try{ const l = JSON.parse(LS.get('wijn_layout') || 'null'); if(l && Array.isArray(l.kasten) && Array.isArray(l.rekken)) return l; }catch(e){} return JSON.parse(JSON.stringify(LAYOUT_STD)); })();
@@ -2893,7 +3047,7 @@ function showForm(w, md){
     keys.forEach(k => { const x = veld(FM[k], w); if(x.half){ buf += x.html; if(++pend === 2){ flush(); pend = 0; } } else { flush(); pend = 0; inner += x.html; } });
     flush();
     html += `<details class="sec" ${open || (heeft && titel !== 'Meer details') ? 'open' : ''}><summary>${titel}</summary><div class="in">${inner}</div></details>`;
-    if(gi === 0){ html += geprHTML; if(mode !== 'elders') html += `<details class="sec" id="fProfiel" ${w.profiel ? 'open' : ''}><summary>Smaakprofiel (verwacht)</summary><div class="in"><div class="klein">Wat je van deze wijn verwacht. Wat je zelf proeft, leg je vast bij Proeven.</div><div id="fProfielIn">${proefHTML(w, w.type, true)}</div></div></details>`; }
+    if(gi === 0){ html += geprHTML; if(mode !== 'elders') html += `<details class="sec" id="fProfiel" ${w.profiel ? 'open' : ''}><summary>Smaakprofiel (verwacht)</summary><div class="in"><div class="klein">Wat je van deze wijn verwacht. Wat je zelf proeft, leg je vast bij Proeven.</div><div id="fProfielIn">${proefHTML(w, w.type, true)}</div><label for="f_wijnstijl">Wijnstijl bij eten</label><select id="f_wijnstijl"><option value="">Automatisch${stijlAuto(w) ? ' (' + esc(stijlAuto(w)) + ')' : ''}</option>${STIJLEN.map(x => `<option ${w.wijnstijl === x[0] ? 'selected' : ''}>${esc(x[0])}</option>`).join('')}</select></div></details>`; }
   });
   html += `<div class="savebar"><button class="knop" id="bSave">${nieuw && !mode ? 'Wijn toevoegen' : 'Opslaan'}</button></div>`;
   openOv(nieuw ? (mode === 'elders' ? 'Elders geproefd' : mode === 'wens' ? 'Op de wenslijst' : 'Nieuwe wijn') : 'Bewerken', html, '');
@@ -3082,6 +3236,7 @@ function showForm(w, md){
       }
     }
     if($('#fProfielIn')) x.profiel = proefLees($('#fProfielIn')).proef;
+    if($('#f_wijnstijl') && ($('#f_wijnstijl').value || w.wijnstijl)) x.wijnstijl = $('#f_wijnstijl').value;
     if(!x.naam){ toast('Naam is verplicht'); const d = $('#f_naam').closest('details'); d.open = true; $('#f_naam').focus(); return; }
     if(!mode && x.aantal !== undefined) x.aantal = Number(x.aantal) || 0;
     if(x.waarde !== undefined && String(x.waarde) !== String(w.waarde || '')) x.waardedatum = x.waarde ? dagStr() : '';
@@ -3098,6 +3253,7 @@ function showForm(w, md){
           const y = {id: dub.id, status: '', wens: '', aantal: plus0}, lgDub = elderLogVan(dub);
           F.forEach(f => { if(x[f.k] && f.k !== 'aantal') y[f.k] = x[f.k]; });
           if(x.profiel) y.profiel = x.profiel;
+          if(x.wijnstijl) y.wijnstijl = x.wijnstijl;
           try{
             const j = await api({action:'save', wijn:y, foto: fotoData ? fotoData.split(',')[1] : undefined});
             const i0 = wines.findIndex(z => z.id === dub.id); if(i0 >= 0 && j.wijn) wines[i0] = j.wijn; else Object.assign(dub, y);
@@ -3136,6 +3292,7 @@ function showForm(w, md){
       const id = j.wijn.id; teken();
       const kwijt = F.filter(f => x[f.k] && !j.wijn[f.k]).map(f => f.l);
       if(x.profiel && !j.wijn.profiel) kwijt.push('Smaakprofiel (verwacht)');
+      if(x.wijnstijl && !j.wijn.wijnstijl) kwijt.push('Wijnstijl bij eten');
       if(mode && !j.wijn.status){ toast('Werk Code.gs bij en implementeer een nieuwe versie: deze wijn komt anders in je voorraad te staan.', 12000); }
       if(kwijt.length) toast('Let op: niet opgeslagen door de Sheet: ' + kwijt.join(', ') + '. Werk Code.gs bij en implementeer een nieuwe versie.', 9000);
       else if(!(mode && !j.wijn.status)) toast(nieuw ? (mode === 'wens' ? 'Op de wenslijst gezet' : mode === 'elders' ? 'Elders geproefd toegevoegd' : 'Toegevoegd') : 'Opgeslagen');
