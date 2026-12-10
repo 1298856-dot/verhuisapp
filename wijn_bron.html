@@ -489,6 +489,18 @@ button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--b
 .gerecht .gst small{margin-left:auto;font-weight:400;color:var(--muted);font-size:calc(13px*var(--fs))}
 .gerecht .gnr{display:inline-block;width:22px;height:22px;line-height:22px;margin-right:8px;border-radius:11px;background:var(--brand);color:#fff;text-align:center;font-size:13px;font-weight:700}
 .ztk{margin-top:8px}.ztk .chip{min-height:40px;margin:0 6px 0 0;padding:0 12px;font-size:calc(15px*var(--fs))}
+.gvk{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:0 0 8px;padding:0 10px}
+.gvk > summary{display:flex;align-items:center;min-height:56px;list-style:none;cursor:pointer;color:var(--text)}.gvk > summary::-webkit-details-marker{display:none}
+.gvk > summary:after{content:'›';margin-left:auto;padding-left:8px;font-size:22px;color:var(--muted)}.gvk[open] > summary:after{-webkit-transform:rotate(90deg);transform:rotate(90deg)}
+.gvk .gvt{display:block;min-width:0}.gvk .gvt b{display:block;font-size:calc(17px*var(--fs))}.gvk .gvt small{display:block;font-weight:400;color:var(--muted);font-size:calc(14px*var(--fs))}
+.gvk > summary .gnr{-webkit-flex:none;flex:none;display:inline-block;width:24px;height:24px;line-height:24px;margin-right:10px;border-radius:12px;background:var(--brand);color:#fff;text-align:center;font-size:13px;font-weight:700}
+.gvk > .gerecht,.gvk > .chips,.gvk > .kzl{padding-left:0;padding-right:0}.gvk > .gerecht{padding-bottom:8px}.gvk[open]{padding-bottom:6px}
+#gzoek,#gnaam{width:100%;box-sizing:border-box;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:calc(17px*var(--fs));font-family:inherit;-webkit-appearance:none}
+.gdr{display:block;width:100%;text-align:left;min-height:44px;margin-top:4px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:calc(17px*var(--fs));font-family:inherit}
+.gdr small{color:var(--muted)}.geig{margin-top:8px}
+.gkz{margin:8px 2px 0;color:var(--muted);font-size:calc(15px*var(--fs))}.gkz b{color:var(--text)}
+.glink{display:inline-block;min-height:40px;padding:0 2px;border:0;background:none;color:var(--brand);font-size:calc(16px*var(--fs));font-weight:600;font-family:inherit;text-decoration:underline}
+.gbwr{display:flex;align-items:center;margin-top:10px}.gbwr input{flex:1;min-width:0;margin-right:8px}
 /* BEGIN-OUD */
 .nogap .top>*+*{margin-left:10px}
 .nogap .top>i:first-child,.nogap .top>svg:first-child{margin-right:10px}
@@ -719,7 +731,7 @@ button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--b
       <textarea id="s_linkbox" rows="4" readonly hidden style="margin-top:10px"></textarea>
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
-      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 10-12 17:30</p>
+      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 10-12 19:00</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -989,6 +1001,8 @@ async function api(body, geenWachtrij){
     if(body && body.wijn) p.wijn = JSON.stringify(body.wijn);
     if(body && body.id) p.id = body.id;
     if(body && body.log) p.log = JSON.stringify(body.log);
+    if(body && body.gerecht) p.gerecht = JSON.stringify(body.gerecht);
+    if(body && body.naam) p.naam = body.naam;
     try{ j = await jsonp(p); }catch(e2){ if(wacht && !/verwachte formaat/.test(e2.message)) return qPush(body); throw e2; }
   }
   if(!j.ok) throw new Error(j.error || 'Fout');
@@ -1002,7 +1016,7 @@ async function laad(){
     wines = pasQueue(j.wijnen); lastSync = new Date();
     LS.set('wijn_cache', JSON.stringify(wines));
     $('#banner').innerHTML = '';
-    logLaad(); layoutSync();
+    logLaad(); gdSync(); layoutSync();
   }catch(e){
     // Een eerder ingetypte (foute) URL overschrijft de ingebouwde: probeer dan eenmalig de ingebouwde
     if(DEFAULT_URL && cfg.url !== DEFAULT_URL && !laad.herstel){
@@ -1559,6 +1573,10 @@ document.addEventListener('click', e => {
   if(e.target.closest('#xNieuw')){ toonForm(null, xMode); return; }
   if(e.target.closest('#iTerug')){ setTab('beheer'); return; }
   if(e.target.closest('#kzf .kzp1 > summary')) kzProefOpen = !e.target.closest('.kzp1').open;
+  const gd = e.target.closest('#v_drink [data-gd]'); if(gd){ gdKies(gd.getAttribute('data-gd')); return; }
+  const gw = e.target.closest('#v_drink [data-gweg]'); if(gw){ gdWeg(gw.getAttribute('data-gweg')); return; }
+  const gbw = e.target.closest('#v_drink [data-gbew]'); if(gbw){ if(gbw.getAttribute('data-gbew') === 'ok') gdBewaar(); else { kz.bew = true; tekenKies(); const i = $('#gnaam'); if(i) i.focus(); } return; }
+  const vk = e.target.closest('#kzf details[data-vk] > summary'); if(vk){ const d = vk.parentNode; kzVak[d.getAttribute('data-vk')] = !d.open; }
   const kc = e.target.closest('#v_drink .chip[data-g]'); if(kc){ kzToggle(kc.dataset.g, kc.dataset.v); return; }
   if(e.target.closest('#kzPick')){ kzKies(); return; }
   const tg = e.target.closest('#kzr details.gtg > summary'); if(tg){ const dt = tg.parentNode; kz.meer[dt.getAttribute('data-tg')] = dt.open ? 0 : 1; }
@@ -1715,9 +1733,10 @@ const KZ_TEST = {
   zoet: (w, v) => String(w.zoetheid || '') === v,
   prijs: (w, v) => prijsKlasse(w) === v
 };
+const kzVak = {zoek: true, zelf: false};
 function kzToggle(g, v){
   if(g === 'stat') kz.stat = v;
-  else { const s = kz[g]; if(s.has(v)) s.delete(v); else { if(g === 'eten' || g === 'ber') s.clear(); if(g === 'saus' && (v === 'Mild pittig' || v === 'Heet')){ s.delete('Mild pittig'); s.delete('Heet'); } s.add(v); } kz.meer = {}; }
+  else { const s = kz[g]; if(s.has(v)) s.delete(v); else { if(g === 'eten' || g === 'ber') s.clear(); if(g === 'saus' && (v === 'Mild pittig' || v === 'Heet')){ s.delete('Mild pittig'); s.delete('Heet'); } s.add(v); } kz.meer = {}; if(g === 'eten' || g === 'saus' || g === 'ber'){ kz.gerecht = ''; kz.vervang = ''; } }
   kz.pick = null; tekenKies();
 }
 function kzWis(){ const q = kz.q; kz = kzNieuw(); kz.q = q; tekenKies(); }
@@ -1842,6 +1861,201 @@ function etenGenoemd(w){
   const t = String(w.eten || '').toLowerCase();
   return gr.filter(g => { const e = KZ_ETEN.filter(x => x[0] === g)[0]; return e && kzHit(t, e[1]); });
 }
+// ===================== GERECHTENLIJST (de indeling is een inschatting) =====================
+// naam | hoofdgerecht | saus (J jus, R room, T zuur, Z zoet, M mild pittig, H heet, U umami, B bitter, G gerookt) | bereiding (S, B, G, F) | extra zoekwoorden
+const GERECHTEN = [
+'Boerenkool met rookworst|VK|JBG|F|stamppot',
+'Erwtensoep met rookworst|VK|G|F|snert',
+'Hutspot met klapstuk|RV|J|F|stamppot',
+'Zuurkool met worst|VK|T|F|stamppot choucroute',
+'Andijviestamppot met spekjes|VK|BG|F|stamppot',
+'Hachee|RV|JT|F|stoofpot',
+'Draadjesvlees|RV|J|F|sudderlapjes stoofpot',
+'Stoofvlees met bier|RV|J|F|vlaams carbonade',
+'Boeuf bourguignon|RV|JU|F|stoofpot',
+'Gehaktbal met jus|VK|J|B|gehakt',
+'Speklapjes|VK||B|spek',
+'Kapucijners met spek|VK|G|F|raasdonders bruine bonen',
+'Witlof met ham en kaas|VK|RUB|B|ovenschotel',
+'Asperges met ham en ei|VK|RU|S|',
+'Schnitzel|VK||B|',
+'Varkenshaas in champignonsaus|VK|RU|B|paddenstoel roomsaus',
+'Spareribs|VK|G|G|ribs bbq barbecue',
+'Saté met pindasaus|VK|ZMU|G|sate',
+'Biefstuk|RV|J|B|steak',
+'Biefstuk met pepersaus|RV|R|B|steak',
+'Entrecote of ribeye van de grill|RV||G|steak bbq barbecue',
+'Hamburger|RV|T|G|burger',
+'Chili con carne|RV|TM|F|',
+'Lamsbout of lamskotelet|LW|J|G|lam',
+'Wildstoof|LW|JU|F|hert zwijn haas',
+'Hertenbiefstuk|LW|J|B|wild ree',
+'Tajine of couscous met lam|LW||F|marokkaans',
+'Kip uit de oven|GV|J|B|braadkip',
+'Kip in roomsaus|GV|R|B|',
+'Coq au vin|GV|JU|F|kip',
+'Kalkoen met cranberry|GV||B|kerst',
+'Eendenborst met vruchtensaus|GV||B|eend sinaasappel kersen',
+'Chicken tikka masala|GV|RTM|F|kip curry indiaas',
+'Thaise curry|GV|RH|F|kip',
+'Roti met kip|GV|M|F|surinaams',
+'Roerbakschotel met sojasaus|GV|U|B|wok teriyaki',
+'Indonesische rijsttafel|GM|RZHU||indisch rendang',
+'Nasi of bami|PR|ZMU|B|indisch',
+'Paella|GM|T|F|',
+"Taco's of wraps|GM|TM|B|mexicaans",
+'Gemengde barbecue|GM||G|bbq',
+'Borrelplank met worst en ham|GM|G||charcuterie tapas',
+'Lasagne|PR|TRU|B|pasta',
+'Spaghetti bolognese|PR|T|F|pasta',
+'Pasta carbonara|PR|RUG|B|spaghetti',
+'Pasta pesto|PR|U||spaghetti',
+'Pizza|PR|T|B|margherita',
+'Paddenstoelenrisotto|PR|RU||risotto champignon',
+'Quiche|VG|RU|B|hartige taart',
+'Ratatouille|VG|T|F|groente',
+'Tomatensoep|VG|T|F|soep',
+'Salade met geitenkaas|VG|TU|S|sla',
+'Mosselen|SD||S|schelpdieren',
+'Garnalen in knoflookboter|SD|R|B|gambas scampi',
+'Oesters|SD|T|S|',
+'Hollandse nieuwe haring|VI||S|haring',
+'Gerookte zalm|VI|G|S|vis',
+'Zalm uit de oven|VI|R|B|vis',
+'Witvis in botersaus|VI|R|B|kabeljauw tong schol vis',
+'Kibbeling met saus|VI|R|B|lekkerbek vis',
+'Tonijnsteak|VI||G|vis',
+'Vispannetje|VI|R|F|vis',
+'Sushi|VI|U|S|sashimi japans',
+'Kaasplankje|KA|||kaas',
+'Kaasfondue|KA|R||',
+'Blauwschimmelkaas|KA|Z||roquefort gorgonzola',
+'Appeltaart|DS|||dessert taart',
+'Chocoladedessert|DS|||mousse chocola toetje'
+];
+const GD_HOOFD = {RV:'Rood vlees',LW:'Lam & wild',VK:'Varken & kalf',GV:'Gevogelte',VI:'Vis',SD:'Schaaldieren',PR:'Pasta & rijst',VG:'Vegetarisch',GM:'Gemengd',KA:'Kaas',DS:'Dessert'};
+const GD_SAUS = {J:'Jus',R:'Room, boter, kokos',T:'Tomaat, citroen, mosterd',Z:'Zoet',M:'Mild pittig',H:'Heet',U:'Soja, paddenstoel, kaas',B:'Bittere groente',G:'Gerookt'};
+const GD_BER = {S:'Rauw of gestoomd',B:'Gebakken',G:'Gegrild',F:'Gestoofd'};
+const gdVast = () => GERECHTEN.map(r => { const d = r.split('|'); return {n: d[0], h: GD_HOOFD[d[1]], s: d[2].split('').map(c => GD_SAUS[c]), b: GD_BER[d[3]] || '', x: d[4] || ''}; });
+function gdEigen(){ try{ const l = JSON.parse(LS.get('wijn_gerechten') || '[]'); return Array.isArray(l) ? l.filter(g => g && g.n) : []; }catch(e){ return []; } }
+const gdBewaarLijst = l => LS.set('wijn_gerechten', JSON.stringify(l));
+const gdPlat = t => String(t || '').toLowerCase().replace(/[éèêë]/g, 'e').replace(/[ïî]/g, 'i').replace(/[öô]/g, 'o').replace(/[üû]/g, 'u').replace(/[áàâä]/g, 'a').replace(/ç/g, 'c').replace(/\s+/g, ' ').trim();
+// ---- delen via de Google Sheet; 'sync' = staat zo in de Sheet ----
+const gdSleutel = n => String(n || '').toLowerCase().replace(/\s+/g, ' ').trim();
+const gdGelijk = (a, b) => (a.h || '') === (b.h || '') && (a.b || '') === (b.b || '') && (a.s || []).slice().sort().join('|') === (b.s || []).slice().sort().join('|');
+const gdGedeeld = () => LS.get('wijn_gd_script') === '1';
+function gdWegLijst(){ try{ return JSON.parse(LS.get('wijn_gerechten_weg') || '[]') || []; }catch(e){ return []; } }
+const gdWegZet = l => LS.set('wijn_gerechten_weg', JSON.stringify(l));
+function gdSamen(lokaal, server){
+  const uit = [], opSheet = {}, gebruikt = {}, weg = gdWegLijst().map(gdSleutel);
+  server.forEach(x => { opSheet[gdSleutel(x.n)] = x; });
+  lokaal.concat(server).forEach(x => { gebruikt[gdSleutel(x.n)] = 1; });
+  const vanSheet = x => ({n: x.n, h: x.h, s: x.s || [], b: x.b, sync: true});
+  const gedaan = {};
+  lokaal.forEach(g => {
+    const k = gdSleutel(g.n), x = opSheet[k]; gedaan[k] = 1;
+    if(g.sync){
+      if(x && x.weg) return;                      // elders verwijderd
+      uit.push(x ? vanSheet(x) : {n: g.n, h: g.h, s: g.s, b: g.b});
+    } else if(!x || x.weg || g.vervang) uit.push(g);
+    else if(gdGelijk(g, x)) uit.push(vanSheet(x));
+    else {                                        // zelfde naam, andere inhoud: allebei bewaren
+      let i = 2; while(gebruikt[gdSleutel(g.n + ' (' + i + ')')]) i++;
+      const n = g.n + ' (' + i + ')'; gebruikt[gdSleutel(n)] = 1;
+      uit.push(vanSheet(x)); uit.push({n, h: g.h, s: g.s, b: g.b});
+    }
+  });
+  server.forEach(x => { const k = gdSleutel(x.n); if(!x.weg && !gedaan[k] && weg.indexOf(k) < 0) uit.push(vanSheet(x)); });
+  return uit;
+}
+async function gdSyncRonde(){
+  const voor = JSON.stringify(gdEigen());
+  for(const naam of gdWegLijst()){
+    await api({action:'gdDelete', naam}, true);
+    gdWegZet(gdWegLijst().filter(n => n !== naam));
+  }
+  const j = await api({action:'gdList'}, true);
+  LS.set('wijn_gd_script', '1');
+  gdBewaarLijst(gdSamen(gdEigen(), j.gerechten || []));
+  for(const g of gdEigen().filter(x => !x.sync)){
+    await api({action:'gdSave', gerecht:{n: g.n, h: g.h, s: g.s, b: g.b}}, true);
+    gdBewaarLijst(gdEigen().map(x => x.n === g.n && gdGelijk(x, g) ? {n: x.n, h: x.h, s: x.s, b: x.b, sync: true} : x));
+  }
+  const actief = document.activeElement && document.activeElement.id;
+  if(JSON.stringify(gdEigen()) !== voor && actief !== 'gzoek' && actief !== 'gnaam' && $('#kzf') && $('#kzf').innerHTML) tekenKies();
+}
+let gdBezig = false, gdNogEens = false;
+async function gdSync(){
+  if(!cfg.url) return;
+  if(gdBezig){ gdNogEens = true; return; }
+  gdBezig = true;
+  try{ do{ gdNogEens = false; await gdSyncRonde(); }while(gdNogEens); }
+  catch(e){ if(/Onbekende actie/.test(e.message)) LS.set('wijn_gd_script', '0'); }   // later opnieuw bij verversen
+  gdBezig = false;
+}
+function gdZoek(q){
+  const w = gdPlat(q).split(' ').filter(Boolean);
+  if(!w.length) return [];
+  const alle = gdEigen().map(g => Object.assign({eigen: true}, g)).concat(gdVast());
+  const raak = alle.filter(g => { const t = gdPlat(g.n + ' ' + (g.x || '')); return w.every(x => t.indexOf(x) >= 0); });
+  // eerst wat met de zoekterm begint
+  return raak.filter(g => gdPlat(g.n).indexOf(w[0]) === 0).concat(raak.filter(g => gdPlat(g.n).indexOf(w[0]) !== 0)).slice(0, 8);
+}
+function gdToon(){
+  const inp = $('#gzoek'), r = $('#gres'); if(!inp || !r) return;
+  const q = inp.value, l = gdZoek(q);
+  r.innerHTML = l.map(g => `<button type="button" class="gdr" data-gd="${esc(g.n)}">${esc(g.n)}${g.eigen ? ' <small>eigen</small>' : ''}</button>`).join('')
+    || (q.trim() ? '<div class="klein">Niet in de lijst. Kies bij ‘Zelf samenstellen’; daarna kun je het als eigen gerecht bewaren.</div>' : '');
+}
+function gdKies(naam){
+  const g = gdEigen().filter(x => x.n === naam)[0] || gdVast().filter(x => x.n === naam)[0]; if(!g) return;
+  kz.eten = new Set(g.h ? [g.h] : []); kz.saus = new Set(g.s || []); kz.ber = new Set(g.b ? [g.b] : []);
+  kz.gerecht = g.n; kz.bew = false; kz.meer = {}; kz.pick = null;
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  tekenKies();
+  const doel = $('#kzr'); if(doel) setTimeout(() => doel.scrollIntoView(), 60);
+}
+function gdBewaar(){
+  const inp = $('#gnaam'), m = $('#gmeld'); if(!inp) return;
+  const n = inp.value.replace(/\s+/g, ' ').trim();
+  if(!n){ m.textContent = 'Typ eerst een naam.'; return; }
+  const gelijk = x => gdPlat(x.n) === gdPlat(n);
+  if(gdVast().some(gelijk)){ m.textContent = 'Die naam staat al in de vaste lijst. Kies een andere naam.'; return; }
+  const l = gdEigen();
+  if(l.some(gelijk) && kz.vervang !== gdPlat(n)){ kz.vervang = gdPlat(n); m.textContent = 'Dit eigen gerecht bestaat al. Tik nogmaals op Bewaar om het te vervangen.'; return; }
+  const nieuw = {n, h: Array.from(kz.eten)[0] || '', s: Array.from(kz.saus), b: Array.from(kz.ber)[0] || ''};
+  if(l.some(gelijk)) nieuw.vervang = true;       // bewust vervangen: ook in de Sheet
+  gdWegZet(gdWegLijst().filter(x => gdSleutel(x) !== gdSleutel(n)));
+  gdBewaarLijst(l.filter(x => !gelijk(x)).concat([nieuw]));
+  kz.gerecht = n; kz.bew = false; kz.vervang = ''; tekenKies(); toast(gdGedeeld() ? 'Gerecht bewaard' : 'Bewaard op dit apparaat'); gdSync();
+}
+function gdWeg(naam){
+  const l = gdEigen(), weg = l.filter(x => x.n === naam)[0]; if(!weg) return;
+  gdWegZet(gdWegLijst().concat([naam]));
+  gdBewaarLijst(l.filter(x => x.n !== naam)); kz.gerecht = ''; tekenKies(); gdSync();
+  toast('Eigen gerecht verwijderd', 6000, {label:'Ongedaan', fn: () => {
+    gdWegZet(gdWegLijst().filter(x => x !== naam));
+    gdBewaarLijst(gdEigen().filter(x => x.n !== naam).concat([{n: weg.n, h: weg.h, s: weg.s, b: weg.b}])); tekenKies(); gdSync();
+  }});
+}
+function gdKop(){
+  const eigen = gdEigen();
+  return '<input type="search" id="gzoek" autocomplete="off" aria-label="Zoek een gerecht" placeholder="Zoek een gerecht, bv. boerenkool"><div id="gres"></div>'
+    + (eigen.length ? '<div class="chips w geig">' + eigen.map(g => `<button type="button" class="chip${kz.gerecht === g.n ? ' on' : ''}" data-gd="${esc(g.n)}">${esc(g.n)}</button>`).join('') + '</div>' : '')
+    + (kz.gerecht ? `<div class="gkz">Gekozen: <b>${esc(kz.gerecht)}</b>. Aanpassen kan bij ‘Zelf samenstellen’.${eigen.some(g => g.n === kz.gerecht) ? ` <button type="button" class="glink" data-gweg="${esc(kz.gerecht)}">Verwijder eigen gerecht</button>` : ''}</div>` : '');
+}
+function gdVoet(){
+  if(kz.gerecht || !kz.eten.size) return '';
+  if(!kz.bew) return '<button type="button" class="glink" data-gbew="open">Bewaar als eigen gerecht</button>';
+  return '<div class="gbwr"><input type="text" id="gnaam" aria-label="Naam van het gerecht" placeholder="Naam, bv. oma’s hachee"><button type="button" class="gknop" data-gbew="ok">Bewaar</button></div><div class="klein" id="gmeld">' + (gdGedeeld() ? 'Wordt via je Google Sheet gedeeld met je andere apparaten.' : 'Nu alleen op dit apparaat. Delen werkt na het bijwerken van Code_wijn.gs.') + '</div>';
+}
+document.addEventListener('input', e => { if(e.target && e.target.id === 'gzoek') gdToon(); });
+document.addEventListener('keydown', e => {
+  if(e.keyCode !== 13 || !e.target) return;
+  if(e.target.id === 'gzoek'){ e.preventDefault(); const l = gdZoek(e.target.value); if(l.length) gdKies(l[0].n); }
+  else if(e.target.id === 'gnaam'){ e.preventDefault(); gdBewaar(); }
+});
+
 const gerechtAan = () => kz.eten.size + kz.saus.size + kz.ber.size > 0;
 function gerechtAdvies(flessen){
   const d = gerechtProfiel(), bij = {};
@@ -2059,13 +2273,17 @@ function tekenKies(){
     (geproefd.some(p => p.tan) || kz.tan.size ? grp('Tannine', 'tan', [['Laag'],['Midden'],['Hoog']]) : '') +
     keuze('Prijs per fles', 'prijs', KZ_PRIJS) +
     `<div class="kzl">Drinkvenster</div><div class="chips w">${KZ_STAT.map(([k,l]) => chip('stat', k, kz.stat === k, l)).join('')}</div>`;
-  const stap = (nr, t, hint, g, items) => `<div class="gst"><span class="gnr">${nr}</span><b>${t}</b><small>${hint}</small></div><div class="chips w">${items.map(v => chip(g, v, kz[g].has(v))).join('')}</div>`;
+  const stap = (t, hint, g, items) => `<div class="gst"><b>${t}</b><small>${hint}</small></div><div class="chips w">${items.map(v => chip(g, v, kz[g].has(v))).join('')}</div>`;
+  const vak = (nr, titel, sub) => `<summary><span class="gnr">${nr}</span><span class="gvt"><b>${titel}</b><small>${esc(sub)}</small></span></summary>`;
+  const gekozen = [].concat(Array.from(kz.eten), Array.from(kz.saus), Array.from(kz.ber));
   $('#kzf').innerHTML =
-    '<div class="gerecht">' + (gerechtAan() ? '' : '<button type="button" class="gknop" data-leer="1">Leer</button>') + '<h2>Wat eten we?</h2>' +
-    stap(1, 'Hoofdgerecht', 'kies er één', 'eten', G_HOOFD.map(x => x[0])) +
-    stap(2, 'Saus en smaak', 'meer mag', 'saus', G_SAUS) +
-    stap(3, 'Bereiding', 'mag je overslaan', 'ber', G_BER) + '</div>' +
-    `<details class="kzm kzp1" ${meer || kzProefOpen ? 'open' : ''}><summary>Meer filters${meer ? ' (' + meer + ')' : ''}</summary>` + filters + '</details>';
+    '<div class="gerecht">' + (gerechtAan() ? '' : '<button type="button" class="gknop" data-leer="1">Leer</button>') + '<h2>Wat eten we?</h2></div>' +
+    `<details class="gvk" data-vk="zoek" ${kzVak.zoek ? 'open' : ''}>` + vak(1, 'Zoek een gerecht', kz.gerecht || 'Bijvoorbeeld boerenkool') + '<div class="gerecht">' + gdKop() + '</div></details>' +
+    `<details class="gvk" data-vk="zelf" ${kzVak.zelf ? 'open' : ''}>` + vak(2, 'Zelf samenstellen', gekozen.length ? gekozen.join(' · ') : 'Hoofdgerecht, saus en bereiding') + '<div class="gerecht">' +
+    stap('Hoofdgerecht', 'kies er één', 'eten', G_HOOFD.map(x => x[0])) +
+    stap('Saus en smaak', 'meer mag', 'saus', G_SAUS) +
+    stap('Bereiding', 'mag je overslaan', 'ber', G_BER) + gdVoet() + '</div></details>' +
+    `<details class="gvk kzm kzp1" ${kzProefOpen ? 'open' : ''}>` + vak(3, 'Extra filters', meer ? meer + (meer === 1 ? ' filter aan' : ' filters aan') : 'Kleur, land, druif, prijs') + filters + '</details>';
   const l = kzLijst(), inL = {};
   l.forEach(w => { inL[w.id] = 1; });
   const weg = kzLijst(true).filter(w => !inL[w.id]);
