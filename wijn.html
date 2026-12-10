@@ -483,6 +483,7 @@ button.gmeer{display:block;width:100%;min-height:40px;border:0;background:transp
 .gin .gstijl:first-child{margin-top:4px}.gw{font-size:calc(15px*var(--fs));margin:4px 2px}
 button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--brand);border-radius:17px;background:transparent;color:var(--brand);font-family:inherit;font-weight:600;font-size:calc(15px*var(--fs));cursor:pointer}
 .lrs{border-top:1px solid var(--line)}.lrs>summary{min-height:44px;line-height:44px;font-weight:700;color:var(--brand);cursor:pointer}.lr{margin:0 0 12px}.lr h4{margin:6px 0 2px;font-size:calc(17px*var(--fs))}.lr p{margin:2px 0;font-size:calc(15px*var(--fs));line-height:1.4}
+.lkbw a{word-break:break-all}
 /* BEGIN-OUD */
 .nogap .top>*+*{margin-left:10px}
 .nogap .top>i:first-child,.nogap .top>svg:first-child{margin-right:10px}
@@ -713,7 +714,7 @@ button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--b
       <textarea id="s_linkbox" rows="4" readonly hidden style="margin-top:10px"></textarea>
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
-      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 10-12 15:45</p>
+      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 10-12 16:45</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -881,20 +882,21 @@ var F = [
     { k: 'score', l: 'Eigen score', half: 1, im: 'decimal', ph: '90' },
     { k: 'vivino', l: 'Vivino score', half: 1, im: 'decimal', ph: '4,1' },
     { k: 'parker', l: 'Parker score', half: 1, im: 'decimal', ph: '93' },
-    { k: 'opmerkingen', l: 'Opmerkingen', area: 1 }
+    { k: 'opmerkingen', l: 'Opmerkingen', area: 1 },
+    { k: 'achtergrond', l: 'Achtergrond (wijnmaken en proefnotitie)', area: 1 }
 ];
 var GROEPEN = [
     ['Wijn', ['naam', 'producent', 'type', 'jaar', 'aantal'], 1],
     ['Voorraad', ['prijs', 'waarde', 'vak'], 1],
     ['Drinkvenster', ['drinkvanaf', 'drinktot']],
-    ['Meer details', ['stijl', 'land', 'regio', 'druiven', 'aankoop', 'gekochtbij', 'smaak', 'body', 'zoetheid', 'alcohol', 'serveertemp', 'decanteren', 'drinkmoment', 'eten', 'drinkbron', 'opmerkingen', 'score', 'vivino', 'parker']]
+    ['Meer details', ['stijl', 'land', 'regio', 'druiven', 'aankoop', 'gekochtbij', 'smaak', 'body', 'zoetheid', 'alcohol', 'serveertemp', 'decanteren', 'drinkmoment', 'eten', 'drinkbron', 'opmerkingen', 'achtergrond', 'score', 'vivino', 'parker']]
 ];
 var DET = [
     ['Herkomst', ['land', 'regio', 'druiven']],
     ['Aankoop & plek', ['vak', 'aankoop', 'gekochtbij', 'prijs', 'waarde']],
-    ['Proeven', ['smaak', 'body', 'zoetheid', 'alcohol', 'serveertemp', 'decanteren', 'drinkmoment', 'eten', 'opmerkingen']]
+    ['Proeven', ['smaak', 'body', 'zoetheid', 'alcohol', 'serveertemp', 'decanteren', 'drinkmoment', 'eten', 'opmerkingen', 'achtergrond']]
 ];
-var LBL = { profiel: 'Aroma’s', zoetheid: 'Zoetheid', waarde: 'Waarde nu', grabbelton: 'Grabbelton', naam: 'Naam', producent: 'Producent', jaar: 'Jaar', type: 'Type', stijl: 'Stijl', land: 'Land', regio: 'Regio', druiven: 'Druiven', vak: 'Vak', aankoop: 'Aankoop', gekochtbij: 'Gekocht bij', smaak: 'Smaakprofiel', body: 'Body', alcohol: 'Alcohol', serveertemp: 'Serveertemperatuur', decanteren: 'Decanteren', drinkmoment: 'Drinkmoment', eten: 'Eetcombinatie', drinkvanaf: 'Drinken vanaf', drinktot: 'Drinken tot', drinkbron: 'Bron drinkvenster', drinkvenster: 'Drinkvenster', prijs: 'Inkoopprijs', score: 'Eigen score', vivino: 'Vivino', parker: 'Parker', opmerkingen: 'Opmerkingen' };
+var LBL = { achtergrond: 'Achtergrond', profiel: 'Aroma’s', zoetheid: 'Zoetheid', waarde: 'Waarde nu', grabbelton: 'Grabbelton', naam: 'Naam', producent: 'Producent', jaar: 'Jaar', type: 'Type', stijl: 'Stijl', land: 'Land', regio: 'Regio', druiven: 'Druiven', vak: 'Vak', aankoop: 'Aankoop', gekochtbij: 'Gekocht bij', smaak: 'Smaakprofiel', body: 'Body', alcohol: 'Alcohol', serveertemp: 'Serveertemperatuur', decanteren: 'Decanteren', drinkmoment: 'Drinkmoment', eten: 'Eetcombinatie', drinkvanaf: 'Drinken vanaf', drinktot: 'Drinken tot', drinkbron: 'Bron drinkvenster', drinkvenster: 'Drinkvenster', prijs: 'Inkoopprijs', score: 'Eigen score', vivino: 'Vivino', parker: 'Parker', opmerkingen: 'Opmerkingen' };
 var TCOL = { Rood: '#8a2432', Wit: '#c9bb4f', Rosé: '#e58fa0', Bubbels: '#d9a94a', Oranje: '#dc7a31', Dessert: '#a86b2c' };
 var tcol = function (w) { return TCOL[w.type] || '#8f8384'; };
 var IC = {
@@ -4744,10 +4746,51 @@ function lkNormaliseer(o, ctx) {
         var n = lkGetal(lkClean(raw.waarde));
         (n !== null && n > 0 && n < 5000) ? put('waarde', lkKomma(Number.isInteger(n) ? String(n) : n.toFixed(2))) : warn('waarde', 'onduidelijk, genegeerd');
     }
+    // bewijs per veld (url + citaat)
+    var bewijs = {}, metBewijs = raw.bewijs && typeof raw.bewijs === 'object' && !Array.isArray(raw.bewijs);
+    if (metBewijs)
+        Object.keys(raw.bewijs).forEach(function (k) {
+            var b = raw.bewijs[k];
+            if (!b || typeof b !== 'object')
+                return;
+            var url = String(b.url || '').trim(), citaat = lkClean(b.citaat).slice(0, 160);
+            if (/^https?:\/\/[^\s"'<>…]+\.[^\s"'<>…]+$/i.test(url))
+                bewijs[k === 'drinkvenster' ? k : ak(k)] = { url: url, citaat: citaat };
+        });
+    var gezocht = !/^(false|nee|no)$/i.test(String(raw.gezocht));
+    var domein = function (u) { return String(u || '').replace(/^https?:\/\/(www\.)?/i, '').split('/')[0]; };
     // Drinkvenster: alles of niets, met controle op logica
     var va = lkClean(raw.drinkvanaf) ? lkJaar(raw.drinkvanaf, 1950, jaarNu + 80) : null;
     var vt = lkClean(raw.drinktot) ? lkJaar(raw.drinktot, 1950, jaarNu + 80) : null;
     var jr = +(vals.jaar || ctx.jaarForm || 0);
+    var soort = String(raw.venster_soort || '').toLowerCase().trim(), citaatV = lkClean(raw.venster_tekst).slice(0, 120), bwV = bewijs.drinkvenster;
+    // De app rekent zelf: bewaartijd is een eindpunt, een piek is een periode (geteld vanaf de jaargang)
+    if (soort === 'bewaartijd' || soort === 'piek') {
+        var getal = function (v) { var n = lkClean(v) ? lkGetal(lkClean(v), true) : null; return n !== null && n >= 1 && n <= 60 ? Math.round(n) : 0; };
+        var mn = getal(raw.bewaar_min), mx = getal(raw.bewaar_max), hoog = Math.max(mn, mx), laag = mn && mx ? Math.min(mn, mx) : 0;
+        va = vt = null;
+        if (!hoog)
+            warn('drinkvanaf', 'bewaartijd zonder getallen, genegeerd');
+        else if (!jr)
+            warn('drinkvanaf', 'bewaartijd niet om te rekenen zonder jaargang');
+        else {
+            vt = String(jr + hoog);
+            if (soort === 'piek' && laag)
+                va = String(jr + laag);
+            var echt = citaatV && (!metBewijs || bwV);
+            raw.drinkbron = (echt ? 'Gevonden: ' : 'Inschatting: ') + [bwV ? domein(bwV.url) : '', citaatV ? '“' + citaatV + '”' : '', '(' + (soort === 'piek' ? 'beste periode' : 'maximale bewaartijd') + ', geteld vanaf ' + jr + ')'].filter(Boolean).join(' ');
+        }
+    }
+    else if (soort === 'inschatting' && (va || vt)) {
+        raw.drinkbron = 'Inschatting: ' + lkClean(raw.drinkbron).replace(/^(gevonden|inschatting)\s*[:\-–]\s*/i, '');
+    }
+    else if (soort === 'jaartallen' && vt && metBewijs && /^gevonden/i.test(lkClean(raw.drinkbron))) {
+        var tekst = citaatV + ' ' + (bwV ? bwV.citaat : '');
+        if (!bwV || (tekst.indexOf(vt) < 0 && !new RegExp('\\d\\s*[-–/]\\s*' + vt.slice(2) + '(?!\\d)').test(tekst))) {
+            raw.drinkbron = 'Inschatting: ' + lkClean(raw.drinkbron).replace(/^gevonden\s*[:\-–]\s*/i, '') + ' (niet bewezen met citaat)';
+            warn('drinkbron', 'jaartal staat niet in een citaat met link, daarom als Inschatting gemarkeerd');
+        }
+    }
     if (va && vt && +va > +vt) {
         warn('drinkvanaf', 'venster ' + va + '-' + vt + ' is omgekeerd, genegeerd');
         va = vt = null;
@@ -4796,8 +4839,50 @@ function lkNormaliseer(o, ctx) {
             zk[k] = 'laag';
             bronnen[k] = '';
         } });
+    // zonder link en citaat is een feit niet controleerbaar
+    if (metBewijs)
+        ['alcohol', 'vivino', 'parker', 'waarde', 'decanteren', 'body', 'zoetheid'].forEach(function (k) {
+            if (!vals[k] || /etiket|gangbare norm/i.test(bronnen[k] || ''))
+                return;
+            var b = bewijs[k];
+            if (!b || !b.citaat)
+                zk[k] = 'laag';
+            else if (k === 'alcohol' && b.citaat.replace(/,/g, '.').indexOf(String(vals[k]).replace(',', '.')) < 0) {
+                zk[k] = 'laag';
+                warn(k, 'het citaat noemt ' + vals[k] + ' niet, zelf controleren');
+            }
+        });
+    // details: restsuiker en zuur, zoetheid volgens EU-grenzen (Verordening 2019/33, bijlage III)
+    var det = raw.details && typeof raw.details === 'object' && !Array.isArray(raw.details) ? raw.details : {};
+    var gl = function (v) { var t = lkClean(v); var n = t ? lkGetal(t, true) : null; return n !== null && n >= 0 && n < 600 ? n : null; };
+    var rs = gl(det.restsuiker), zg = gl(det.zuurgraad);
+    if (rs !== null) {
+        var bubbel = (vals.type || ctx.type) === 'Bubbels' || vals.stijl === 'Mousserend';
+        var z = bubbel ? (rs <= 12 ? 'Droog' : rs <= 50 ? 'Halfdroog' : 'Zoet') : rs <= 4 ? 'Droog' : rs <= 9 ? (zg === null ? '' : zg >= rs - 2 ? 'Droog' : 'Halfdroog') : rs < 45 ? 'Halfdroog' : 'Zoet';
+        if (!z)
+            warn('zoetheid', lkKomma(rs) + ' g/l restsuiker: droog of halfdroog hangt van de zuurgraad af, die ontbreekt');
+        else if (!vals.zoetheid) {
+            vals.zoetheid = z;
+            bronnen.zoetheid = 'berekend uit ' + lkKomma(rs) + ' g/l restsuiker';
+            zk.zoetheid = metBewijs && !bewijs.restsuiker ? 'laag' : 'middel';
+        }
+        else if (vals.zoetheid !== z && !(z === 'Zoet' && vals.zoetheid === 'Zeer zoet')) {
+            zk.zoetheid = 'laag';
+            warn('zoetheid', 'bron zegt ' + vals.zoetheid + ', maar ' + lkKomma(rs) + ' g/l restsuiker wijst op ' + z);
+        }
+    }
+    var ag = [['Classificatie', det.classificatie], ['Wijnmaken', det.wijnmaken], ['Rijping', det.rijping], ['Neus', det.neus], ['Mond', det.mond], ['Afdronk', det.afdronk]]
+        .map(function (x) { var t = lkClean(x[1]).replace(/[.·\s]+$/, ''); return t ? x[0] + ': ' + t.slice(0, 220) : ''; }).filter(Boolean);
+    if (rs !== null)
+        ag.push('Restsuiker: ' + lkKomma(rs) + ' g/l');
+    if (zg !== null)
+        ag.push('Zuurgraad: ' + lkKomma(zg) + ' g/l');
+    if (ag.length)
+        vals.achtergrond = ag.join(' · ');
+    if (!gezocht)
+        warn('herkenning', 'Claude kon niet op internet zoeken; zet zoeken aan en vraag opnieuw');
     var nietGevonden = (Array.isArray(raw.niet_gevonden) ? raw.niet_gevonden : []).map(function (x) { return ak(lkClean(x)); }).filter(Boolean);
-    return { profiel: pvVoorstel(raw), vals: vals, bronnen: bronnen, zk: zk, herkenning: herkenning, warn: W, nietGevonden: nietGevonden, nieuwFormaat: nieuw };
+    return { profiel: pvVoorstel(raw), bewijs: bewijs, vals: vals, bronnen: bronnen, zk: zk, herkenning: gezocht ? herkenning : 'onzeker', warn: W, nietGevonden: nietGevonden, nieuwFormaat: nieuw };
 }
 // Voegt/vervangt de regel "Bronnen dd-mm-jjjj: veld: bron; veld: bron" in opmerkingen, zonder dubbelen.
 function lkBronMerge(oud, ent, datum) {
@@ -4853,18 +4938,20 @@ function lkPrompt(c) {
         L.push('Mijn app heeft voor het drinkvenster alleen een Inschatting: zoek een echte bron (Gevonden).');
     L.push('Vandaag is het ' + c.datum + '.');
     L.push('');
-    L.push('STAP 1 – IDENTIFICEER DE EXACTE WIJN');
-    L.push('• Er bestaan vaak meerdere wijnen met (bijna) dezelfde naam: andere cuvée, andere kwaliteitslijn, andere producent. Controleer bij elke bron dat het echt om deze wijn en deze producent gaat voordat je iets overneemt.');
-    L.push('• Zit er een foto van het etiket bij dit bericht? Lees dan zelf producent, cuvée of appellatie, jaargang, alcoholpercentage en druiven van het etiket. Wat op het etiket staat gaat boven elke webbron (zet bij bronnen: "etiket").');
-    L.push('• Kun je niet vaststellen welke wijn het is? Zet "herkenning" op "onzeker", vul alleen in wat in elk geval klopt en zeg in "opmerkingen" wat je nodig hebt (bv. een foto van het etiket of de cuvée).');
+    L.push('EERST: KUN JE NU OP INTERNET ZOEKEN? Zo niet, zet "gezocht": false, vul alleen in wat op de foto van het etiket staat en zeg dat in "opmerkingen". Vul nooit iets in uit je geheugen alsof het gevonden is.');
     L.push('');
-    L.push('STAP 2 – ZOEK IN DEZE VOLGORDE, MINIMAAL 8 ZOEKOPDRACHTEN');
-    L.push('1. Technische fiche van de producent. Zoek op "[wijn] [jaar] pdf" samen met: ' + termen + '. Dit is de beste bron voor alcohol, druiven, serveertemperatuur, decanteren en bewaartijd, en staat zelden bovenaan: probeer meerdere varianten van de naam (met en zonder producent, zonder accenten, met en zonder jaargang).');
-    L.push('2. Website van de producent en van de importeur.');
-    L.push('3. Webshops met uitgebreide productgegevens (NL, BE, DE, FR, ES, IT, UK). Veel shops tonen alcohol, druiven, temperatuur en bewaartijd.');
-    L.push('4. Critici en gidsen die een drinkvenster of proefnotitie geven (Decanter, Wine Enthusiast, Vinous, Jancis Robinson, Wine Society, Falstaff, Bettane+Desseauve, Guía Peñín, Gambero Rosso, afhankelijk van het land).');
-    L.push('5. Vivino en Wine-Searcher, vooral voor scores en om de wijn te bevestigen.');
-    L.push('Werkt een pagina niet of ontbreekt de jaargang? Zoek een andere bron; ga niet gokken. Voor elk veld dat je nog mist doe je minstens twee gerichte zoekpogingen voordat je het leeg laat.');
+    L.push('STAP 1 – IDENTIFICEER DE EXACTE WIJN');
+    L.push('• Er bestaan vaak meerdere wijnen met (bijna) dezelfde naam: andere cuvée, andere kwaliteitslijn, andere producent. Een bron telt alleen als producent én cuvée of appellatie én kwaliteitsniveau (bv. crianza of reserva) kloppen.');
+    L.push('• Zit er een foto van het etiket bij dit bericht (voor- en achterkant)? Lees dan zelf producent, cuvée of appellatie, jaargang, alcoholpercentage, druiven en importeur. Wat op het etiket staat gaat boven elke webbron (zet bij bronnen: "etiket").');
+    L.push('• Kun je niet vaststellen welke wijn het is? Zet "herkenning" op "onzeker", vul alleen in wat in elk geval klopt en zeg in "opmerkingen" wat je nodig hebt.');
+    L.push('');
+    L.push('STAP 2 – ZOEK, EN OPEN DE PAGINA’S (vertrouw niet op alleen het fragment in de zoekresultaten)');
+    L.push('1. Technische fiche van de producent: "[wijn] [jaar] pdf" samen met: ' + termen + '. Probeer varianten van de naam (met en zonder producent, zonder accenten, met en zonder jaargang). Hier staan meestal ook restsuiker, zuurgraad, rijping en bewaartijd.');
+    L.push('2. Website van de producent en van de importeur (ook die op het achteretiket).');
+    L.push('3. Webshops met uitgebreide productgegevens (NL, BE, DE, FR, ES, IT, UK).');
+    L.push('4. Critici en gidsen met drinkvenster of proefnotitie (Decanter, Wine Enthusiast, Vinous, Jancis Robinson, Wine Society, Falstaff, Bettane+Desseauve, Guía Peñín, Gambero Rosso).');
+    L.push('5. Vivino en Wine-Searcher voor score, prijs en bevestiging.');
+    L.push('Ga door tot alcohol, druiven, drinkvenster, serveertemperatuur en proefnotitie elk door een bron zijn bevestigd, bij voorkeur twee onafhankelijke, of tot je de vijf stappen hebt geprobeerd. Webshops die dezelfde tekst kopiëren tellen als één bron.');
     L.push('');
     L.push('STAP 3 – JAARGANG');
     L.push('• Alcohol, drinkvenster, scores en proefnotities horen bij de jaargang. Vond je alleen een andere jaargang? Laat alcohol leeg en noem de gevonden waarde in "opmerkingen" (bv. "2021: 14%").');
@@ -4885,26 +4972,31 @@ function lkPrompt(c) {
     L.push('• alcohol: alleen het getal, zonder %-teken (bv. 14.5). Alleen uit het etiket of een bron voor deze jaargang. Nooit schatten of afleiden.');
     L.push('• serveertemp: bv. "16-18 °C". Neem het advies van de producent. Staat dat nergens, gebruik dan de gangbare norm voor dit wijntype en zet bij bronnen "gangbare norm".');
     L.push('• decanteren: precies een van: Nee / Ja, 30 min / Ja, 1 uur / Ja, 2 uur of langer / Karaf ter beluchting. Alleen op basis van een bron (producent, importeur of criticus); geen bron: leeg.');
-    L.push('• drinkvanaf en drinktot: jaartallen van het drinkvenster. Zoek er expliciet naar met termen als bewaren, houdbaar, rijping, drink tussen, aging potential, drink window, cellaring, à boire, garde, beber hasta, da bere entro, Trinkreife, Lagerfähigkeit.');
-    L.push('   – Staat er een venster of bewaartijd in een bron? Gebruik die. Een bewaartijd als "5 tot 8 jaar houdbaar" reken je om vanaf de jaargang (jaar + 5 tot jaar + 8) en dat zeg je in drinkbron. drinkbron = "Gevonden:" + bron + kort wat erin staat.');
-    L.push('   – Niets gevonden, maar wel onderbouwd te schatten (druif, appellatie, kwaliteitsniveau zoals joven/crianza/reserva, jaargang, vergelijkbare wijnen)? Vul de jaartallen in en zet bij drinkbron "Inschatting:" + de onderbouwing in één korte zin.');
-    L.push('   – Kun je zelfs dat niet onderbouwen: laat beide leeg. Nooit gokken zonder onderbouwing.');
+    L.push('• Drinkvenster: REKEN ZELF NIET. Meld wat de bron zegt; mijn app rekent. Zoek met termen als bewaren, houdbaar, drink tussen, aging potential, drink window, cellaring, garde, beber hasta, da bere entro, Lagerfähigkeit. Vul "venster_soort", "venster_tekst" (de woorden van de bron) en:');
+    L.push('   – "jaartallen": de bron noemt jaartallen (bv. "drink 2027-2032"). Zet ze in drinkvanaf en drinktot.');
+    L.push('   – "bewaartijd": de bron zegt hoe lang de wijn maximaal te bewaren is (bv. "5 tot 8 jaar houdbaar"). Zet de getallen in bewaar_min en bewaar_max; drinkvanaf en drinktot leeg.');
+    L.push('   – "piek": de bron zegt wanneer de wijn op zijn best is, geteld in jaren (bv. "mooist na 5 tot 8 jaar"). Zet de getallen in bewaar_min en bewaar_max; drinkvanaf en drinktot leeg.');
+    L.push('   – "inschatting": geen enkele bron, maar wel te onderbouwen met druif, appellatie, kwaliteitsniveau en jaargang. Zet jaartallen in drinkvanaf en drinktot en de onderbouwing in drinkbron, beginnend met "Inschatting:". Kun je het niet onderbouwen: alles leeg.');
+    L.push('   – Bij "jaartallen" begint drinkbron met "Gevonden:" + de bron.');
     L.push('• vivino: alleen een score die je werkelijk op een Vivino-pagina hebt gezien (bv. 4.1). Kun je Vivino niet lezen: leeg. parker: alleen een bestaande Parker/Wine Advocate-score voor deze wijn en jaargang; de meeste wijnen hebben die niet, dan leeg.');
     L.push('• waarde: actuele gangbare consumentenprijs per fles in euro (getal), alleen als je die in een webshop of op Wine-Searcher zag; anders leeg. Dit is de waarde nu, niet de aankoopprijs.');
-    L.push('• zoetheid: precies Droog / Halfdroog / Zoet / Zeer zoet, uitsluitend als een bron het zegt (bv. droog, off-dry, doux, liquoreux). Geen uitspraak: leeg.');
+    L.push('• zoetheid: precies Droog / Halfdroog / Zoet / Zeer zoet, uitsluitend als een bron het zegt (bv. droog, off-dry, doux, liquoreux). Zoek daarnaast altijd naar restsuiker en zuurgraad in g/l en zet die in details; mijn app rekent daar zelf mee.');
+    L.push('• details (alleen uit bronnen, in je eigen woorden, in het Nederlands, per onderdeel hooguit 25 woorden): classificatie, wijnmaken (oogst, vergisting, bodem of wijngaard), rijping (vat of tank, aantal maanden), neus, mond, afdronk, restsuiker (getal g/l), zuurgraad (getal g/l).');
     L.push('• aromas: lijst met aroma’s en smaken die in een proefnotitie van producent, importeur of criticus van deze wijn staan (bij voorkeur deze jaargang). Gebruik uitsluitend deze namen, letterlijk: ' + SMAKEN.map(function (g) { return g[1] + ': ' + g[2].map(function (s) { return s[0]; }).join(', '); }).join(' | ') + '.');
     L.push('   – Vertaal een term uit een andere taal alleen als de betekenis dezelfde is (cassis = Zwarte bes). Past een genoemde term niet in de lijst, zet die dan in aromas_overig. Leid nooit iets af uit druif, streek, kleur of je eigen kennis. Geen proefnotitie gevonden: laat aromas leeg.');
     L.push('• zuur en tannine: laag / medium(-) / medium / medium(+) / hoog. aroma_intensiteit: licht / medium(-) / medium / medium(+) / uitgesproken. Alleen invullen als een bron het zegt.');
     L.push('• opmerkingen: hooguit 2 korte zinnen, alleen wat ik moet weten: tegenstrijdige bronnen, een andere jaargang als bron, een oude jaargang, twijfel over de wijn. Geen reclametekst.');
     L.push('');
-    L.push('STAP 6 – CONTROLEER VOOR JE ANTWOORDT');
-    L.push('• Gaat elke bron over deze wijn én deze jaargang?');
-    L.push('• Staat elke alcohol-, score- en drinkvenster-waarde echt in een bron die je hebt gelezen, en niet in je geheugen?');
-    L.push('• Zijn de vaste lijsten letterlijk overgenomen?');
-    L.push('• Liever een leeg veld dan een gok.');
+    L.push('STAP 6 – BEWIJS EN CONTROLE');
+    L.push('• Geef in "bewijs" voor alcohol, druiven, zoetheid, body, decanteren, serveertemp, drinkvenster, aromas, restsuiker, vivino, parker en waarde: de volledige url van de pagina die je hebt geopend en een letterlijk citaat van hooguit 12 woorden waarin de waarde staat.');
+    L.push('• Loop daarna elke waarde nog eens na: staat hij echt in dat citaat, en gaat die pagina over deze wijn en jaargang? Zo niet: haal de waarde weg.');
+    L.push('• Zijn de vaste lijsten letterlijk overgenomen? Liever een leeg veld dan een gok.');
     L.push('');
-    L.push('ANTWOORD met alleen dit ene JSON-object, zonder tekst ervoor of erna. Laat sleutels die je niet weet leeg ("").');
+    L.push('ANTWOORD met alleen dit ene JSON-object in een codeblok, zonder andere tekst. Laat sleutels die je niet weet leeg ("").');
     L.push('{"herkenning":"zeker | waarschijnlijk | onzeker","naam":"","jaar":"","producent":"","land":"","regio":"","druiven":"","type":"","stijl":"","smaak":"","body":"","zoetheid":"","drinkmoment":"","eten":"","alcohol":"","serveertemp":"","decanteren":"","drinkvanaf":"","drinktot":"","drinkbron":"","vivino":"","parker":"","waarde":"","opmerkingen":"","aromas":[],"aromas_overig":[],"zuur":"","tannine":"","aroma_intensiteit":"",');
+    L.push(' "gezocht":true,"venster_soort":"jaartallen | bewaartijd | piek | inschatting","venster_tekst":"","bewaar_min":"","bewaar_max":"",');
+    L.push(' "details":{"classificatie":"","wijnmaken":"","rijping":"","neus":"","mond":"","afdronk":"","restsuiker":"","zuurgraad":""},');
+    L.push(' "bewijs":{"alcohol":{"url":"https://…","citaat":""},"drinkvenster":{"url":"https://…","citaat":""}},');
     L.push(' "bronnen":{"alcohol":"producentfiche domein.com","druiven":"webshop naam"},');
     L.push(' "zekerheid":{"alcohol":"hoog | middel | laag"},');
     L.push(' "niet_gevonden":["body","vivino"]}');
@@ -5589,7 +5681,7 @@ function showForm(w, md) {
         markOpen(el);
     };
     var resten = function () {
-        var rest = LK_VELDEN.filter(function (k) { return !val(k) && k !== 'drinktot'; }).map(function (k) { return k === 'drinkvanaf' ? 'drinkvenster' : LBL[k]; });
+        var rest = LK_VELDEN.filter(function (k) { return !val(k) && k !== 'drinktot' && !(k === 'drinkvanaf' && val('drinktot')); }).map(function (k) { return k === 'drinkvanaf' ? 'drinkvenster' : LBL[k]; });
         var box = R.querySelector('#lkRest');
         if (!box)
             return;
@@ -5645,7 +5737,7 @@ function showForm(w, md) {
             toast('Kon het antwoord niet lezen: plak alleen het JSON-deel', 4000);
             return;
         }
-        var N = lkNormaliseer(o, { jaarForm: val('jaar'), jaarNu: new Date().getFullYear(), lbl: LBL });
+        var N = lkNormaliseer(o, { type: ($('#f_type') || {}).value, jaarForm: val('jaar'), jaarNu: new Date().getFullYear(), lbl: LBL });
         var onzeker = N.herkenning === 'onzeker';
         var gevuld = [], check = [];
         var sfx = function (k) { return [N.bronnen[k] ? 'bron: ' + N.bronnen[k] : (N.nieuwFormaat && LK_FEITEN.includes(k) ? 'geen bron opgegeven' : ''), N.zk[k] ? 'zekerheid: ' + N.zk[k] : ''].filter(Boolean).join(' · '); };
@@ -5719,6 +5811,9 @@ function showForm(w, md) {
             h += '<details class="lkok" open><summary>' + gevuld.length + ' velden ingevuld</summary>' + gevuld.map(function (g) { return '<div><b>' + esc(g.lbl) + '</b>: ' + esc(g.v) + (g.s ? '<div class="bron">' + esc(g.s) + '</div>' : '') + '</div>'; }).join('') + '</details>';
         if (N.warn.length)
             h += '<div class="lkw"><b>Aangepast of genegeerd:</b><br>' + N.warn.map(esc).join('<br>') + '</div>';
+        var bwk = Object.keys(N.bewijs || {});
+        if (bwk.length)
+            h += '<details class="lkok lkbw"><summary>Bewijs controleren (' + bwk.length + ')</summary>' + bwk.map(function (k) { return '<div><b>' + esc(k === 'drinkvenster' ? 'Drinkvenster' : LBL[k] || k) + '</b>' + (N.bewijs[k].citaat ? ': “' + esc(N.bewijs[k].citaat) + '”' : '') + '<div class="bron"><a href="' + esc(N.bewijs[k].url) + '" target="_blank" rel="noopener noreferrer">' + esc(N.bewijs[k].url.replace(/^https?:\/\/(www\.)?/i, '').slice(0, 60)) + '</a></div></div>'; }).join('') + '</details>';
         if (check.length)
             h += '<div class="klein" style="margin:14px 0 6px"><b>Te controleren:</b> kies per veld wat je wilt.</div>';
         h += '<div id="lkRows"></div><div class="klein" id="lkRest" style="margin-top:12px"></div>';
@@ -5741,7 +5836,7 @@ function showForm(w, md) {
                 }
                 else {
                     if (act === 'add')
-                        c.el.value = c.el.value.trim() + (c.k === 'opmerkingen' ? ' · ' : ', ') + c.nv;
+                        c.el.value = c.el.value.trim() + (c.k === 'opmerkingen' || c.k === 'achtergrond' ? ' · ' : ', ') + c.nv;
                     if (act === 'rep')
                         c.el.value = c.nv;
                     if (act !== 'skip') {
