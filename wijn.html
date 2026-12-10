@@ -475,6 +475,14 @@ svg.i{stroke-width:1.8}
 .gstijl{margin:18px 0 2px;padding:0 0 6px;border-bottom:2px solid var(--brand)}.gstijl small{display:block;color:var(--muted);font-weight:700;font-size:calc(13px*var(--fs));text-transform:uppercase;letter-spacing:.05em}.gstijl small.best{color:var(--brand)}.gstijl h3{margin:2px 0;font-size:calc(20px*var(--fs))}.gstijl div{color:var(--muted);font-size:calc(15px*var(--fs))}.gwaar{font-size:calc(15px*var(--fs))}
 button.kzm2{display:inline-block;margin:8px 0 0;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:18px;background:transparent;color:var(--brand);font-weight:600;font-size:calc(15px*var(--fs));font-family:inherit;cursor:pointer}button.kzm2.on{background:var(--brand);border-color:var(--brand);color:#fff}
 button.gmeer{display:block;width:100%;min-height:40px;border:0;background:transparent;color:var(--brand);font-family:inherit;font-weight:600;font-size:calc(16px*var(--fs));cursor:pointer}
+/* adviestegels en leren */
+.gadv{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}.gadv p{margin:0 0 6px;font-weight:600}.gadv>b{font-size:calc(13px*var(--fs));text-transform:uppercase;letter-spacing:.05em;color:var(--brand)}
+.gul{margin:4px 0 0;padding-left:18px;font-size:calc(15px*var(--fs))}.gul li{margin:0 0 3px}
+.gtg{display:block;width:100%;margin:0 0 8px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);font-family:inherit;text-align:left}
+.gtg>summary,button.gleer{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;min-height:58px;cursor:pointer;list-style:none;outline:0}.gtg>summary::-webkit-details-marker{display:none}.gtg[open]>summary .mdp{-webkit-transform:rotate(90deg);transform:rotate(90deg)}.gtg[open]{padding-bottom:10px}
+.gin .gstijl:first-child{margin-top:4px}.gw{font-size:calc(15px*var(--fs));margin:4px 2px}
+button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--brand);border-radius:17px;background:transparent;color:var(--brand);font-family:inherit;font-weight:600;font-size:calc(15px*var(--fs));cursor:pointer}
+.lrs{border-top:1px solid var(--line)}.lrs>summary{min-height:44px;line-height:44px;font-weight:700;color:var(--brand);cursor:pointer}.lr{margin:0 0 12px}.lr h4{margin:6px 0 2px;font-size:calc(17px*var(--fs))}.lr p{margin:2px 0;font-size:calc(15px*var(--fs));line-height:1.4}
 /* BEGIN-OUD */
 .nogap .top>*+*{margin-left:10px}
 .nogap .top>i:first-child,.nogap .top>svg:first-child{margin-right:10px}
@@ -705,7 +713,7 @@ button.gmeer{display:block;width:100%;min-height:40px;border:0;background:transp
       <textarea id="s_linkbox" rows="4" readonly hidden style="margin-top:10px"></textarea>
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
-      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 10-12 15:30</p>
+      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 10-12 15:45</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -2297,6 +2305,15 @@ document.addEventListener('click', function (e) {
         kzKies();
         return;
     }
+    var tg = e.target.closest('#kzr details.gtg > summary');
+    if (tg) {
+        var dt = tg.parentNode;
+        kz.meer[dt.getAttribute('data-tg')] = dt.open ? 0 : 1;
+    }
+    if (e.target.closest('#v_drink [data-leer]')) {
+        openLeer();
+        return;
+    }
     var gm = e.target.closest('#kzr [data-meer]');
     if (gm) {
         kz.meer[gm.getAttribute('data-meer')] = 1;
@@ -2919,6 +2936,208 @@ function gerechtUitleg(d) {
     u.push(['', 'lichte', 'middelzware', 'stevige'][d.k] + ' wijn');
     return u.join(' · ');
 }
+// ---- kort advies, waarom, leren ----
+function gerechtKort(a) {
+    var d = a.d, m = [];
+    if (!d.z && d.p === 2)
+        m.push('een beetje zoet');
+    if (d.a)
+        m.push('frisse zuren');
+    if (d.u || d.p)
+        m.push('weinig tannine');
+    if (d.g)
+        m.push('rijp fruit');
+    if ((d.hoofd === 'Rood vlees' || d.hoofd === 'Lam & wild') && !d.p && !d.u)
+        m.push('stevige tannine');
+    var zin = 'Kies een ' + ['', 'lichte', 'middelzware', 'stevige'][d.k] + ' wijn' + (m.length ? ' met ' + (m.length > 1 ? m.slice(0, -1).join(', ') + ' en ' + m[m.length - 1] : m[0]) : '') + '.';
+    var best = a.keuze.filter(function (x) { return x.best; }).map(function (x) { return x.naam; });
+    return zin + (d.z ? ' De wijn moet minstens zo zoet zijn als het gerecht.' : '') + (best.length ? ' Eerste keus: ' + best.join(' of ') + '.' : '');
+}
+function gerechtLetop(d) {
+    var u = [];
+    if (d.z)
+        u.push('Een wijn die minder zoet is dan het gerecht smaakt dun en zuur.');
+    if (d.p === 2)
+        u.push('Veel alcohol en tannine maken heet eten heter.');
+    if (d.p === 1)
+        u.push('Veel alcohol versterkt het pittige.');
+    if (d.a)
+        u.push('Een wijn met weinig zuren smaakt flauw naast een zuur gerecht.');
+    if (d.u)
+        u.push('Umami en bitter maken tannine harder.');
+    if (d.g)
+        u.push('Zwaar eiken kan botsen met rook.');
+    if (d.hoofd === 'Vis' || d.hoofd === 'Schaaldieren')
+        u.push('Rode wijn met tannine kan bij vis metaalachtig smaken.');
+    return u;
+}
+function stijlWaarom(naam, d) {
+    var st = STIJLEN.filter(function (x) { return x[0] === naam; })[0], b = st[2], z = st[3], a = st[4], t = st[5], al = st[6], f = st[7];
+    var plus = [], min = [];
+    var vis = d.hoofd === 'Vis' || d.hoofd === 'Schaaldieren', vlees = d.hoofd === 'Rood vlees' || d.hoofd === 'Lam & wild';
+    if (b === d.k)
+        plus.push('even krachtig als het gerecht');
+    else
+        min.push(b > d.k ? 'zwaarder dan het gerecht' : 'lichter dan het gerecht');
+    if (d.z)
+        plus.push('zoet genoeg');
+    if (d.p === 2 && z === 1)
+        plus.push('beetje zoet verzacht de hitte');
+    if (d.p) {
+        if (al <= 2)
+            plus.push('matige alcohol');
+        else
+            min.push('veel alcohol');
+    }
+    if (d.a) {
+        if (a === 3)
+            plus.push('frisse zuren houden stand');
+        else
+            min.push('minder zuren');
+    }
+    if (d.v && a === 3 && !d.a)
+        plus.push('zuren snijden door het vet');
+    if (d.u || d.p) {
+        if (t <= 1)
+            plus.push('weinig tannine');
+        else
+            min.push('meer tannine');
+    }
+    if (d.g && f && t <= 2)
+        plus.push('rijp fruit bij rook');
+    if (vis && t === 0)
+        plus.push('geen tannine');
+    if (vlees && !d.p && t >= 2)
+        plus.push('tannine past bij het vlees');
+    return { plus: plus, min: min };
+}
+var hoofdletter = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
+function waaromHTML(naam, d) {
+    var w = stijlWaarom(naam, d);
+    return (w.plus.length ? "<div class=\"gw\"><b>Waarom:</b> ".concat(esc(w.plus.join(', ')), "</div>") : '') + (w.min.length ? "<div class=\"gw\"><b>Minpunt:</b> ".concat(esc(w.min.join(', ')), "</div>") : '');
+}
+function flesWaarom(w, a, d) {
+    var u = [], st = stijlVan(w), v = venster(w), gen = etenGenoemd(w), pl = stijlWaarom(st, d).plus;
+    u.push((a.best ? 'Valt in de eerste keus: ' : 'Valt in een goed alternatief: ') + st + (w.wijnstijl === st ? ' (door jou gekozen)' : ' (ingeschat op druif en type)'));
+    if (pl.length)
+        u.push(hoofdletter(pl.join(', ')));
+    if (gen.length)
+        u.push('Bij deze fles staat ' + gen.join(', ').toLowerCase() + ' als eetcombinatie');
+    var dr = { laatste: 'Laatste jaar van het drinkvenster: nu drinken', piek: 'Nu op dronk', nu: 'Nu drinkbaar', beter: 'Drinkbaar, wordt nog beter', over: 'Over datum: proef eerst', bewaren: 'Eigenlijk nog laten liggen' }[v.st];
+    if (dr)
+        u.push(dr);
+    return '<ul class="gul">' + u.map(function (x) { return "<li>".concat(esc(x), "</li>"); }).join('') + '</ul>';
+}
+var tegel = function (k, titel, sub, inhoud) { return "<details class=\"gtg\" data-tg=\"".concat(k, "\" ").concat(kz.meer[k] ? 'open' : '', "><summary><span class=\"mdt\"><b>").concat(titel, "</b><small>").concat(esc(sub), "</small></span><span class=\"mdp\" aria-hidden=\"true\">\u203A</span></summary><div class=\"gin\">").concat(inhoud, "</div></details>"); };
+function gerechtHTML(l) {
+    var a = gerechtAdvies(l), d = a.d, letop = gerechtLetop(d);
+    if (!a.keuze.length)
+        return '<div class="leeg">Hier past geen stijl uit de lijst goed bij.</div>';
+    var h = "<div class=\"gadv\"><p>".concat(esc(gerechtKort(a)), "</p>").concat(letop.length ? '<b>Let op</b><ul class="gul">' + letop.map(function (x) { return "<li>".concat(esc(x), "</li>"); }).join('') + '</ul>' : '', "</div>");
+    var best = a.keuze.filter(function (x) { return x.best; });
+    h += tegel('t1', 'Beste keus', best.map(function (x) { return x.naam; }).join(' of '), a.keuze.map(function (x) { return "<div class=\"gstijl\"><small class=\"".concat(x.best ? 'best' : '', "\">").concat(x.best ? 'Beste keus' : 'Alternatief', "</small><h3>").concat(esc(x.naam), "</h3><div>").concat(esc(x.vb), " \u00B7 ").concat(x.temp, "</div></div>").concat(waaromHTML(x.naam, d)); }).join(''));
+    var fl = a.keuze.reduce(function (r, x) { return r.concat(x.flessen.map(function (w) { return ({ w: w, x: x }); })); }, []);
+    var top = fl[0];
+    var k = '';
+    if (top) {
+        if (!top.x.best)
+            k += "<div class=\"kzh\">Je hebt geen ".concat(esc(best.map(function (x) { return x.naam; }).join(' of ')), " liggen die nu drinkbaar is. Dit komt het dichtst in de buurt.</div>");
+        k += cardHTML(top.w, kzExtra(top.w)) + flesWaarom(top.w, top.x, d);
+        if (fl.length > 1) {
+            var rest = fl.slice(1), toon = kz.meer.alle ? rest : rest.slice(0, 3);
+            k += '<div class="gk">Ook geschikt</div>' + toon.map(function (o) { return cardHTML(o.w, "<div class=\"kzx\">".concat(esc(stijlVan(o.w)), "</div>") + kzExtra(o.w)); }).join('') + (rest.length > 3 && !kz.meer.alle ? "<button type=\"button\" class=\"gmeer\" data-meer=\"alle\">Nog ".concat(rest.length - 3, " uit je kelder</button>") : '');
+        }
+    }
+    else
+        k = '<div class="kzh">Geen drinkbare fles in je kelder past bij dit advies.</div>';
+    h += tegel('t2', 'Beste uit je kelder', top ? top.w.naam + (top.w.jaar ? ' ' + top.w.jaar : '') : 'Niets passends', k);
+    h += "<button type=\"button\" class=\"gtg gleer\" data-leer=\"1\"><span class=\"mdt\"><b>Leer</b><small>Waarom deze combinatie werkt</small></span><span class=\"mdp\" aria-hidden=\"true\">\u203A</span></button>";
+    return h;
+}
+function verborgenHTML(weg, l) {
+    if (!weg.length)
+        return '';
+    var past = gerechtAan() ? gerechtAdvies(weg.concat(l)).keuze.map(function (x) { return x.naam; }) : [];
+    var groep = [['over', 'Over datum: eerst proeven'], ['bewaren', 'Nog laten liggen'], ['', 'Zonder drinkvenster'], ['x', 'Buiten het gekozen drinkvenster']];
+    var van = function (w) { var st = venster(w).st || ''; return st === 'over' || st === 'bewaren' || st === '' ? st : 'x'; };
+    var inh = groep.map(function (g) { var r = weg.filter(function (w) { return van(w) === g[0]; }); return r.length ? "<div class=\"gk\">".concat(g[1], " (").concat(r.length, ")</div>") + r.map(function (w) { return cardHTML(w, past.indexOf(stijlVan(w)) >= 0 ? '<div class="kzx"><b>Zou bij dit gerecht passen</b></div>' : ''); }).join('') : ''; }).join('');
+    return tegel('weg', weg.length + (weg.length === 1 ? ' wijn' : ' wijnen') + ' niet meegenomen', 'Tik om te zien welke en waarom', inh);
+}
+// naam, wat de eigenschap doet, wat je kiest, druiven en gebieden
+var LEER_GERECHT = {
+    z: ['Zoet in het gerecht', 'De wijn lijkt droger, zuurder en bitterder en minder fruitig.', 'Een wijn die minstens zo zoet is als het gerecht.', 'Chenin demi-sec (Vouvray), Riesling (Mosel), Moscato d’Asti; bij dessert Sauternes, Tokaji of Port.'],
+    u: ['Umami (paddenstoel, soja, oude kaas, jus)', 'Net als zoet maakt umami de wijn harder: meer bitter, wrang en zuur, minder fruit en body.', 'Weinig tannine en veel fruit. Zout in hetzelfde gerecht verzacht het effect weer.', 'Pinot Noir (Bourgogne), Barbera (Piemonte), Grüner Veltliner (Oostenrijk), Pinot Gris (Elzas). Een klassieke uitzondering is gerijpte Nebbiolo bij paddenstoel: door rijping is de tannine zachter.'],
+    a: ['Zuur in het gerecht (tomaat, citroen, azijn, mosterd)', 'De wijn lijkt minder zuur en juist ronder, zoeter en fruitiger. Een wijn met weinig zuren wordt dan flauw.', 'Een wijn met minstens evenveel frisheid als het gerecht.', 'Sauvignon Blanc (Sancerre), Chardonnay zonder hout (Chablis), droge Riesling, Sangiovese (Chianti), Barbera.'],
+    p: ['Pittig en heet', 'Peper maakt de alcohol voelbaarder en de alcohol maakt de peper heter. Hoe sterk je dit merkt, verschilt per persoon.', 'Matig alcohol, weinig tannine, fruit en eventueel een beetje zoet.', 'Riesling Kabinett of feinherb (Mosel), Chenin demi-sec (Loire), halfzoete rosé (Anjou), Gewürztraminer (Elzas; let op het hogere alcohol).'],
+    v: ['Vet, room en boter', 'Vet maakt de wijn minder zuur.', 'Frisse zuren of bubbels die het vet doorsnijden; of juist een volle ronde wijn die bij de romigheid aansluit.', 'Champagne, Cava, Chablis, Riesling; voor aansluiten Chardonnay op eik (Meursault, Californië).'],
+    g: ['Gerookt', 'Rook is een sterke smaak die een lichte wijn overstemt en met zwaar eiken of veel tannine kan botsen. Hierover verschillen de meningen: sommigen kiezen juist hout.', 'Rijp fruit, zachte tannine, weinig nieuw hout.', 'Barbera, Zinfandel (Californië), Tempranillo (Rioja), droge rosé.'],
+    vlees: ['Rood vlees, lam en wild', 'Eiwit en vet in vlees maken tannine zachter; zout doet dat ook.', 'Een stevige wijn met tannine.', 'Cabernet Sauvignon (Bordeaux, Napa), Nebbiolo (Barolo), Syrah (noordelijke Rhône, Barossa), Malbec (Mendoza).'],
+    vis: ['Vis en schaaldieren', 'Tannine kan met vis een metaalachtige smaak geven.', 'Wit, mousserend of droge rosé. Rood alleen licht en met heel weinig tannine.', 'Albariño (Rías Baixas), Muscadet (Loire), Chablis, droge Riesling, Champagne; bij tonijn eventueel Pinot Noir.'],
+    k: ['Kracht van het gerecht', 'Een krachtig gerecht overstemt een lichte wijn en andersom.', 'Wijn en gerecht even zwaar. Saus en bereiding tellen vaak zwaarder dan het hoofdingrediënt.', 'Licht: Muscadet, Gamay (Beaujolais). Middel: Grüner Veltliner, Barbera. Stevig: eiken Chardonnay, Syrah, Cabernet.'],
+    zout: ['Zout (werkt altijd mee)', 'De wijn lijkt zachter: minder wrang, bitter en zuur, voller en fruitiger.', 'Zout is wijnvriendelijk; er kan veel bij.', 'Klassiek: Champagne bij zoute hapjes, Port bij blauwe kaas.']
+};
+var LEER_WIJN = [
+    ['Zuur', 'Je voelt het als speeksel aan de zijkanten van je tong. Zuur geeft frisheid, snijdt door vet en houdt stand naast een zuur gerecht.'],
+    ['Tannine', 'De stroeve, droge indruk van vooral rode wijn (schil, pit, eik). Zachter bij vlees en zout; harder bij umami, zoet en bitter; kan bij vis metaalachtig worden.'],
+    ['Zoet', 'Restsuiker. Nodig zodra het gerecht zoet is, en verzachtend bij heet eten.'],
+    ['Alcohol', 'Geeft warmte en volheid. Bij peper versterken die warmte en de hitte elkaar.'],
+    ['Body', 'Hoe vol de wijn in de mond voelt. Stem dit af op de kracht van het gerecht.'],
+    ['Eik', 'Geeft vanille, toast en soms extra tannine. Past bij romig en geroosterd, kan een licht gerecht overstemmen.'],
+    ['Bubbels', 'Koolzuur en hoge zuren maken de mond schoon, handig bij gefrituurd en vet.']
+];
+// druiven en gebieden, en wanneer je de stijl kiest
+var LEER_STIJL = {
+    'Mousserend droog': ['Chardonnay, Pinot Noir, Macabeo. Champagne, Crémant, Cava, Franciacorta.', 'Aperitief, gefrituurd, zoute hapjes, schaaldieren.'],
+    'Fris strak wit': ['Sauvignon Blanc (Sancerre, Marlborough), Albariño (Rías Baixas), Muscadet, Chablis, Verdejo (Rueda), droge Riesling.', 'Vis, schaaldieren, geitenkaas, citroen.'],
+    'Grüner Veltliner': ['Weinviertel, Kamptal, Wachau.', 'Groente, schnitzel, kruidige gerechten.'],
+    'Rond fruitig wit': ['Pinot Gris (Elzas), droge Chenin (Loire, Zuid-Afrika), Viognier en witte Rhône-blends.', 'Gevogelte, romige saus, mild gekruid.'],
+    'Vol houtgerijpt wit': ['Chardonnay (Meursault, Californië, Australië), witte Rioja op vat.', 'Boter- en roomsaus, geroosterde kip, kreeft.'],
+    'Lichtzoete Riesling': ['Mosel Kabinett of feinherb.', 'Pittig, Aziatisch, zoetzuur.'],
+    'Halfdroge Chenin': ['Vouvray en Montlouis demi-sec.', 'Pittig, curry, gerechten met wat zoet.'],
+    'Aromatisch wit': ['Gewürztraminer (Elzas, Alto Adige).', 'Gember, kruidige Aziatische gerechten, sterke kaas.'],
+    'Droge rosé': ['Provence, Tavel, Navarra.', 'Mediterraan, groente, vis van de grill.'],
+    'Halfzoete rosé': ['Rosé d’Anjou, White Zinfandel.', 'Pittig en licht zoet eten.'],
+    'Licht fris rood': ['Gamay (Beaujolais), Pinot Noir (Bourgogne), Spätburgunder (Duitsland).', 'Gevogelte, charcuterie, paddenstoel; licht gekoeld.'],
+    'Sappig Italiaans rood': ['Barbera (Piemonte), Sangiovese (Chianti), Corvina (Valpolicella).', 'Tomaat, pasta, pizza, worst.'],
+    'Zacht fruitig rood': ['Merlot, Garnacha, Tempranillo (Rioja).', 'Doordeweeks vlees, ovenschotels.'],
+    'Kruidig vol rood': ['Syrah (Rhône), Shiraz (Barossa), Malbec (Mendoza), Primitivo (Puglia).', 'Gegrild vlees, stoofpot, barbecue.'],
+    'Stevig tanninerijk rood': ['Cabernet Sauvignon (Bordeaux, Napa), Nebbiolo (Barolo), Tannat (Madiran).', 'Rood vlees, lam, harde kaas.'],
+    'Lichtzoet mousserend': ['Moscato d’Asti (Piemonte).', 'Fruitdessert, lichte taart.'],
+    'Zoete witte wijn': ['Sauternes, Tokaji Aszú, Riesling Auslese en zoeter.', 'Dessert, blauwe kaas, foie gras.'],
+    'Port': ['Douro (Portugal).', 'Chocolade, noten, blauwe kaas.']
+};
+function openLeer() {
+    var el = $('#ls'), aan = gerechtAan(), d = aan ? gerechtProfiel() : null;
+    var blok = function (x) { return "<div class=\"lr\"><h4>".concat(x[0], "</h4><p><b>Wat het doet:</b> ").concat(x[1], "</p><p><b>Kies:</b> ").concat(x[2], "</p><p><b>Druiven en gebieden:</b> ").concat(x[3], "</p></div>"); };
+    var mijn = [];
+    if (d) {
+        if (d.z)
+            mijn.push('z');
+        if (d.u)
+            mijn.push('u');
+        if (d.a)
+            mijn.push('a');
+        if (d.p)
+            mijn.push('p');
+        if (d.v)
+            mijn.push('v');
+        if (d.g)
+            mijn.push('g');
+        if (d.hoofd === 'Rood vlees' || d.hoofd === 'Lam & wild')
+            mijn.push('vlees');
+        if (d.hoofd === 'Vis' || d.hoofd === 'Schaaldieren')
+            mijn.push('vis');
+        mijn.push('k');
+    }
+    var rest = Object.keys(LEER_GERECHT).filter(function (k) { return mijn.indexOf(k) < 0; });
+    var sec = function (t, inh, open) { return "<details class=\"lrs\" ".concat(open ? 'open' : '', "><summary>").concat(t, "</summary>").concat(inh, "</details>"); };
+    el.innerHTML = "<div class=\"lsb leer\"><div class=\"lst\">Leren: wijn bij eten</div>\n    <p class=\"klein\">Eten verandert hoe de wijn smaakt, meer dan andersom. Kort gezegd: zoet en umami maken wijn harder, zout en zuur maken wijn zachter.</p>\n    ".concat(d ? sec('Bij jouw gerecht', mijn.map(function (k) { return blok(LEER_GERECHT[k]); }).join(''), 1) : '', "\n    ").concat(sec(d ? 'Andere eigenschappen van eten' : 'Wat eten met wijn doet', rest.map(function (k) { return blok(LEER_GERECHT[k]); }).join(''), !d), "\n    ").concat(sec('Eigenschappen van de wijn', LEER_WIJN.map(function (x) { return "<div class=\"lr\"><h4>".concat(x[0], "</h4><p>").concat(x[1], "</p></div>"); }).join('')), "\n    ").concat(sec('Wijnstijlen, druiven en gebieden', STIJLEN.map(function (x) { return "<div class=\"lr\"><h4>".concat(x[0], "</h4><p>").concat(LEER_STIJL[x[0]][0], "</p><p><b>Bij:</b> ").concat(LEER_STIJL[x[0]][1], "</p></div>"); }).join('')), "\n    ").concat(sec('Hoe zeker is dit?', '<div class="lr"><p>De werking van zoet, umami, zuur, zout, vet en peper volgt de gangbare lesstof (WSET). Druiven en gebieden zijn algemene voorbeelden: per producent kan de stijl sterk verschillen.</p><p>De punten waarmee de app stijlen ordent en de indeling van jouw flessen zijn een inschatting van Claude. Jouw smaak gaat voor.</p></div>'), "\n    <div class=\"lsk\"><button class=\"knop sec\" id=\"lrNee\" type=\"button\">Sluiten</button></div></div>");
+    el.classList.add('open');
+    el.onchange = null;
+    el.oninput = null;
+    el.onclick = function (e) { if (e.target === el || e.target.closest('#lrNee'))
+        sluitSheet(); };
+}
 function kzKies() {
     var l = kzLijst();
     if (gerechtAan()) {
@@ -2955,7 +3174,7 @@ function tekenKies() {
             : '<div class="kzh">Nog niets vastgelegd. Kies smaken bij de wijn of bij Beoordelen, dan kun je hier filteren.</div>') + '</details>';
     var stap = function (t, g, items) { return "<div class=\"gst\">".concat(t, "</div><div class=\"chips w\">").concat(items.map(function (v) { return chip(g, v, kz[g].has(v)); }).join(''), "</div>"); };
     $('#kzf').innerHTML =
-        '<div class="gerecht"><h2>Wat eten we?</h2>' +
+        '<div class="gerecht">' + (gerechtAan() ? '' : '<button type="button" class="gknop" data-leer="1">Leer</button>') + '<h2>Wat eten we?</h2>' +
             stap('Hoofdingrediënt', 'eten', G_HOOFD.map(function (x) { return x[0]; })) +
             stap('Saus of smaakmaker', 'saus', G_SAUS) +
             stap('Bereiding', 'ber', G_BER) + '</div>' +
@@ -2969,10 +3188,10 @@ function tekenKies() {
                 var _b = __read(_a, 2), k = _b[0], l = _b[1];
                 return chip('stat', k, kz.stat === k, l);
             }).join(''), "</div></details>");
-    var l = kzLijst(), alle = kzLijst(true).length - l.length;
+    var l = kzLijst(), inL = {};
+    l.forEach(function (w) { inL[w.id] = 1; });
+    var weg = kzLijst(true).filter(function (w) { return !inL[w.id]; });
     var hints = [];
-    if (alle > 0)
-        hints.push(alle + ' wijn' + (alle === 1 ? '' : 'en') + ' niet drinkrijp en daarom verborgen');
     if (kz.mom.size) {
         var zonder = act().filter(function (w) { return w.aantal > 0 && !(w.drinkmoment || '').trim(); }).length;
         if (zonder)
@@ -2986,20 +3205,12 @@ function tekenKies() {
     var pick = kz.pick && l.find(function (w) { return w.id === kz.pick; });
     var res = '';
     if (actief) {
-        res = "<div class=\"kzbar\"><b>".concat(gerechtAan() ? 'Advies' : l.length + (l.length === 1 ? ' wijn' : ' wijnen'), "</b><span><button class=\"kzw\" id=\"kzWis\" type=\"button\">Wis</button>").concat(l.length ? '<button class="knop" id="kzPick" type="button">Kies voor mij</button>' : '', "</span></div>")
+        var g = gerechtAan();
+        res = "<div class=\"kzbar\"><b>".concat(g ? 'Advies' : l.length + (l.length === 1 ? ' wijn' : ' wijnen'), "</b><span><button class=\"kzw\" id=\"kzWis\" type=\"button\">Wis</button>").concat(l.length && !g ? '<button class="knop" id="kzPick" type="button">Kies voor mij</button>' : '', "</span></div>")
             + (hints.length ? "<div class=\"kzh\">".concat(hints.map(esc).join('<br>'), "</div>") : '')
-            + (pick ? "<div class=\"gk\">Mijn keuze</div><div class=\"kzp\">".concat(cardHTML(pick, kzExtra(pick)), "</div>") : '');
-        if (gerechtAan()) {
-            var adv = gerechtAdvies(l);
-            res += "<div class=\"kzh gwaar\">Let op: ".concat(esc(gerechtUitleg(adv.d)), "</div>");
-            res += adv.keuze.map(function (a) {
-                var open = kz.meer[a.naam], toon = open ? a.flessen : a.flessen.slice(0, 3);
-                return "<div class=\"gstijl\"><small class=\"".concat(a.best ? 'best' : '', "\">").concat(a.best ? 'Beste keus' : 'Ook goed', "</small><h3>").concat(esc(a.naam), "</h3><div>").concat(esc(a.vb), " \u00B7 ").concat(a.temp, "</div></div>")
-                    + (a.flessen.length ? toon.map(function (w) { return cardHTML(w, kzExtra(w)); }).join('') + (a.flessen.length > 3 && !open ? "<button type=\"button\" class=\"gmeer\" data-meer=\"".concat(esc(a.naam), "\">Nog ").concat(a.flessen.length - 3, " uit je kelder</button>") : '') : '<div class="kzh">Niet in je kelder.</div>');
-            }).join('') || '<div class="leeg">Hier past geen stijl uit de lijst goed bij.</div>';
-        }
-        else
-            res += l.length ? l.map(function (w) { return cardHTML(w, kzExtra(w)); }).join('') : "<div class=\"leeg\">".concat(act().length ? 'Geen wijn voldoet aan al deze filters. Haal er een weg of kies “Alles”.' : 'Nog geen wijnen.', "</div>");
+            + (pick && !g ? "<div class=\"gk\">Mijn keuze</div><div class=\"kzp\">".concat(cardHTML(pick, kzExtra(pick)), "</div>") : '')
+            + (g ? gerechtHTML(l) : l.length ? l.map(function (w) { return cardHTML(w, kzExtra(w)); }).join('') : "<div class=\"leeg\">".concat(act().length ? 'Geen wijn voldoet aan al deze filters. Haal er een weg of kies “Alles”.' : 'Nog geen wijnen.', "</div>"))
+            + verborgenHTML(weg, l);
     }
     $('#kzr').innerHTML = res;
     var sec = actief ? 'none' : '';
