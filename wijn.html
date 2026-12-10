@@ -435,6 +435,37 @@ svg.i{stroke-width:1.8}
 .knop.ik svg.i{stroke-width:1.9}
 #wbpv{display:none;position:fixed;left:0;right:0;top:0;bottom:0;z-index:70;background:#3a3335;overflow:auto;-webkit-overflow-scrolling:touch}#wbpv.open{display:block}.wbbar{position:-webkit-sticky;position:sticky;top:0;z-index:2;display:flex;padding:10px;background:#2a2325}.wbbar .knop{margin:0 8px 0 0;flex:1;min-height:44px;font-size:calc(15px*var(--fs));padding:0 6px;white-space:nowrap}.wbnoot{color:#e8dcd4;font-size:calc(14px*var(--fs));text-align:center;padding:8px 14px}.wbsh{padding:6px 0 4px}
 @media print{#printArea.pw{display:block;width:auto;height:auto;overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact}#printArea.pw .wbs{page-break-after:always;break-after:page}#printArea.pw .wbs:last-child{page-break-after:auto;break-after:auto}}
+
+/* smaaklijst */
+.weg{display:none !important}
+.pv textarea.pveigen{width:100%;box-sizing:border-box}
+.pvh{border:1px solid var(--line);border-radius:12px;margin:0 0 8px;padding:0 8px;background:var(--card)}
+.pvh>summary,.pvg>summary{cursor:pointer;min-height:44px;line-height:44px;outline:0}
+.pvh>summary{font-size:calc(16px*var(--fs));color:var(--accent)}
+.pvh>summary span{color:var(--muted);font-size:calc(13px*var(--fs))}
+.pvg{border-top:1px solid var(--line)}
+.pvg>summary{font-size:calc(15px*var(--fs));font-weight:600}
+.pvg>summary i{display:inline-block;width:12px;height:12px;border-radius:6px;margin:0 8px 0 2px}
+.pvh em,.pvg em{font-style:normal;float:right;color:var(--accent);font-weight:700;padding-right:4px}
+.pvts{display:flex;flex-wrap:wrap;padding:0 0 2px}
+.pvt{-webkit-flex:1 0 auto;flex:1 0 auto;min-width:5.6em;max-width:11em;min-height:44px;margin:0 6px 6px 0;padding:2px 8px;border:1px solid var(--line);border-top:4px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:calc(13px*var(--fs));line-height:1.15}
+.pvt.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.pvgk{display:flex;flex-wrap:wrap}
+.pvx{border:0;border-radius:18px;background:var(--brand);color:#fff;min-height:36px;padding:0 12px;margin:0 6px 6px 0;font-size:calc(14px*var(--fs))}
+.pvalles{background:none;border:0;color:var(--accent);padding:8px 0;min-height:40px;font-size:calc(14px*var(--fs));text-decoration:underline}
+.pvs{margin:0 0 10px}
+.pvsk{display:flex;align-items:center;font-size:calc(15px*var(--fs))}
+.pvsk span{flex:1}
+.pvsk b{color:var(--accent)}
+.pvs.leeg0 .pvsk b{color:var(--muted);font-weight:400}
+.pvs.leeg0 .pvw{visibility:hidden}
+.pvw{background:none;border:0;color:var(--muted);min-width:36px;min-height:36px;font-size:calc(18px*var(--fs))}
+.pvs input[type=range]{display:block;width:100%;height:36px;margin:0;padding:0;border:0;background:transparent}
+.pvs input[type=range]{-webkit-appearance:none;outline:0}
+.pvs input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+.pvs input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:15px;border:3px solid var(--card);background:var(--brand)}
+.pvs.leeg0 input[type=range]::-webkit-slider-thumb{background:var(--muted)}
+.pvse{display:flex;justify-content:space-between;color:var(--muted);font-size:calc(12px*var(--fs))}
 /* BEGIN-OUD */
 .nogap .top>*+*{margin-left:10px}
 .nogap .top>i:first-child,.nogap .top>svg:first-child{margin-right:10px}
@@ -664,7 +695,7 @@ svg.i{stroke-width:1.8}
       <textarea id="s_linkbox" rows="4" readonly hidden style="margin-top:10px"></textarea>
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
-      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 09-12 17:10 (foutmelding zichtbaar)</p>
+      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 10-12 13:30 (foutmelding zichtbaar)</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -715,6 +746,7 @@ svg.i{stroke-width:1.8}
   };
   if(!w.Promise) { /* iOS 8 en ouder niet ondersteund */ }
 })();
+
 
 "use strict";
 var __assign = (this && this.__assign) || function () {
@@ -1669,21 +1701,136 @@ function logLaad() {
         });
     });
 }
-var PROEF = [['Geur en smaak', ['Fruitig', 'Bloemig', 'Kruidig', 'Houtig', 'Mineraal', 'Rokerig', 'Zoet', 'Droog', 'Fris', 'Romig']], ['Structuur', ['Soepel', 'Rond', 'Stevig', 'Tanninerijk', 'Scherp']], ['Afdronk', ['Korte afdronk', 'Lange afdronk']], ['Oordeel', ['Nog te jong', 'Op zijn top', 'Over zijn top']]];
+// Smaaklijst: [hoofdsectie, groep, [[smaak, kleur]]]; kleur w=wit r=rood b=beide, p=ook bij rosé
+var SMAKEN = [["Primair", "Bloemig", [["Acacia", "w"], ["Bloesem", "wp"], ["Vlierbloesem", "w"], ["Kamperfoelie", "w"], ["Roos", "bp"], ["Viooltje", "r"]]], ["Primair", "Vegetaal", [["Gras", "w"], ["Asperge", "w"], ["Groene paprika", "b"], ["Tomatenblad", "b"], ["Zwartebessenblad", "b"]]], ["Primair", "Kruiden", [["Dille", "b"], ["Venkel", "b"], ["Munt", "r"], ["Lavendel", "b"], ["Eucalyptus", "r"]]], ["Primair", "Mineraal", [["Natte steen", "w"], ["Vuursteen", "w"]]], ["Primair", "Citrusfruit", [["Limoen", "w"], ["Citroen", "wp"], ["Grapefruit", "wp"], ["Sinaasappelschil", "wp"]]], ["Primair", "Groen fruit", [["Groene appel", "w"], ["Kruisbes", "w"], ["Peer", "w"], ["Kweepeer", "w"]]], ["Primair", "Steenfruit", [["Nectarine", "w"], ["Perzik", "wp"], ["Abrikoos", "w"]]], ["Primair", "Tropisch fruit", [["Meloen", "wp"], ["Banaan", "b"], ["Lychee", "w"], ["Passievrucht", "w"], ["Ananas", "w"], ["Mango", "w"]]], ["Primair", "Rood fruit", [["Rode bes", "rp"], ["Cranberry", "rp"], ["Aardbei", "rp"], ["Framboos", "rp"], ["Rode kers", "rp"], ["Rode pruim", "r"]]], ["Primair", "Zwart fruit", [["Blauwe bes", "r"], ["Zwarte bes", "r"], ["Braam", "r"], ["Zwarte kers", "r"], ["Zwarte pruim", "r"]]], ["Primair", "Specerijen", [["Witte peper", "b"], ["Zwarte peper", "b"], ["Drop", "r"]]], ["Primair", "Gedroogd en gekookt fruit", [["Jam", "b"], ["Gestoofd fruit", "b"], ["Rozijn", "b"], ["Vijg", "b"], ["Pruimedant", "r"]]], ["Secundair", "Gist", [["Brooddeeg", "w"], ["Brood", "w"], ["Biscuit", "w"], ["Brioche", "w"]]], ["Secundair", "Malolactische omzetting", [["Room", "w"], ["Boter", "w"]]], ["Secundair", "Eikenhout", [["Vanille", "b"], ["Kokos", "b"], ["Nootmuskaat", "b"], ["Kruidnagel", "b"], ["Ceder", "b"], ["Toast", "b"], ["Chocolade", "b"], ["Koffie", "b"], ["Rook", "b"]]], ["Tertiair", "Rijping witte wijn", [["Gedroogde appel", "w"], ["Gedroogde abrikoos", "w"], ["Honing", "w"], ["Marmelade", "w"], ["Petroleum", "w"]]], ["Tertiair", "Rijping rode wijn", [["Gedroogde cranberry", "r"], ["Paddenstoel", "r"], ["Bosgrond", "r"], ["Tabak", "r"], ["Leer", "r"], ["Wild", "r"], ["Teer", "r"]]], ["Tertiair", "Oxidatieve rijping", [["Amandel", "b"], ["Hazelnoot", "b"], ["Walnoot", "b"], ["Karamel", "b"]]]];
+var PV_HOOFD = [['Primair', 'druif en gisting'], ['Secundair', 'wijnbereiding'], ['Tertiair', 'rijping']];
+var PV_TINT = ['#b48ab8', '#7f9a54', '#5f8f73', '#8b9095', '#d9b91f', '#9bb040', '#e0954a', '#dcae2c', '#b8394a', '#5a2a52', '#8a5a36', '#7a3b2e', '#c9a46a', '#d8c27a', '#8b6a45', '#b88a2c', '#6e4a38', '#a0642a'];
+var PV_VIJF = ['laag', 'medium(-)', 'medium', 'medium(+)', 'hoog'];
+var PV_SCHUIF = [
+    ['int', 'Aroma-intensiteit', ['licht', 'medium(-)', 'medium', 'medium(+)', 'uitgesproken']],
+    ['zoet', 'Zoetheid', ['droog', 'bijna droog', 'halfdroog', 'halfzoet', 'zoet', 'zeer zoet']],
+    ['zuur', 'Zuur', PV_VIJF],
+    ['tan', 'Tannine', PV_VIJF],
+    ['body', 'Body', ['licht', 'medium(-)', 'medium', 'medium(+)', 'vol']]
+];
+var PROEF = [['Mondgevoel', ['Soepel', 'Rond', 'Stevig']], ['Afdronk', ['Korte afdronk', 'Lange afdronk']], ['Oordeel', ['Nog te jong', 'Op zijn top', 'Over zijn top']]];
+var PV_EIGEN = 'Eigen smaak: ';
 var proefLijst = function (t) { return String(t || '').split(/\s*,\s*/).filter(Boolean); };
-function proefHTML(x) {
-    var sel = proefLijst(x && x.proef), k = x && x.kopen;
-    return PROEF.map(function (g) { return "<div class=\"lsl\">".concat(g[0], "</div><div class=\"ptags\">").concat(g[1].map(function (t) { return "<button type=\"button\" class=\"chip ".concat(sel.indexOf(t) >= 0 ? 'on' : '', "\" data-pt=\"").concat(esc(t), "\">").concat(esc(t), "</button>"); }).join(''), "</div>"); }).join('')
+// Opslag in het bestaande veld 'proef': kenmerken met komma's, de vrije tekst altijd als laatste
+function proefSplits(t) {
+    t = String(t || '');
+    var i = t.indexOf(PV_EIGEN);
+    return i < 0 ? { tags: proefLijst(t), eigen: '' } : { tags: proefLijst(t.slice(0, i).replace(/[,\s]+$/, '')), eigen: t.slice(i + PV_EIGEN.length) };
+}
+// Bubbels, Dessert en Oranje volgen de witte lijst; onbekend type toont alles
+function pvSoort(type) { return type === 'Rood' ? 'r' : type === 'Rosé' ? 'p' : ['Wit', 'Bubbels', 'Dessert', 'Oranje'].indexOf(type) >= 0 ? 'w' : ''; }
+function pvPast(kl, soort) { return !soort || (soort === 'p' ? kl.indexOf('p') > 0 : kl.charAt(0) === 'b' || kl.charAt(0) === soort); }
+function proefHTML(x, type) {
+    var d = proefSplits(x && x.proef), k = x && x.kopen, over = d.tags.slice();
+    var neem = function (t) { var i = over.indexOf(t); if (i < 0)
+        return false; over.splice(i, 1); return true; };
+    var tegel = function (s, gi) { return "<button type=\"button\" class=\"pvt ".concat(neem(s[0]) ? 'on' : '', "\" data-pt=\"").concat(esc(s[0]), "\" data-kl=\"").concat(s[1], "\" style=\"border-top-color:").concat(PV_TINT[gi], "\">").concat(esc(s[0]), "</button>"); };
+    var lijst = PV_HOOFD.map(function (h, hi) { return "<details class=\"pvh\" ".concat(hi === 0 ? 'open' : '', "><summary><b>").concat(h[0], "</b> <span>").concat(h[1], "</span><em></em></summary>") +
+        SMAKEN.map(function (g, gi) { return g[0] !== h[0] ? '' : (function () { var t = g[2].map(function (s) { return tegel(s, gi); }).join(''); return "<details class=\"pvg\" ".concat(/pvt on/.test(t) ? 'open' : '', "><summary><i style=\"background:").concat(PV_TINT[gi], "\"></i>").concat(g[1], "<em></em></summary><div class=\"pvts\">").concat(t, "</div></details>"); })(); }).join('') +
+        "</details>"; }).join('');
+    var waarde = {};
+    PV_SCHUIF.forEach(function (q) { return q[2].forEach(function (v, i) { if (neem(q[1] + ': ' + v))
+        waarde[q[0]] = i + 1; }); });
+    var schuiven = PV_SCHUIF.map(function (q) { return "<div class=\"pvs\" data-sk=\"".concat(q[0], "\"><div class=\"pvsk\"><span>").concat(q[1], "</span><b></b><button type=\"button\" class=\"pvw\" aria-label=\"").concat(q[1], " wissen\">\u00D7</button></div><input type=\"range\" min=\"0\" max=\"").concat(q[2].length, "\" step=\"1\" value=\"").concat(waarde[q[0]] || 0, "\" aria-label=\"").concat(q[1], "\"><div class=\"pvse\"><span>").concat(q[2][0], "</span><span>").concat(q[2][q[2].length - 1], "</span></div></div>"); }).join('');
+    var chips = PROEF.map(function (g) { return "<div class=\"lsl\">".concat(g[0], "</div><div class=\"ptags\">").concat(g[1].map(function (t) { return "<button type=\"button\" class=\"chip ".concat(neem(t) ? 'on' : '', "\" data-pt=\"").concat(esc(t), "\">").concat(esc(t), "</button>"); }).join(''), "</div>"); }).join('');
+    // eerder vastgelegde kenmerken die niet in de lijst staan blijven bewaard
+    var oud = over.length ? "<div class=\"lsl\">Eerder vastgelegd</div><div class=\"ptags\">".concat(over.map(function (t) { return "<button type=\"button\" class=\"chip on\" data-pt=\"".concat(esc(t), "\">").concat(esc(t), "</button>"); }).join(''), "</div>") : '';
+    return "<div class=\"pv\" data-type=\"".concat(esc(type || ''), "\">\n    <div class=\"lsl\">Eigen smaaknotitie</div><textarea class=\"pveigen\" rows=\"2\" placeholder=\"Wat proef of ruik je? Vrij in te vullen\" aria-label=\"Eigen smaaknotitie\">").concat(esc(d.eigen), "</textarea>\n    <div class=\"lsl\">Aroma's en smaken</div><div class=\"pvgk\"></div><div class=\"pvlijst\">").concat(lijst, "</div><button type=\"button\" class=\"pvalles\"></button>\n    ").concat(oud, "<div class=\"lsl\">Structuur</div>").concat(schuiven).concat(chips, "</div>")
         + "<div class=\"lsl\">Opnieuw kopen?</div><div class=\"ptags\" id=\"lsKopen\"><button type=\"button\" class=\"chip ".concat(k === 'ja' ? 'on' : '', "\" data-kp=\"ja\">Ja</button><button type=\"button\" class=\"chip ").concat(k === 'nee' ? 'on' : '', "\" data-kp=\"nee\">Nee</button></div>");
 }
+function pvBij(box) {
+    var soort = box.getAttribute('data-alles') ? '' : pvSoort(box.getAttribute('data-type'));
+    var verborgen = 0;
+    var gekozen = [];
+    box.querySelectorAll('.pvt').forEach(function (b) {
+        var on = b.classList.contains('on'), weg = !on && !pvPast(b.getAttribute('data-kl'), soort);
+        b.classList.toggle('weg', weg);
+        if (weg)
+            verborgen++;
+        if (on)
+            gekozen.push(b);
+    });
+    box.querySelectorAll('.pvg, .pvh').forEach(function (g) {
+        g.classList.toggle('weg', !g.querySelector('.pvt:not(.weg)'));
+        var n = g.querySelectorAll('.pvt.on').length;
+        g.querySelector('em').textContent = n ? n : '';
+    });
+    box.querySelector('.pvgk').innerHTML = gekozen.map(function (b) { return "<button type=\"button\" class=\"pvx\" data-rm=\"".concat(esc(b.getAttribute('data-pt')), "\">").concat(esc(b.getAttribute('data-pt')), " \u00D7</button>"); }).join('');
+    var k = box.querySelector('.pvalles'), type = box.getAttribute('data-type');
+    k.hidden = !pvSoort(type);
+    k.textContent = box.getAttribute('data-alles') ? 'Alleen smaken bij ' + type.toLowerCase() : 'Toon alle smaken (' + verborgen + ' verborgen bij ' + String(type).toLowerCase() + ')';
+    box.querySelectorAll('.pvs').forEach(function (r) {
+        var q = PV_SCHUIF.find(function (z) { return z[0] === r.getAttribute('data-sk'); }), v = +r.querySelector('input').value;
+        r.querySelector('b').textContent = v ? q[2][v - 1] : 'niet ingevuld';
+        r.classList.toggle('leeg0', !v);
+        // tannine alleen bij rood, oranje, dessert of onbekend type (of als al ingevuld)
+        if (q[0] === 'tan')
+            r.classList.toggle('weg', !v && !box.getAttribute('data-alles') && ['Wit', 'Rosé', 'Bubbels'].indexOf(type) >= 0);
+    });
+}
 function proefBind(el) {
-    el.querySelectorAll('[data-pt]').forEach(function (b) { b.onclick = function () { return b.classList.toggle('on'); }; });
+    var box = el.querySelector('.pv');
+    el.querySelectorAll('[data-pt]').forEach(function (b) { b.onclick = function () { b.classList.toggle('on'); pvBij(box); }; });
+    box.querySelector('.pvgk').onclick = function (e) { var x = e.target.closest('[data-rm]'); if (!x)
+        return; e.stopPropagation(); var n = x.getAttribute('data-rm'); box.querySelectorAll('.pvt.on').forEach(function (b) { if (b.getAttribute('data-pt') === n)
+        b.classList.remove('on'); }); pvBij(box); };
+    box.querySelector('.pvalles').onclick = function () { if (box.getAttribute('data-alles'))
+        box.removeAttribute('data-alles');
+    else
+        box.setAttribute('data-alles', '1'); pvBij(box); };
+    box.querySelectorAll('.pvs').forEach(function (r) {
+        var i = r.querySelector('input');
+        i.oninput = function () { return pvBij(box); };
+        i.onchange = function () { return pvBij(box); };
+        r.querySelector('.pvw').onclick = function () { i.value = 0; pvBij(box); };
+    });
     el.querySelectorAll('[data-kp]').forEach(function (b) { b.onclick = function () { var aan = b.classList.contains('on'); el.querySelectorAll('[data-kp]').forEach(function (q) { return q.classList.remove('on'); }); if (!aan)
         b.classList.add('on'); }; });
+    pvBij(box);
 }
 function proefLees(el) {
-    var k = el.querySelector('[data-kp].on');
-    return { proef: Array.prototype.map.call(el.querySelectorAll('[data-pt].on'), function (b) { return b.getAttribute('data-pt'); }).join(', '), kopen: k ? k.getAttribute('data-kp') : '' };
+    var k = el.querySelector('[data-kp].on'), box = el.querySelector('.pv');
+    var tags = Array.prototype.map.call(box.querySelectorAll('[data-pt].on'), function (b) { return b.getAttribute('data-pt'); });
+    PV_SCHUIF.forEach(function (q) { var v = +box.querySelector('.pvs[data-sk="' + q[0] + '"] input').value; if (v)
+        tags.push(q[1] + ': ' + q[2][v - 1]); });
+    var eigen = box.querySelector('.pveigen').value.replace(/\s+/g, ' ').trim();
+    if (eigen)
+        tags.push(PV_EIGEN + eigen);
+    return { proef: tags.join(', '), kopen: k ? k.getAttribute('data-kp') : '' };
+}
+// Kleurfilter volgt het typeveld in het formulier 'Elders geproefd'
+function pvTypeVolg() {
+    var box = document.querySelector('#elProef .pv'), sel = document.getElementById('f_type');
+    if (box && sel && box.getAttribute('data-type') !== sel.value) {
+        box.setAttribute('data-type', sel.value);
+        box.removeAttribute('data-alles');
+        pvBij(box);
+    }
+}
+document.addEventListener('click', pvTypeVolg);
+document.addEventListener('change', pvTypeVolg);
+// ---- Kiezen: wat is er bij een wijn geproefd ----
+function pvVanWijn(w) {
+    var l = logboek.filter(function (x) { return x.wijnId === w.id; }).map(function (x) { return ({ d: String(x.datum || ''), p: x.proef }); });
+    if (w.proef)
+        l.push({ d: String(w.proefdatum || ''), p: w.proef });
+    l.sort(function (a, b) { return b.d.localeCompare(a.d); });
+    var r = { groep: {}, tan: '', zuur: '' };
+    l.forEach(function (x) { return proefSplits(x.p).tags.forEach(function (t) {
+        SMAKEN.forEach(function (g) { if (g[2].some(function (s) { return s[0] === t; }))
+            r.groep[g[1]] = 1; });
+        [['tan', 'Tannine: '], ['zuur', 'Zuur: ']].forEach(function (z) { if (!r[z[0]] && t.indexOf(z[1]) === 0) {
+            var i = PV_VIJF.indexOf(t.slice(z[1].length));
+            if (i >= 0)
+                r[z[0]] = i < 2 ? 'Laag' : i === 2 ? 'Midden' : 'Hoog';
+        } });
+    }); });
+    return r;
 }
 function proefTxt(x) { return [x.proef, x.kopen === 'ja' ? 'opnieuw kopen' : x.kopen === 'nee' ? 'niet opnieuw kopen' : ''].filter(Boolean).join(' · '); }
 function sluitLog() { var el = $('#ls'); el.classList.remove('open'); el.innerHTML = ''; el.onclick = null; el.onchange = null; el.oninput = null; }
@@ -1692,7 +1839,7 @@ function openLog(w, opt) {
     opt = opt || {};
     var st = 0;
     var m = mandGet(), el = $('#ls');
-    el.innerHTML = "<div class=\"lsb\"><div class=\"lst\">".concat(opt.undo ? 'Fles afgeboekt. ' : '', "Hoe was ").concat(esc(w.naam)).concat(w.jaar ? ' ' + esc(w.jaar) : '', "?</div>\n    <div class=\"stars\" id=\"lsStars\">").concat([1, 2, 3, 4, 5].map(function (i) { return "<button type=\"button\" data-s=\"".concat(i, "\" aria-label=\"").concat(i, " ").concat(i === 1 ? 'ster' : 'sterren', "\">\u2605</button>"); }).join(''), "</div>\n    ").concat(proefHTML(null), "\n    <label>Bij welk gerecht</label><input id=\"lsGer\" value=\"").concat(esc(m.gerecht || ''), "\" autocomplete=\"off\">\n    <label>Met wie / gelegenheid</label><input id=\"lsWie\" autocomplete=\"off\">\n    <label>Notitie</label><textarea id=\"lsNot\" rows=\"3\"></textarea>\n    <div class=\"lsk\"><button class=\"knop\" id=\"lsOk\" type=\"button\">Bewaar</button><button class=\"knop sec\" id=\"lsSkip\" type=\"button\">Overslaan</button></div>\n    ").concat(opt.undo ? '<button class="link-bad" id="lsUndo" type="button">Toch niet afboeken</button>' : '', "</div>");
+    el.innerHTML = "<div class=\"lsb\"><div class=\"lst\">".concat(opt.undo ? 'Fles afgeboekt. ' : '', "Hoe was ").concat(esc(w.naam)).concat(w.jaar ? ' ' + esc(w.jaar) : '', "?</div>\n    <div class=\"stars\" id=\"lsStars\">").concat([1, 2, 3, 4, 5].map(function (i) { return "<button type=\"button\" data-s=\"".concat(i, "\" aria-label=\"").concat(i, " ").concat(i === 1 ? 'ster' : 'sterren', "\">\u2605</button>"); }).join(''), "</div>\n    ").concat(proefHTML(null, w.type), "\n    <label>Bij welk gerecht</label><input id=\"lsGer\" value=\"").concat(esc(m.gerecht || ''), "\" autocomplete=\"off\">\n    <label>Met wie / gelegenheid</label><input id=\"lsWie\" autocomplete=\"off\">\n    <label>Notitie</label><textarea id=\"lsNot\" rows=\"3\"></textarea>\n    <div class=\"lsk\"><button class=\"knop\" id=\"lsOk\" type=\"button\">Bewaar</button><button class=\"knop sec\" id=\"lsSkip\" type=\"button\">Overslaan</button></div>\n    ").concat(opt.undo ? '<button class="link-bad" id="lsUndo" type="button">Toch niet afboeken</button>' : '', "</div>");
     el.classList.add('open');
     proefBind(el);
     $('#lsStars').onclick = function (e) { var b = e.target.closest('button'); if (!b)
@@ -1743,7 +1890,7 @@ function openLogEdit(id) {
         return;
     var st = parseInt(x.sterren) || 0;
     var el = $('#ls');
-    el.innerHTML = "<div class=\"lsb\"><div class=\"lst\">Pas aan: ".concat(esc(x.naam)).concat(x.jaar ? ' ' + esc(x.jaar) : '', "</div>\n    <label>Datum</label><input id=\"leDat\" type=\"date\" value=\"").concat(esc(x.datum), "\">\n    <div class=\"stars\" id=\"lsStars\">").concat([1, 2, 3, 4, 5].map(function (i) { return "<button type=\"button\" data-s=\"".concat(i, "\" class=\"").concat(i <= st ? 'on' : '', "\" aria-label=\"").concat(i, " ").concat(i === 1 ? 'ster' : 'sterren', "\">\u2605</button>"); }).join(''), "</div>\n    ").concat(proefHTML(x), "\n    <label>Bij welk gerecht</label><input id=\"lsGer\" value=\"").concat(esc(x.gerecht), "\" autocomplete=\"off\">\n    <label>Met wie / gelegenheid</label><input id=\"lsWie\" value=\"").concat(esc(x.metwie), "\" autocomplete=\"off\">\n    <label>Notitie</label><textarea id=\"lsNot\" rows=\"3\">").concat(esc(x.notitie), "</textarea>\n    <div class=\"lsk\"><button class=\"knop\" id=\"leOk\" type=\"button\">Bewaar</button><button class=\"knop sec\" id=\"leNee\" type=\"button\">Annuleer</button></div></div>");
+    el.innerHTML = "<div class=\"lsb\"><div class=\"lst\">Pas aan: ".concat(esc(x.naam)).concat(x.jaar ? ' ' + esc(x.jaar) : '', "</div>\n    <label>Datum</label><input id=\"leDat\" type=\"date\" value=\"").concat(esc(x.datum), "\">\n    <div class=\"stars\" id=\"lsStars\">").concat([1, 2, 3, 4, 5].map(function (i) { return "<button type=\"button\" data-s=\"".concat(i, "\" class=\"").concat(i <= st ? 'on' : '', "\" aria-label=\"").concat(i, " ").concat(i === 1 ? 'ster' : 'sterren', "\">\u2605</button>"); }).join(''), "</div>\n    ").concat(proefHTML(x, (wines.find(function (v) { return v.id === x.wijnId; }) || {}).type), "\n    <label>Bij welk gerecht</label><input id=\"lsGer\" value=\"").concat(esc(x.gerecht), "\" autocomplete=\"off\">\n    <label>Met wie / gelegenheid</label><input id=\"lsWie\" value=\"").concat(esc(x.metwie), "\" autocomplete=\"off\">\n    <label>Notitie</label><textarea id=\"lsNot\" rows=\"3\">").concat(esc(x.notitie), "</textarea>\n    <div class=\"lsk\"><button class=\"knop\" id=\"leOk\" type=\"button\">Bewaar</button><button class=\"knop sec\" id=\"leNee\" type=\"button\">Annuleer</button></div></div>");
     el.classList.add('open');
     el.onclick = function (e) { if (e.target === el)
         sluitLog(); };
@@ -2056,6 +2203,8 @@ document.addEventListener('click', function (e) {
         toonDetail(dl.dataset.dl);
         return;
     }
+    if (e.target.closest('#kzf .kzp1 > summary'))
+        kzProefOpen = !e.target.closest('.kzp1').open;
     var kc = e.target.closest('#v_drink .chip[data-g]');
     if (kc) {
         kzToggle(kc.dataset.g, kc.dataset.v);
@@ -2382,7 +2531,8 @@ var KZ_MOM = [
 ];
 var KZ_STAT = [['klaar', 'Drinkbaar', ['laatste', 'piek', 'nu', 'beter']], ['opdrinken', 'Eerst opdrinken', ['laatste', 'over']], ['piek', 'Op dronk', ['piek', 'nu']], ['alles', 'Alles', null]];
 var KZ_RANG = { over: 0, laatste: 1, piek: 2, nu: 3, beter: 4, bewaren: 5 };
-var kzNieuw = function () { return ({ eten: new Set(), mom: new Set(), type: new Set(), body: new Set(), smaak: new Set(), stat: 'klaar', q: '', pick: null }); };
+var kzNieuw = function () { return ({ eten: new Set(), mom: new Set(), type: new Set(), body: new Set(), smaak: new Set(), groep: new Set(), tan: new Set(), zuur: new Set(), stat: 'klaar', q: '', pick: null }); };
+var kzProefOpen = false;
 var kz = kzNieuw();
 var kf = { type: new Set(), zoet: new Set(), body: new Set(), smaak: new Set(), mom: new Set(), eten: new Set() };
 var kfOpen = false;
@@ -2470,6 +2620,15 @@ function kzLijst(negeerStatus) {
             return false;
         if (kz.smaak.size && !Array.from(kz.smaak).some(function (t) { return smaakHit(w, t); }))
             return false;
+        if (kz.groep.size || kz.tan.size || kz.zuur.size) {
+            var p_1 = pvVanWijn(w);
+            if (kz.groep.size && !Array.from(kz.groep).some(function (g) { return p_1.groep[g]; }))
+                return false;
+            if (kz.tan.size && !kz.tan.has(p_1.tan))
+                return false;
+            if (kz.zuur.size && !kz.zuur.has(p_1.zuur))
+                return false;
+        }
         if (words.length && !zoekHit(w, kz.q, ['naam', 'producent', 'eten', 'smaak', 'drinkmoment', 'druiven', 'regio', 'land']))
             return false;
         if (!negeerStatus && stat && !stat.includes(venster(w).st))
@@ -2498,10 +2657,20 @@ function tekenKies() {
         return chip(g, v, kz[g].has(v), l);
     }).join(''), "</div>").concat(extra || ''); };
     var meer = kz.type.size + kz.body.size + kz.smaak.size + (kz.stat !== 'klaar' ? 1 : 0);
-    var actief = kz.eten.size + kz.mom.size + meer + (kz.q.trim() ? 1 : 0);
+    var np = kz.groep.size + kz.tan.size + kz.zuur.size;
+    var actief = kz.eten.size + kz.mom.size + np + meer + (kz.q.trim() ? 1 : 0);
+    var geproefd = act().filter(function (w) { return w.aantal > 0; }).map(pvVanWijn);
+    var telG = {};
+    geproefd.forEach(function (p) { return Object.keys(p.groep).forEach(function (g) { telG[g] = (telG[g] || 0) + 1; }); });
+    var groepen = SMAKEN.map(function (g) { return g[1]; }).filter(function (g) { return telG[g] || kz.groep.has(g); }).map(function (g) { return [g, g + ' (' + (telG[g] || 0) + ')']; });
+    var niv = function (k, t) { return (geproefd.some(function (p) { return p[k]; }) || kz[k].size) ? grp(t, k, [['Laag'], ['Midden'], ['Hoog']]) : ''; };
+    var proefH = "<details class=\"kzm kzp1\" ".concat(np || kzProefOpen ? 'open' : '', "><summary>Smaak en structuur").concat(np ? ' (' + np + ')' : '', "</summary>") +
+        (groepen.length || niv('tan', '') || niv('zuur', '') ? (groepen.length ? grp('Smaakgroep', 'groep', groepen) : '') + niv('tan', 'Tannine') + niv('zuur', 'Zuur') + '<div class="kzh">Op basis van je eigen proefnotities.</div>'
+            : '<div class="kzh">Nog niets vastgelegd. Kies smaken bij Beoordelen, dan kun je hier filteren.</div>') + '</details>';
     $('#kzf').innerHTML =
         grp(ico('kies') + 'Eten', 'eten', KZ_ETEN.map(function (x) { return [x[0]]; }), '', 1) +
             grp(ico('drink') + 'Moment', 'mom', KZ_MOM.map(function (x) { return [x[0]]; }), '', 1) +
+            proefH +
             "<details class=\"kzm\" ".concat(meer ? 'open' : '', "><summary>Meer filters").concat(meer ? ' (' + meer + ')' : '', "</summary>") +
             grp('Smaak', 'smaak', smaakOpties().map(function (x) { return [x[0], x[1]]; })) +
             grp('Type', 'type', ['Rood', 'Wit', 'Rosé', 'Bubbels'].map(function (x) { return [x]; })) +
@@ -2518,6 +2687,11 @@ function tekenKies() {
         var zonder = act().filter(function (w) { return w.aantal > 0 && !(kz.eten.size ? (w.eten || '') : (w.drinkmoment || '')).trim(); }).length;
         if (zonder)
             hints.push(zonder + ' zonder ' + (kz.eten.size ? 'eetcombinatie' : 'drinkmoment') + ' tellen niet mee');
+    }
+    if (np) {
+        var zonderP = act().filter(function (w) { return w.aantal > 0 && !Object.keys(pvVanWijn(w).groep).length && !pvVanWijn(w).tan && !pvVanWijn(w).zuur; }).length;
+        if (zonderP)
+            hints.push(zonderP + ' zonder proefnotitie tellen niet mee');
     }
     var pick = kz.pick && l.find(function (w) { return w.id === kz.pick; });
     $('#kzr').innerHTML = !actief ? '' :
@@ -3498,6 +3672,8 @@ function setTab(t) {
     }
     else
         window.scrollTo(0, 0);
+    if (t === 'drink')
+        tekenKies();
     if (t === 'plat')
         tekenPlat();
     if (t === 'instel') {
@@ -4718,7 +4894,7 @@ function showForm(w, md) {
     var html = "<div class=\"fotoTop\"><div class=\"ftr\"><div class=\"foto\" id=\"fotoBox\" style=\"".concat(w.fotoId ? "background-image:url('".concat(fotoUrl(w.fotoId), "');border-style:solid") : '', "\">").concat(w.fotoId ? '' : camIc + '<span>Foto</span>', "</div><input type=\"file\" id=\"fotoIn\" accept=\"image/*\" style=\"display:none\">\n      <div class=\"ftb\"><div class=\"stap\">Invullen met Claude</div><button class=\"knop ik\" id=\"bNaarClaude\" type=\"button\">").concat(ico('sparkles'), "<span>Naar Claude</span></button><button class=\"knop sec ik\" id=\"bPlakVul\" type=\"button\">").concat(ico('paste'), "<span>Plak antwoord</span></button></div></div>\n      <div class=\"klein\">Foto maken, naar Claude sturen, antwoord kopi\u00EBren en hier plakken.</div></div>\n    <details class=\"sec lookup\"><summary>Gegevens zoeken met Claude: meer opties</summary><div class=\"in\">\n      <div class=\"rij2\"><button class=\"knop sec\" id=\"bKopie\" type=\"button\" style=\"margin:0\">Alleen vraag kopi\u00EBren</button><button class=\"knop sec\" id=\"bClaude\" type=\"button\" style=\"margin:0\">Open Claude</button></div>\n      ").concat(nieuw ? '' : "<div class=\"klein\" id=\"zoekInfo\" style=\"margin:0 0 8px\"></div><label class=\"chk\" style=\"font-weight:400;font-size:calc(18px*var(--fs));margin:4px 0 0;text-transform:none;letter-spacing:0\"><input type=\"checkbox\" id=\"alleVelden\"><span class=\"box\"></span> Alle velden opnieuw laten opzoeken (niets wordt overschreven zonder jouw keuze)</label>", "\n      <label class=\"chk\" style=\"font-weight:400;font-size:calc(18px*var(--fs));margin:8px 0 0;text-transform:none;letter-spacing:0\"><input type=\"checkbox\" id=\"bewaarBron\" checked><span class=\"box\"></span> Bronnen bewaren in opmerkingen</label>\n      <textarea id=\"plakJson\" placeholder=\"Plak hier het antwoord van Claude (JSON)\" style=\"margin-top:10px;min-height:64px\"></textarea>\n      <button class=\"knop\" id=\"bVul\" type=\"button\" style=\"margin-top:10px\">Velden invullen</button>\n    </div></details>\n    <div id=\"review\"></div>");
     var gst = [1, 2, 3, 4, 5].map(function (i) { return "<button type=\"button\" data-s=\"".concat(i, "\" class=\"").concat(i <= (parseInt(w.sterren) || 0) ? 'on' : '', "\" aria-label=\"").concat(i, " ").concat(i === 1 ? 'ster' : 'sterren', "\">\u2605</button>"); }).join('');
     var chkS = 'font-weight:400;font-size:calc(18px*var(--fs));margin:12px 0 0;text-transform:none;letter-spacing:0';
-    var geprHTML = mode === 'elders' ? "<details class=\"sec\" open><summary>Geproefd</summary><div class=\"in\">\n      <div><label for=\"f_waar\">Waar (restaurant, bij wie)</label><input id=\"f_waar\" value=\"".concat(esc(w.waar || ''), "\" autocomplete=\"off\"></div>\n      <div class=\"rij\"><div><label for=\"f_proefdatum\">Wanneer</label><input id=\"f_proefdatum\" type=\"date\" value=\"").concat(esc(w.proefdatum || dagStr()), "\"></div><div><label for=\"f_metwie\">Met wie</label><input id=\"f_metwie\" value=\"").concat(esc(w.metwie || ''), "\" autocomplete=\"off\"></div></div>\n      <label>Sterren</label><div class=\"stars\" id=\"elStars\">").concat(gst, "</div>\n      <div id=\"elProef\">").concat(proefHTML(w), "</div>\n      <label for=\"f_notitie\">Proefnotitie</label><textarea id=\"f_notitie\">").concat(esc(w.notitie || ''), "</textarea>\n      <label class=\"chk\" style=\"").concat(chkS, "\"><input type=\"checkbox\" id=\"f_wens\" ").concat(w.wens === 'ja' ? 'checked' : '', "><span class=\"box\"></span> Ook op de wenslijst zetten</label>\n    </div></details>") : mode === 'wens' ? "<details class=\"sec\" open><summary>Wenslijst</summary><div class=\"in\">\n      <div><label for=\"f_waar\">Waar geproefd of gezien (optioneel)</label><input id=\"f_waar\" value=\"".concat(esc(w.waar || ''), "\" autocomplete=\"off\"></div>\n      <div class=\"rij\"><div><label for=\"f_prijs\">Richtprijs (\u20AC)</label><input id=\"f_prijs\" inputmode=\"decimal\" value=\"").concat(esc(w.prijs || ''), "\" autocomplete=\"off\"></div><div><label for=\"f_gekochtbij\">Waar te koop</label><input id=\"f_gekochtbij\" value=\"").concat(esc(w.gekochtbij || ''), "\" autocomplete=\"off\"></div></div>\n      <label for=\"f_notitie\">Waarom op de lijst</label><textarea id=\"f_notitie\">").concat(esc(w.notitie || ''), "</textarea>\n    </div></details>") : '';
+    var geprHTML = mode === 'elders' ? "<details class=\"sec\" open><summary>Geproefd</summary><div class=\"in\">\n      <div><label for=\"f_waar\">Waar (restaurant, bij wie)</label><input id=\"f_waar\" value=\"".concat(esc(w.waar || ''), "\" autocomplete=\"off\"></div>\n      <div class=\"rij\"><div><label for=\"f_proefdatum\">Wanneer</label><input id=\"f_proefdatum\" type=\"date\" value=\"").concat(esc(w.proefdatum || dagStr()), "\"></div><div><label for=\"f_metwie\">Met wie</label><input id=\"f_metwie\" value=\"").concat(esc(w.metwie || ''), "\" autocomplete=\"off\"></div></div>\n      <label>Sterren</label><div class=\"stars\" id=\"elStars\">").concat(gst, "</div>\n      <div id=\"elProef\">").concat(proefHTML(w, w.type), "</div>\n      <label for=\"f_notitie\">Proefnotitie</label><textarea id=\"f_notitie\">").concat(esc(w.notitie || ''), "</textarea>\n      <label class=\"chk\" style=\"").concat(chkS, "\"><input type=\"checkbox\" id=\"f_wens\" ").concat(w.wens === 'ja' ? 'checked' : '', "><span class=\"box\"></span> Ook op de wenslijst zetten</label>\n    </div></details>") : mode === 'wens' ? "<details class=\"sec\" open><summary>Wenslijst</summary><div class=\"in\">\n      <div><label for=\"f_waar\">Waar geproefd of gezien (optioneel)</label><input id=\"f_waar\" value=\"".concat(esc(w.waar || ''), "\" autocomplete=\"off\"></div>\n      <div class=\"rij\"><div><label for=\"f_prijs\">Richtprijs (\u20AC)</label><input id=\"f_prijs\" inputmode=\"decimal\" value=\"").concat(esc(w.prijs || ''), "\" autocomplete=\"off\"></div><div><label for=\"f_gekochtbij\">Waar te koop</label><input id=\"f_gekochtbij\" value=\"").concat(esc(w.gekochtbij || ''), "\" autocomplete=\"off\"></div></div>\n      <label for=\"f_notitie\">Waarom op de lijst</label><textarea id=\"f_notitie\">").concat(esc(w.notitie || ''), "</textarea>\n    </div></details>") : '';
     GROEPEN.forEach(function (_a, gi) {
         var _b = __read(_a, 3), titel = _b[0], keys = _b[1], open = _b[2];
         if (mode && titel === 'Voorraad')
