@@ -535,6 +535,8 @@ button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--b
 #kzf .dvk>span{-webkit-flex:1;flex:1;min-width:0}.dvk b{display:block;font-size:calc(16px*var(--fs))}.dvk small{display:block;font-weight:400;font-size:calc(13px*var(--fs));line-height:1.25;color:var(--muted)}.dvk em{font-style:normal;font-weight:700;font-size:calc(18px*var(--fs));margin-left:10px}
 #kzf .ftd .chip.dvk.dv-over{border-left-color:var(--bad)}#kzf .ftd .chip.dvk.dv-opdrinken{border-left-color:var(--warn)}#kzf .ftd .chip.dvk.dv-piek{border-left-color:var(--ok)}#kzf .ftd .chip.dvk.dv-jong{border-left-color:var(--info)}#kzf .ftd .chip.dvk.dv-klaar{border-left-color:var(--brand);margin-top:8px}
 #kzf .ftd .chip.dvk.on{background:var(--brand);color:#fff}#kzf .dvk.on small{color:#fff}
+.ftblok h3 small{margin-left:8px;font-weight:400;font-size:calc(13px*var(--fs));color:var(--muted)}.gerecht .ftblok .ftg{margin-bottom:2px}
+@media (max-width:340px){#kzf .gerecht .ftg.twee .chip.ft{width:calc(100% - 6px);min-height:48px}}
 /* BEGIN-OUD */
 .nogap .top>*+*{margin-left:10px}
 .nogap .top>i:first-child,.nogap .top>svg:first-child{margin-right:10px}
@@ -768,7 +770,7 @@ button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--b
       <textarea id="s_linkbox" rows="4" readonly hidden style="margin-top:10px"></textarea>
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
-      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 11-12 14:00</p>
+      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 11-12 14:15</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -3891,16 +3893,20 @@ function tekenKies() {
             groep('Tannine', 'tan', telling('tan', [['Laag'], ['Midden'], ['Hoog']])) +
             meerBlok('Aroma', 'groep', aromas, function (x, i) { return i < 8; })) +
         blok('Praktisch', drinkvenster + groep('Prijs per fles', 'prijs', telling('prijs', KZ_PRIJS)));
-    var stap = function (t, hint, g, items) { return "<div class=\"gst\"><b>".concat(t, "</b><small>").concat(hint, "</small></div><div class=\"chips w\">").concat(items.map(function (v) { return chip(g, v, kz[g].has(v)); }).join(''), "</div>"); };
+    // blok met uitleg, tussenkopjes en tegels
+    var stap = function (t, hint, g, delen) { return "<div class=\"ftblok\"><h3>".concat(t, "<small>").concat(hint, "</small></h3>") + delen.map(function (_a) {
+        var _b = __read(_a, 2), sub = _b[0], items = _b[1];
+        return (sub ? "<div class=\"ftk\">".concat(sub, "</div>") : '') + "<div class=\"ftg twee\">".concat(items.map(function (v) { return "<button type=\"button\" class=\"chip ft".concat(kz[g].has(v) ? ' on' : '', "\" data-g=\"").concat(g, "\" data-v=\"").concat(esc(v), "\"><b>").concat(esc(v), "</b></button>"); }).join(''), "</div>");
+    }).join('') + '</div>'; };
     var vak = function (nr, titel, sub) { return "<summary><span class=\"gnr\">".concat(nr, "</span><span class=\"gvt\"><b>").concat(titel, "</b><small>").concat(esc(sub), "</small></span></summary>"); };
     var gekozen = [].concat(Array.from(kz.eten), Array.from(kz.saus), Array.from(kz.ber));
     $('#kzf').innerHTML =
         '<div class="gerecht">' + (gerechtAan() ? '' : '<button type="button" class="gknop" data-leer="1">Leer</button>') + '<h2>Wat eten we?</h2></div>' +
             "<details class=\"gvk\" data-vk=\"zoek\" ".concat(kzVak.zoek ? 'open' : '', ">") + vak(1, 'Zoek een gerecht', kz.gerecht || 'Bijvoorbeeld boerenkool') + '<div class="gerecht">' + gdKop() + '</div></details>' +
             "<details class=\"gvk\" data-vk=\"zelf\" ".concat(kzVak.zelf ? 'open' : '', ">") + vak(2, 'Zelf samenstellen', gekozen.length ? gekozen.join(' · ') : 'Hoofdgerecht, saus en bereiding') + '<div class="gerecht">' +
-            stap('Hoofdgerecht', 'kies er één', 'eten', G_HOOFD.map(function (x) { return x[0]; })) +
-            stap('Saus en smaak', 'meer mag', 'saus', G_SAUS) +
-            stap('Bereiding', 'mag je overslaan', 'ber', G_BER) + gdVoet() + '</div></details>' +
+            stap('Hoofdgerecht', 'kies er één', 'eten', [['Vlees', ['Rood vlees', 'Lam & wild', 'Varken & kalf', 'Gevogelte']], ['Vis en schaaldieren', ['Vis', 'Schaaldieren']], ['Overig', ['Pasta & rijst', 'Vegetarisch', 'Gemengd']], ['Kaas en dessert', ['Kaas', 'Dessert']]]) +
+            stap('Saus en smaak', 'meer mag', 'saus', [['Saus', G_SAUS.filter(function (x) { return /^(Jus|Room|Tomaat|Soja)/.test(x); })], ['Smaak', G_SAUS.filter(function (x) { return !/^(Jus|Room|Tomaat|Soja)/.test(x); })]]) +
+            stap('Bereiding', 'mag je overslaan', 'ber', [['', G_BER]]) + gdVoet() + '</div></details>' +
             "<details class=\"gvk kzm kzp1\" ".concat(kzProefOpen ? 'open' : '', ">") + vak(3, 'Extra filters', meer ? meer + (meer === 1 ? ' filter aan' : ' filters aan') : 'Kleur, druif, land, smaak, prijs') + filters + '</details>';
     var l = kzLijst(), inL = {};
     l.forEach(function (w) { inL[w.id] = 1; });
