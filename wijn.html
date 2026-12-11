@@ -501,6 +501,23 @@ button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--b
 .gkz{margin:8px 2px 0;color:var(--muted);font-size:calc(15px*var(--fs))}.gkz b{color:var(--text)}
 .glink{display:inline-block;min-height:40px;padding:0 2px;border:0;background:none;color:var(--brand);font-size:calc(16px*var(--fs));font-weight:600;font-family:inherit;text-decoration:underline}
 .gbwr{display:flex;align-items:center;margin-top:10px}.gbwr input{flex:1;min-width:0;margin-right:8px}
+/* schuifrijen: vervaagde rand en pijl als er meer opzij staat */
+.schuif{position:relative}
+.schuif.re>.sv{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 72px),transparent calc(100% - 12px))}
+.schuif.li>.sv{-webkit-mask-image:linear-gradient(to right,transparent 12px,#000 72px)}
+.schuif.li.re>.sv{-webkit-mask-image:linear-gradient(to right,transparent 12px,#000 72px,#000 calc(100% - 72px),transparent calc(100% - 12px))}
+.spijl{display:none;position:absolute;z-index:2;width:36px;height:36px;margin-top:-18px;padding:0 0 4px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--accent);font-size:26px;line-height:1;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer}
+.spijl.l{left:-6px}.spijl.r{right:-6px}.schuif.li>.spijl.l,.schuif.re>.spijl.r{display:block}
+.kzl+.schuif>.chips{padding-bottom:4px}
+/* tegels Kelder */
+#stats .tile{position:relative;text-align:center;border:0;border-radius:18px;padding:10px 6px 9px;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.08)}
+#stats .tile.bad{background:var(--badbg)}#stats .tile.ok{background:var(--okbg)}
+#stats .tile .ti{display:block;width:22px;height:22px;margin:0 auto 4px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#stats .tile.bad .ti{stroke:var(--bad)}#stats .tile.ok .ti{stroke:var(--ok)}
+#stats .tile b{display:block;font-size:calc(28px*var(--fs));font-weight:700}
+#stats .tile small{margin-top:4px;color:var(--text);font-weight:600;font-size:calc(14px*var(--fs))}
+#stats .tile[data-go]::after{content:'\203A';position:absolute;top:9px;right:10px;font-size:22px;line-height:1;color:var(--muted)}
+#stats .tile[data-go]:active{opacity:.7}
 /* BEGIN-OUD */
 .nogap .top>*+*{margin-left:10px}
 .nogap .top>i:first-child,.nogap .top>svg:first-child{margin-right:10px}
@@ -731,7 +748,7 @@ button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--b
       <textarea id="s_linkbox" rows="4" readonly hidden style="margin-top:10px"></textarea>
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
-      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 11-12 12:30</p>
+      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 11-12 13:00</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -2166,7 +2183,7 @@ function tekenKelder() {
     };
     var nPiek = tel('piek', 'nu'), aand = tel('laatste', 'over');
     $('#sub').textContent = act().length + ' wijnen' + (lastSync ? ' · bijgewerkt ' + lastSync.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }) : '');
-    $('#stats').innerHTML = act().length ? "\n    <div class=\"tile\"><b>".concat(fl, "</b><small>flessen</small></div>\n    <div class=\"tile ").concat(aand ? 'bad' : '', "\" data-go=\"drink\" data-sec=\"").concat(tel('over') && !tel('laatste') ? 'over' : 'laatste', "\"><b>").concat(aand, "</b><small>drink snel</small></div>\n    <div class=\"tile ok\" data-go=\"drink\" data-sec=\"piek\"><b>").concat(nPiek, "</b><small>op dronk</small></div>") : '';
+    $('#stats').innerHTML = act().length ? "\n    <div class=\"tile\"><svg class=\"ti\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 2h4v5c0 1.5 2 2 2 4v10a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1V11c0 -2 2 -2.500 2 -4zM8 14h8M8 18h8\"/></svg><b>".concat(fl, "</b><small>flessen</small></div>\n    <div class=\"tile ").concat(aand ? 'bad' : '', "\" data-go=\"drink\" data-sec=\"").concat(tel('over') && !tel('laatste') ? 'over' : 'laatste', "\"><svg class=\"ti\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0 -18M12 7v5l3 2\"/></svg><b>").concat(aand, "</b><small>drink snel</small></div>\n    <div class=\"tile ok\" data-go=\"drink\" data-sec=\"piek\"><svg class=\"ti\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 3h8l1 6a5 5 0 0 1 -10 0zM12 14v7M8 21h8\"/></svg><b>").concat(nPiek, "</b><small>op dronk</small></div>") : '';
     var nf = kf.zoet.size + kf.body.size + kf.smaak.size + kf.mom.size + kf.eten.size + (snel ? 1 : 0) + (alleenVoorraad ? 1 : 0) + ((kf.type.size && Array.from(kf.type).some(function (t) { return ['Rood', 'Wit', 'Bubbels'].indexOf(t) < 0; })) ? 1 : 0);
     var actief = !!(qq || vanavond || lf || kf.type.size || nf);
     $('#chips').innerHTML = "<button class=\"chip q ".concat(vanavond ? 'on' : '', "\" data-qv=\"1\">Vanavond</button>") + ['Rood', 'Wit', 'Bubbels'].map(function (t) { return "<button class=\"chip ".concat(kf.type.has(t) ? 'on' : '', "\" data-f=\"").concat(t, "\">").concat(t, "</button>"); }).join('') + "<button class=\"chip ".concat(lf === 'licht' ? 'on' : '', "\" data-ql=\"licht\">Licht &amp; fris</button><button class=\"chip ").concat(lf === 'vol' ? 'on' : '', "\" data-ql=\"vol\">Vol &amp; krachtig</button><button class=\"chip ").concat(kfOpen || nf ? 'on' : '', "\" data-fp=\"1\">Filters").concat(nf ? ' (' + nf + ')' : '', "</button><button class=\"chip ").concat(kf.zoet.has('Dessertwijn') ? 'on' : '', "\" data-kz=\"Dessertwijn\">Dessertwijn</button><button class=\"chip\" data-gb=\"1\">Grabbelton (").concat(grabLijst().length, ")</button>");
@@ -7409,6 +7426,58 @@ if (!cfg.url)
     setTab('instel');
 else
     laad();
+// schuifrijen: toon dat er links of rechts meer staat
+(function () {
+    var wacht = null;
+    function stand(el) {
+        var doos = el.parentNode, over = el.clientWidth > 0 && el.scrollWidth - el.clientWidth > 4;
+        var li = over && el.scrollLeft > 4, re = over && el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+        if (doos.classList.contains('li') !== li)
+            doos.classList.toggle('li');
+        if (doos.classList.contains('re') !== re)
+            doos.classList.toggle('re');
+        if (!over)
+            return;
+        var cs = getComputedStyle(el), boven = el.offsetTop + (el.clientHeight + (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0)) / 2 + 'px';
+        Array.prototype.forEach.call(doos.children, function (k) { if (k !== el && k.style.top !== boven)
+            k.style.top = boven; });
+    }
+    function maak(el) {
+        var doos = document.createElement('div');
+        doos.className = 'schuif';
+        el.parentNode.insertBefore(doos, el);
+        doos.appendChild(el);
+        el.classList.add('sv');
+        [['l', '\u2039', -1, 'Schuif naar links'], ['r', '\u203a', 1, 'Schuif naar rechts']].forEach(function (r) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'spijl ' + r[0];
+            b.textContent = r[1];
+            b.setAttribute('aria-label', r[3]);
+            b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); el.scrollLeft += r[2] * Math.max(120, el.clientWidth * .6); stand(el); };
+            doos.appendChild(b);
+        });
+        el.addEventListener('scroll', function () { return stand(el); });
+    }
+    function alle() {
+        wacht = null;
+        Array.prototype.forEach.call(document.querySelectorAll('.chips:not(.w), .lgw'), function (el) {
+            if (!el.classList.contains('sv')) {
+                if (!el.clientWidth || el.scrollWidth - el.clientWidth <= 4 || getComputedStyle(el).overflowX !== 'auto')
+                    return;
+                maak(el);
+            }
+            stand(el);
+        });
+    }
+    var straks = function () { if (!wacht)
+        wacht = setTimeout(alle, 80); };
+    if (window.MutationObserver)
+        new MutationObserver(straks).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style', 'open'] });
+    window.addEventListener('resize', straks);
+    document.addEventListener('click', straks, true);
+    straks();
+})();
 
 </script>
 </body>
