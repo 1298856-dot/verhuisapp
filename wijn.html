@@ -731,7 +731,7 @@ button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--b
       <textarea id="s_linkbox" rows="4" readonly hidden style="margin-top:10px"></textarea>
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
-      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 10-12 19:00</p>
+      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 11-12 12:30</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -2748,14 +2748,14 @@ function bodyVan(w) {
         return 'Licht';
     return 'Middel';
 }
-var DRUIF_SYN = { 'garnacha': 'Grenache / Garnacha', 'grenache': 'Grenache / Garnacha', 'syrah': 'Syrah / Shiraz', 'shiraz': 'Syrah / Shiraz', 'pinot gris': 'Pinot Gris / Grigio', 'pinot grigio': 'Pinot Gris / Grigio', 'viura': 'Viura / Macabeo', 'macabeo': 'Viura / Macabeo', 'garnacha blanca': 'Grenache blanc', 'grenache blanc': 'Grenache blanc', 'corvina veronese': 'Corvina', 'tinta del pais': 'Tempranillo', 'tinto fino': 'Tempranillo' };
 function druivenVan(w) {
     var uit = [];
     String(w.druiven || '').replace(/\([^)]*\)/g, '').replace(/\d+\s*%/g, '').split(/\s*(?:,|\/|\+|&|;| en )\s*/).forEach(function (d) {
         d = d.trim();
         if (!d)
             return;
-        var n = DRUIF_SYN[d.toLowerCase()] || d.charAt(0).toUpperCase() + d.slice(1);
+        var p = druifPlat(d), raak = DRUIVEN.filter(function (x) { return x.al.indexOf(p) >= 0 && (x.k === (w.type === 'Rood' ? 'r' : 'w') || x.al.indexOf('auxerrois') < 0); })[0];
+        var n = raak && !/chianti|barolo|barbaresco|brunello|morellino|beaujolais|valpolicella|vinho|gavi|soave|muscadet/.test(p) ? (/^Pinot Gr/.test(raak.naam) ? 'Pinot Gris / Grigio' : raak.naam) : d.charAt(0).toUpperCase() + d.slice(1);
         if (uit.indexOf(n) < 0)
             uit.push(n);
     });
@@ -2826,19 +2826,19 @@ function kzLijst(negeerStatus) {
 // naam, kleur, body 1-3, zoet 0-2, zuur 1-3, tannine 0-3, alcohol 1-3, fruitig, hout, voorbeeld, temperatuur
 var STIJLEN = [
     ['Mousserend droog', 'wit', 1, 0, 3, 0, 2, 0, 0, 'Cava, Crémant brut', '6–8 °C'],
-    ['Fris strak wit', 'wit', 1, 0, 3, 0, 2, 0, 0, 'Sauvignon Blanc, Albariño, Muscadet', '7–10 °C'],
+    ['Fris strak wit', 'wit', 1, 0, 3, 0, 2, 0, 0, 'Sauvignon Blanc, Albariño, Muscadet, Johanniter', '7–10 °C'],
     ['Grüner Veltliner', 'wit', 2, 0, 3, 0, 2, 0, 0, 'Oostenrijk', '8–10 °C'],
-    ['Rond fruitig wit', 'wit', 2, 0, 2, 0, 2, 1, 0, 'Pinot Gris, droge Chenin', '8–10 °C'],
+    ['Rond fruitig wit', 'wit', 2, 0, 2, 0, 2, 1, 0, 'Pinot Gris / Grauburgunder, droge Chenin', '8–10 °C'],
     ['Vol houtgerijpt wit', 'wit', 3, 0, 2, 0, 3, 0, 1, 'Chardonnay op eik', '10–13 °C'],
     ['Lichtzoete Riesling', 'wit', 1, 1, 3, 0, 1, 1, 0, 'Kabinett, feinherb', '7–9 °C'],
     ['Halfdroge Chenin', 'wit', 2, 1, 3, 0, 2, 1, 0, 'Vouvray demi-sec', '8–10 °C'],
     ['Aromatisch wit', 'wit', 2, 1, 1, 0, 3, 1, 0, 'Gewürztraminer', '8–10 °C'],
     ['Droge rosé', 'rosé', 2, 0, 2, 1, 2, 1, 0, 'Provence', '8–10 °C'],
     ['Halfzoete rosé', 'rosé', 1, 1, 2, 0, 1, 1, 0, 'Rosé d’Anjou', '7–9 °C'],
-    ['Licht fris rood', 'rood', 1, 0, 3, 1, 2, 1, 0, 'Gamay, lichte Pinot Noir', '12–14 °C'],
+    ['Licht fris rood', 'rood', 1, 0, 3, 1, 2, 1, 0, 'Gamay, Pinot Noir / Spätburgunder', '12–14 °C'],
     ['Sappig Italiaans rood', 'rood', 2, 0, 3, 1, 2, 1, 0, 'Barbera, Sangiovese', '14–16 °C'],
-    ['Zacht fruitig rood', 'rood', 2, 0, 2, 2, 3, 1, 0, 'Merlot, Grenache', '15–17 °C'],
-    ['Kruidig vol rood', 'rood', 3, 0, 2, 2, 3, 1, 0, 'Syrah, Shiraz', '16–18 °C'],
+    ['Zacht fruitig rood', 'rood', 2, 0, 2, 2, 3, 1, 0, 'Merlot, Grenache, Dornfelder', '15–17 °C'],
+    ['Kruidig vol rood', 'rood', 3, 0, 2, 2, 3, 1, 0, 'Syrah / Shiraz, Malbec, Regent', '16–18 °C'],
     ['Stevig tanninerijk rood', 'rood', 3, 0, 2, 3, 3, 0, 1, 'Cabernet Sauvignon, Barolo', '16–18 °C'],
     ['Lichtzoet mousserend', 'wit', 1, 2, 3, 0, 1, 1, 0, 'Moscato d’Asti', '6–8 °C'],
     ['Zoete witte wijn', 'wit', 3, 2, 2, 0, 2, 1, 0, 'Sauternes, late oogst', '8–10 °C'],
@@ -2907,16 +2907,130 @@ function stijlScore(st, d) {
         p += t >= 2 ? 2 : (kl === 'wit' ? -2 : 0);
     return p;
 }
-var STIJL_DRUIF = [
-    [/gew(ü|u)rz/, 'Aromatisch wit'], [/gr(ü|u)ner/, 'Grüner Veltliner'],
-    [/sauvignon blanc|albari|alvarinho|muscadet|melon de|verdejo|loureiro|picpoul|riesling|pinot grigio|viura|macabeo|vinho verde|assyrtiko/, 'Fris strak wit'],
-    [/pinot gris|pinot blanc|chenin|vermentino|viognier|marsanne|roussanne|garnacha blanca|grenache blanc|tempranillo blanco|verdicchio|silvaner/, 'Rond fruitig wit'],
-    [/cabernet|nebbiolo|barolo|barbaresco|tannat|sagrantino/, 'Stevig tanninerijk rood'],
-    [/syrah|shiraz|malbec|mourv|primitivo|zinfandel|amarone|ripasso|maturana|petite sirah/, 'Kruidig vol rood'],
-    [/barbera|sangiovese|chianti|dolcetto|corvina|valpolicella/, 'Sappig Italiaans rood'],
-    [/gamay|beaujolais|pinot noir|sp(ä|a)tburgunder/, 'Licht fris rood'],
-    [/merlot|grenache|garnacha|tempranillo|bonarda|carmen/, 'Zacht fruitig rood']
-];
+// naam | r(ood) of w(it) | stijl | andere namen (zonder accenten) | n = niet uit de wijnnaam afleiden. De stijl is een inschatting.
+var DRUIVEN = [
+    "Pinot Noir|r|L|pinot noir;spatburgunder;spaetburgunder;blauburgunder;blauer burgunder;pinot nero",
+    "Frühburgunder|r|L|fruhburgunder;fruehburgunder;pinot noir precoce;pinot madeleine",
+    "Pinot Meunier|r|L|pinot meunier;meunier;schwarzriesling;mullerrebe",
+    "Gamay|r|L|gamay;beaujolais",
+    "Trollinger / Schiava|r|L|trollinger;schiava;vernatsch",
+    "Portugieser|r|L|portugieser;blauer portugieser",
+    "Zweigelt|r|L|zweigelt;zweigeltrebe;blauer zweigelt;rotburger",
+    "St. Laurent|r|L|st laurent;saint laurent;sankt laurent|n",
+    "Barbera|r|I|barbera",
+    "Sangiovese|r|I|sangiovese;chianti;brunello;morellino;prugnolo gentile",
+    "Dolcetto|r|I|dolcetto",
+    "Corvina|r|I|corvina;corvina veronese;corvinone;valpolicella",
+    "Mencía|r|I|mencia",
+    "Merlot|r|Z|merlot",
+    "Grenache / Garnacha|r|Z|grenache;garnacha;cannonau;garnacha tinta;grenache noir",
+    "Tempranillo|r|Z|tempranillo;tinta del pais;tinto fino;tinta de toro;cencibel;ull de llebre;tinta roriz;aragonez",
+    "Carignan / Mazuelo|r|Z|carignan;mazuelo;carinena;samso",
+    "Cinsault|r|Z|cinsault;cinsaut",
+    "Graciano|r|Z|graciano",
+    "Montepulciano|r|Z|montepulciano|n",
+    "Bonarda|r|Z|bonarda",
+    "Carmenère|r|Z|carmenere",
+    "Dornfelder|r|Z|dornfelder",
+    "Rondo|r|Z|rondo|n",
+    "Agiorgitiko|r|Z|agiorgitiko",
+    "Regent|r|K|regent",
+    "Blaufränkisch / Lemberger|r|K|blaufrankisch;lemberger;limberger;kekfrankos",
+    "Syrah / Shiraz|r|K|syrah;shiraz",
+    "Petite Sirah|r|K|petite sirah;petite syrah",
+    "Malbec|r|K|malbec;cot;auxerrois",
+    "Mourvèdre / Monastrell|r|K|mourvedre;monastrell;mataro",
+    "Primitivo / Zinfandel|r|K|primitivo;zinfandel",
+    "Pinotage|r|K|pinotage",
+    "Touriga Nacional|r|K|touriga nacional;touriga",
+    "Nero d’Avola|r|K|nero davola;nero d avola",
+    "Negroamaro|r|K|negroamaro;negro amaro",
+    "Bobal|r|K|bobal",
+    "Saperavi|r|K|saperavi",
+    "Maturana|r|K|maturana;maturana tinta",
+    "Cabernet Sauvignon|r|S|cabernet sauvignon;cabernet",
+    "Cabernet Franc|r|S|cabernet franc",
+    "Nebbiolo|r|S|nebbiolo;barolo;barbaresco;spanna;chiavennasca",
+    "Tannat|r|S|tannat",
+    "Sagrantino|r|S|sagrantino",
+    "Aglianico|r|S|aglianico",
+    "Xinomavro|r|S|xinomavro",
+    "Petit Verdot|r|S|petit verdot",
+    "Baga|r|S|baga|n",
+    "Chardonnay|w|C|chardonnay;morillon",
+    "Grüner Veltliner|w|G|gruner veltliner;gruner;gruener veltliner",
+    "Sauvignon Blanc|w|F|sauvignon blanc;fume blanc;blanc fume",
+    "Riesling|w|F|riesling",
+    "Welschriesling|w|F|welschriesling;riesling italico",
+    "Albariño|w|F|albarino;alvarinho",
+    "Muscadet|w|F|muscadet;melon de bourgogne",
+    "Verdejo|w|F|verdejo",
+    "Loureiro|w|F|loureiro;vinho verde",
+    "Picpoul|w|F|picpoul;piquepoul",
+    "Assyrtiko|w|F|assyrtiko",
+    "Pinot Grigio|w|F|pinot grigio",
+    "Viura / Macabeo|w|F|viura;macabeo;macabeu",
+    "Xarel·lo|w|F|xarel lo;xarello",
+    "Parellada|w|F|parellada",
+    "Aligoté|w|F|aligote",
+    "Chasselas / Gutedel|w|F|chasselas;gutedel;fendant",
+    "Trebbiano / Ugni Blanc|w|F|trebbiano;ugni blanc",
+    "Colombard|w|F|colombard",
+    "Cortese|w|F|cortese;gavi",
+    "Arinto|w|F|arinto",
+    "Kerner|w|F|kerner|n",
+    "Scheurebe|w|F|scheurebe",
+    "Bacchus|w|F|bacchus|n",
+    "Elbling|w|F|elbling",
+    "Johanniter|w|F|johanniter",
+    "Cabernet Blanc|w|F|cabernet blanc",
+    "Sauvignac|w|F|sauvignac",
+    "Pinot Gris|w|R|pinot gris;grauburgunder;grauer burgunder;rulander",
+    "Pinot Blanc|w|R|pinot blanc;pinot bianco;weissburgunder;weisser burgunder",
+    "Chenin Blanc|w|R|chenin blanc;chenin;steen",
+    "Vermentino|w|R|vermentino;rolle|n",
+    "Viognier|w|R|viognier",
+    "Marsanne|w|R|marsanne",
+    "Roussanne|w|R|roussanne",
+    "Grenache blanc|w|R|grenache blanc;garnacha blanca",
+    "Tempranillo blanco|w|R|tempranillo blanco",
+    "Verdicchio|w|R|verdicchio",
+    "Silvaner|w|R|silvaner;sylvaner;gruner silvaner;gruner sylvaner",
+    "Müller-Thurgau|w|R|muller thurgau;mueller thurgau;rivaner",
+    "Auxerrois|w|R|auxerrois",
+    "Sémillon|w|R|semillon",
+    "Garganega|w|R|garganega;soave",
+    "Fiano|w|R|fiano",
+    "Falanghina|w|R|falanghina",
+    "Greco|w|R|greco|n",
+    "Arneis|w|R|arneis",
+    "Pecorino|w|R|pecorino|n",
+    "Grillo|w|R|grillo|n",
+    "Godello|w|R|godello",
+    "Clairette|w|R|clairette",
+    "Malvasia|w|R|malvasia;malvoisie",
+    "Furmint|w|R|furmint",
+    "Airén|w|R|airen",
+    "Solaris|w|R|solaris",
+    "Souvignier Gris|w|R|souvignier gris",
+    "Muscat|w|R|muscat;moscato;moscatel;muskateller;gelber muskateller|n",
+    "Torrontés|w|R|torrontes",
+    "Muscaris|w|R|muscaris",
+    "Gewürztraminer|w|A|gewurztraminer;gewuerztraminer;gewurz;traminer"
+].map(function (r) { var d = r.split('|'); return { naam: d[0], k: d[1], st: d[2], al: d[3].split(';'), nietNaam: d[4] === 'n' }; });
+var DRUIF_STIJL = { L: 'Licht fris rood', I: 'Sappig Italiaans rood', Z: 'Zacht fruitig rood', K: 'Kruidig vol rood', S: 'Stevig tanninerijk rood', F: 'Fris strak wit', R: 'Rond fruitig wit', G: 'Grüner Veltliner', A: 'Aromatisch wit', C: 'Rond fruitig wit' };
+// kleine letters zonder accenten (ook een 'los' trema na kopiëren en plakken); leestekens worden spaties
+var druifPlat = function (t) { return String(t || '').toLowerCase().replace(/[\u0300-\u036f]/g, '').replace(/[äáàâã]/g, 'a').replace(/[ëéèê]/g, 'e').replace(/[ïíìî]/g, 'i').replace(/[öóòôõ]/g, 'o').replace(/[üúùû]/g, 'u').replace(/ç/g, 'c').replace(/ñ/g, 'n').replace(/ß/g, 'ss').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); };
+// eerste druif in de tekst van de gevraagde kleur; een langere naam wint (cabernet blanc is niet cabernet)
+function druifVind(tekst, kleur, uitNaam) {
+    var t = ' ' + druifPlat(tekst) + ' ', raak = [];
+    DRUIVEN.forEach(function (d) { return d.al.forEach(function (a) { if (uitNaam && /^(steen|cot|rolle|cortese)$/.test(a))
+        return; var i = t.indexOf(' ' + a + ' '); if (i >= 0)
+        raak.push({ i: i, e: i + a.length, d: d }); }); });
+    var over = raak.filter(function (h) { return !raak.some(function (x) { return x.i <= h.i && x.e >= h.e && x.e - x.i > h.e - h.i; }); })
+        .filter(function (h) { return (!kleur || h.d.k === kleur) && !(uitNaam && h.d.nietNaam); }).sort(function (a, b) { return a.i - b.i; });
+    return over.length ? over[0].d : null;
+}
 function stijlAuto(w) {
     var naam = String(w.naam || '').toLowerCase(), dr = String(w.druiven || '').toLowerCase(), eerst = dr.split(/[,\/+&]/)[0], zt = String(w.zoetheid || '');
     var zoet = zt === 'Zoet' || zt === 'Zeer zoet', half = /half|licht ?zoet|off/i.test(zt), bd = bodyVan(w), type = w.type;
@@ -2929,14 +3043,16 @@ function stijlAuto(w) {
         return type === 'Rood' ? 'Port' : 'Zoete witte wijn';
     if (type === 'Rosé')
         return half ? 'Halfzoete rosé' : 'Droge rosé';
-    if (type === 'Wit' && half)
-        return /riesling/.test(dr + naam) ? 'Lichtzoete Riesling' : /gew/.test(dr) ? 'Aromatisch wit' : 'Halfdroge Chenin';
+    if (type === 'Wit' && half) {
+        var g = druifVind(dr, 'w') || druifVind(naam, 'w', true);
+        return g && g.naam === 'Riesling' ? 'Lichtzoete Riesling' : g && /^(Gewürztraminer|Muscat|Torrontés|Muscaris)$/.test(g.naam) ? 'Aromatisch wit' : 'Halfdroge Chenin';
+    }
     var rood = type === 'Rood', wit = type === 'Wit' || type === 'Oranje';
-    var pas = function (txt) { return STIJL_DRUIF.filter(function (r) { return r[0].test(txt) && / rood$/.test(r[1]) === rood; })[0]; };
+    var pas = function (txt, uitNaam) { var g = druifVind(txt, rood ? 'r' : 'w', uitNaam); return g ? [g.naam, DRUIF_STIJL[g.st]] : null; };
     if (rood) {
         var tan = pvVanWijn(w).tan;
-        var r_1 = (/ripasso|amarone/.test(naam) ? [0, 'Kruidig vol rood'] : null) || pas(eerst) || pas(dr) || pas(naam);
-        var st = r_1 ? r_1[1] : bd === 'Licht' ? 'Licht fris rood' : bd === 'Vol' ? 'Kruidig vol rood' : 'Zacht fruitig rood';
+        var r_1 = (/ripasso|amarone/.test(naam) ? [0, 'Kruidig vol rood'] : null) || pas(eerst) || pas(dr) || pas(naam, true);
+        var st = r_1 ? (r_1[0] === 'Regent' && bd === 'Licht' ? 'Zacht fruitig rood' : r_1[1]) : bd === 'Licht' ? 'Licht fris rood' : bd === 'Vol' ? 'Kruidig vol rood' : 'Zacht fruitig rood';
         if (tan === 'Hoog')
             st = 'Stevig tanninerijk rood';
         else if (tan === 'Laag' && (st === 'Zacht fruitig rood' || st === 'Kruidig vol rood' || st === 'Stevig tanninerijk rood'))
@@ -2947,9 +3063,9 @@ function stijlAuto(w) {
         return '';
     if (/barrica|barrique|blanco reserva|reserva blanco/.test(naam))
         return 'Vol houtgerijpt wit';
-    if (/chardonnay/.test(eerst || naam))
+    if (/chardonnay|morillon/.test(eerst || naam))
         return hout || bd === 'Vol' ? 'Vol houtgerijpt wit' : bd === 'Licht' ? 'Fris strak wit' : 'Rond fruitig wit';
-    var r = pas(eerst) || pas(dr) || pas(naam);
+    var r = pas(eerst) || pas(dr) || pas(naam, true);
     if (r)
         return r[1];
     return hout && bd === 'Vol' ? 'Vol houtgerijpt wit' : bd === 'Licht' ? 'Fris strak wit' : 'Rond fruitig wit';
@@ -3547,7 +3663,7 @@ var LEER_STIJL = {
     'Aromatisch wit': ['Gewürztraminer (Elzas, Alto Adige).', 'Gember, kruidige Aziatische gerechten, sterke kaas.'],
     'Droge rosé': ['Provence, Tavel, Navarra.', 'Mediterraan, groente, vis van de grill.'],
     'Halfzoete rosé': ['Rosé d’Anjou, White Zinfandel.', 'Pittig en licht zoet eten.'],
-    'Licht fris rood': ['Gamay (Beaujolais), Pinot Noir (Bourgogne), Spätburgunder (Duitsland).', 'Gevogelte, charcuterie, paddenstoel; licht gekoeld.'],
+    'Licht fris rood': ['Gamay (Beaujolais), Pinot Noir (Bourgogne), Spätburgunder (Duitsland), Zweigelt en St. Laurent (Oostenrijk), Trollinger.', 'Gevogelte, charcuterie, paddenstoel; licht gekoeld.'],
     'Sappig Italiaans rood': ['Barbera (Piemonte), Sangiovese (Chianti), Corvina (Valpolicella).', 'Tomaat, pasta, pizza, worst.'],
     'Zacht fruitig rood': ['Merlot, Garnacha, Tempranillo (Rioja).', 'Doordeweeks vlees, ovenschotels.'],
     'Kruidig vol rood': ['Syrah (Rhône), Shiraz (Barossa), Malbec (Mendoza), Primitivo (Puglia).', 'Gegrild vlees, stoofpot, barbecue.'],
@@ -3633,7 +3749,7 @@ function tekenKies() {
     var druiven = opAantal([].concat.apply([], voorraad.map(druivenVan)));
     var filters = keuze('Kleur', 'type', ['Rood', 'Wit', 'Rosé', 'Bubbels', 'Dessert', 'Oranje'].map(function (x) { return [x]; })) +
         keuze('Land', 'land', landen.map(function (x) { return [x]; })) +
-        keuze('Druif', 'druif', druiven.map(function (x) { return [x]; }), 2) +
+        keuze('Druif', 'druif', druiven.map(function (x) { return [x]; })) +
         keuze('Body', 'body', [['Licht'], ['Middel'], ['Vol']]) +
         keuze('Zoetheid', 'zoet', ['Droog', 'Halfdroog', 'Zoet', 'Zeer zoet'].map(function (x) { return [x]; })) +
         (groepen.length ? grp('Aroma', 'groep', groepen) : '') +
@@ -4804,14 +4920,15 @@ function eetCheck(w) {
     if (!st)
         uit.push('Type of wijnstijl ontbreekt');
     else if (!STIJLEN.some(function (x) { return x[0] === w.wijnstijl; })) {
-        var rood_1 = w.type === 'Rood', wit = w.type === 'Wit' || w.type === 'Oranje';
+        var rood = w.type === 'Rood', wit = w.type === 'Wit' || w.type === 'Oranje';
         var zoet = w.zoetheid === 'Zoet' || w.zoetheid === 'Zeer zoet';
-        if ((rood_1 || wit) && !zoet) {
-            var dr = String(w.druiven || '').toLowerCase(), t_1 = dr + ' ' + String(w.naam || '').toLowerCase();
-            var bekend = STIJL_DRUIF.some(function (r) { return r[0].test(t_1) && / rood$/.test(r[1]) === rood_1; }) || (wit && /chardonnay|barrica|barrique/.test(t_1)) || (rood_1 && /ripasso|amarone|port/.test(t_1));
+        if ((rood || wit) && !zoet) {
+            var dr = String(w.druiven || '').toLowerCase(), t = dr + ' ' + String(w.naam || '').toLowerCase();
+            var kl = rood ? 'r' : 'w';
+            var bekend = druifVind(dr, kl) || druifVind(w.naam, kl, true) || (wit && (druifVind(dr, 'r') || /chardonnay|barrica|barrique/.test(t))) || (rood && /ripasso|amarone|port/.test(t));
             if (!bekend)
                 twijfel.push(dr.trim() ? 'Druif niet herkend' : 'Druiven ontbreken');
-            if (wit && /chardonnay/.test(t_1) && !w.body)
+            if (wit && /chardonnay/.test(t) && !w.body)
                 twijfel.push('Body ontbreekt');
         }
         if (!w.zoetheid && ['Wit', 'Rosé', 'Bubbels', 'Oranje'].indexOf(w.type) >= 0)
