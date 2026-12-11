@@ -19,7 +19,7 @@ html,body{margin:0;background:var(--bg);color:var(--text);font:17px/1.35 -apple-
 body.lock{overflow:hidden}
 button{font:inherit;color:inherit}
 svg.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.st-over{--c:var(--bad);--cb:var(--badbg)}.st-laatste{--c:var(--warn);--cb:var(--warnbg)}.st-nu,.st-piek{--c:var(--ok);--cb:var(--okbg)}.st-beter{--c:var(--info);--cb:var(--infobg)}.st-bewaren{--c:var(--idle);--cb:var(--idlebg)}
+.st-over{--c:var(--bad);--cb:var(--badbg)}.st-laatste{--c:var(--warn);--cb:var(--warnbg)}.st-piek{--c:var(--ok);--cb:var(--okbg)}.st-nu{--c:var(--idle);--cb:var(--idlebg)}.st-beter{--c:var(--info);--cb:var(--infobg)}.st-bewaren{--c:var(--idle);--cb:var(--idlebg)}
 
 /* ----- opzet ----- */
 #app{padding-bottom:calc(var(--tabh) + 0px + 16px);padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 16px)}
@@ -519,6 +519,22 @@ button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--b
 #stats .tile[data-go]::after{content:'\203A';position:absolute;top:9px;right:10px;font-size:22px;line-height:1;color:var(--muted)}
 #stats .tile[data-go]:active{opacity:.7}
 .mgt{margin:8px 0 6px;font-size:calc(14px*var(--fs));font-weight:600;color:var(--muted)}.mand .mgang{padding-bottom:0;gap:0;margin-right:-4px}.mand .mgang .chip,.nogap .mand .mgang .chip{-webkit-flex:1 1 auto;flex:1 1 auto;justify-content:center;min-height:36px;padding:0 3px;font-size:calc(12.5px*var(--fs));margin:0 4px 6px 0}.mand input.mGerecht{margin:0 0 10px}
+/* extra filters */
+.ftblok{margin:6px -2px 4px}.ftblok h3{margin:0 2px 2px;padding:10px 0 4px;border-top:2px solid var(--brand);font-size:calc(19px*var(--fs));color:var(--text)}
+.ftk{margin:10px 2px 6px;font-size:calc(15px*var(--fs));font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.ftg{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -3px}
+#kzf .ftg .chip.ft{box-sizing:border-box;width:calc(33.333% - 6px);margin:0 3px 6px;min-height:58px;padding:6px 4px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;text-align:center;white-space:normal;line-height:1.2;border:1px solid transparent;border-radius:14px;background:var(--soft);color:var(--text);position:relative}
+#kzf .ftg.twee .chip.ft{width:calc(50% - 6px)}@media (max-width:340px){#kzf .ftg .chip.ft{width:calc(50% - 6px)}}
+#kzf .ft b{font-weight:600;font-size:calc(14px*var(--fs));max-width:100%;word-wrap:break-word;overflow-wrap:break-word}
+#kzf .ft small{font-size:calc(13px*var(--fs));color:var(--muted);margin-top:2px}.ft small i{display:none}
+#kzf .ftg .chip.ft.on{background:var(--brand);border-color:var(--brand);color:#fff}#kzf .ft.on small{color:#fff}
+#kzf .ft.on:after{content:'\2713';position:absolute;top:3px;right:7px;font-size:13px;font-weight:700}
+.ft .stip{display:block;width:14px;height:14px;border-radius:7px;margin-bottom:4px;border:1px solid rgba(128,128,128,.5)}
+.ftm>summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:calc(15px*var(--fs));padding:8px 2px 10px;outline:0}
+#kzf .ftd .chip.dvk{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;box-sizing:border-box;width:100%;margin:0 0 6px;padding:8px 12px;min-height:58px;text-align:left;white-space:normal;border:1px solid transparent;border-left:6px solid var(--muted);border-radius:12px;background:var(--soft);color:var(--text)}
+#kzf .dvk>span{-webkit-flex:1;flex:1;min-width:0}.dvk b{display:block;font-size:calc(16px*var(--fs))}.dvk small{display:block;font-weight:400;font-size:calc(13px*var(--fs));line-height:1.25;color:var(--muted)}.dvk em{font-style:normal;font-weight:700;font-size:calc(18px*var(--fs));margin-left:10px}
+#kzf .ftd .chip.dvk.dv-over{border-left-color:var(--bad)}#kzf .ftd .chip.dvk.dv-opdrinken{border-left-color:var(--warn)}#kzf .ftd .chip.dvk.dv-piek{border-left-color:var(--ok)}#kzf .ftd .chip.dvk.dv-jong{border-left-color:var(--info)}#kzf .ftd .chip.dvk.dv-klaar{border-left-color:var(--brand);margin-top:8px}
+#kzf .ftd .chip.dvk.on{background:var(--brand);color:#fff}#kzf .dvk.on small{color:#fff}
 /* BEGIN-OUD */
 .nogap .top>*+*{margin-left:10px}
 .nogap .top>i:first-child,.nogap .top>svg:first-child{margin-right:10px}
@@ -737,7 +753,7 @@ button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--b
       <button class="knop sec ik" id="s_exl"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"></path><path d="M7 11l5 5l5 -5"></path><path d="M12 4l0 12"></path></svg><span>Logboek downloaden (CSV)</span></button>
       <button class="knop sec ik" id="s_exd"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path><path d="M8.7 10.7l6.6 -3.4"></path><path d="M8.7 13.3l6.6 3.4"></path></svg><span>Wijnlijst delen als tekst</span></button>
       <label>Herinnering per mail</label>
-      <div id="hr" class="klein">Wekelijks overzicht van wijnen in hun laatste jaar of over datum.</div>
+      <div id="hr" class="klein">Wekelijks overzicht van wijnen die over datum zijn of nu opgedronken moeten worden.</div>
       <button class="knop sec ik" id="s_mail"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10"></path><path d="M3 7l9 6l9 -6"></path></svg><span>Stuur nu een overzicht per mail</span></button>
       <details class="vb"><summary>Verbinding met je Sheet</summary>
       <label for="s_url">Web-app URL (Google Apps Script)</label>
@@ -752,7 +768,7 @@ button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--b
       <textarea id="s_linkbox" rows="4" readonly hidden style="margin-top:10px"></textarea>
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
-      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 11-12 13:15</p>
+      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 11-12 14:00</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -886,18 +902,20 @@ function toast(m, ms=2200, act){
 
 // ===================== DRINKVENSTER =====================
 let NU = new Date().getFullYear();
+// namen van het drinkvenster: overal dezelfde. 'nu' = maar een jaartal bekend
+const DV_NAAM = {over:'Over datum', laatste:'Nu opdrinken', piek:'Op dronk', beter:'Jong, kan al', bewaren:'Nog laten liggen', nu:'Venster onbekend'};
 function venster(w){
   let a = parseInt(w.drinkvanaf), t = parseInt(w.drinktot);
   if(!a && !t){ const m = String(w.drinkvenster||'').match(/(\d{4})\D+(\d{4})/); if(m){ a = +m[1]; t = +m[2]; } }
   a = a || 0; t = t || 0;
   let st = null, txt = '';
   if(a || t){
-    if(t && NU > t){ st = 'over'; txt = 'Over datum'; }
-    else if(t && NU >= t - 1){ st = 'laatste'; txt = NU === t ? 'Direct drinken: laatste jaar' : 'Direct drinken'; }
-    else if(a && NU < a){ st = 'bewaren'; txt = 'Nog laten liggen'; }
-    else if(a && t && t - a >= 3 && (NU - a) / (t - a) < 0.34){ st = 'beter'; txt = 'Wordt nog beter'; }
-    else if(a && t){ st = 'piek'; txt = 'Op dronk'; }
-    else { st = 'nu'; txt = 'Nu drinken'; }
+    if(t && NU > t) st = 'over';
+    else if(a && NU < a) st = 'bewaren';
+    else if(t && NU >= t - 1) st = 'laatste';
+    else if(a && t) st = t - a >= 3 && (NU - a) / (t - a) < 0.34 ? 'beter' : 'piek';
+    else st = 'nu';
+    txt = DV_NAAM[st];
   }
   return {a, t, st, txt, tekst: a && t ? a + ' – ' + t : a ? 'vanaf ' + a : t ? 'tot ' + t : ''};
 }
@@ -1063,12 +1081,12 @@ const SORT = {
   prijs: (a,b) => (prijsVan(a) || 9999) - (prijsVan(b) || 9999) || SORT.naam(a,b)
 };
 function prijsVan(w){ const p = parseFloat(String(w.prijs||'').replace(',', '.')); return isNaN(p) ? 0 : p; }
-const SNEL = [['nu','Nu drinken'],['aand','Aandacht'],['goedkoop','Tot € 15']];
+const SNEL = [['nu','Alles wat nu kan'],['aand','Drink snel'],['goedkoop','Tot € 15']];
 function snelOk(w){
   if(!snel) return true;
   if(!(w.aantal > 0)) return false;
   const st = venster(w).st;
-  return snel === 'nu' ? ['laatste','piek','nu'].includes(st) : snel === 'aand' ? ['over','laatste'].includes(st) : (prijsVan(w) > 0 && prijsVan(w) <= 15);
+  return snel === 'nu' ? ['laatste','piek','beter'].includes(st) : snel === 'aand' ? ['over','laatste'].includes(st) : (prijsVan(w) > 0 && prijsVan(w) <= 15);
 }
 const GLAS = {Rood:['#8a2432','#5e1722'], Wit:['#e3d36a','#8f8030'], 'Rosé':['#ee9aab','#b4566b'], Bubbels:['#ecc873','#9a742a'], Oranje:['#dc7a31','#98501a'], Dessert:['#a86b2c','#71461a']};
 function glasHTML(w){
@@ -1145,8 +1163,8 @@ function prepTips(w){
     if(!w.serveertemp) t[t.length - 1] += ' (richtlijn voor ' + String(w.type || 'dit type').toLowerCase() + ')';
   }
   const st = venster(w).st;
-  if(st === 'over') t.push('Over datum: proef eerst een klein beetje');
-  if(st === 'laatste') t.push('Laatste jaar van het drinkvenster: drink hem op');
+  if(st === 'over') t.push('Over datum: proef eerst een glas');
+  if(st === 'laatste') t.push('Nu opdrinken: het venster eindigt in ' + venster(w).t);
   return t;
 }
 let mandOpen = false;
@@ -1528,14 +1546,14 @@ function zoekGev(w, qtxt){
   let pas = '';
   if(gr.length){
     const items = splitLijst(w.eten).map(x => x.replace(/\s*\([^)]*\)/g, '').trim()).filter(x => x && gr.some(g => kzHit(x.toLowerCase(), KZ_ETEN.find(y => y[0] === g)[1])));
-    const bd = bodyVan(w), v = venster(w), stl = {over:'Over datum', laatste:'Laatste kans', piek:'Op dronk', nu:'Drinkbaar', beter:'Wordt beter', bewaren:'Bewaren'}[v.st];
+    const bd = bodyVan(w), v = venster(w), stl = DV_NAAM[v.st];
     pas = '<span class="pasr"><b class="pas">Past bij</b> ' + esc(items.length ? items.slice(0, 1)[0] : gr[0]) + (bd ? ' · ' + esc(bd) : '') + (stl ? ' · ' + stl : '') + '</span>';
   }
   const gev = ZGEV.filter(k => { const t = k === 'vak' ? vakLabel(w) : w[k]; return t && woorden.some(wd => zNorm(t).indexOf(wd) >= 0); });
   return (gev.length || pas) ? '<div class="zgev">' + pas + gev.filter(k => !(pas && k === 'eten')).slice(0, 4).map(k => '<span><b>' + LBL[k] + '</b> ' + esc(String(k === 'vak' ? vakLabel(w) : w[k]).slice(0, 60)) + '</span>').join('') + '</div>' : '';
 }
 let lastLijst = [];
-const vanOk = w => !vanavond || (w.aantal > 0 && ['over','laatste','piek','nu'].indexOf(venster(w).st) >= 0);
+const vanOk = w => !vanavond || (w.aantal > 0 && ['over','laatste','piek'].indexOf(venster(w).st) >= 0);
 const lfOk = w => !lf || (lf === 'licht' ? (bodyVan(w) === 'Licht' || /fris|licht|sprankel/.test(String(w.smaak || '').toLowerCase())) : (bodyVan(w) === 'Vol' || /krachtig|vol|stevig|rijk/.test(String(w.smaak || '').toLowerCase())));
 function recentGet(){ try{ const r = JSON.parse(LS.get('wijn_recent') || '[]'); return Array.isArray(r) ? r.filter(x => typeof x === 'string').slice(0, 6) : []; }catch(e){ return []; } }
 function recentAdd(t){ t = String(t || '').trim(); if(t.length < 2) return; const r = recentGet().filter(x => x.toLowerCase() !== t.toLowerCase()); r.unshift(t); LS.set('wijn_recent', JSON.stringify(r.slice(0, 6))); }
@@ -1560,7 +1578,7 @@ function tekenKelder(){
   const op = act().filter(w => w.aantal > 0);
   const fl = op.reduce((s,w) => s + (w.aantal||0), 0);
   const tel = (...k) => op.filter(w => k.includes(venster(w).st)).length;
-  const nPiek = tel('piek','nu'), aand = tel('laatste','over');
+  const nPiek = tel('piek'), aand = tel('laatste','over');
   $('#sub').textContent = act().length + ' wijnen' + (lastSync ? ' · bijgewerkt ' + lastSync.toLocaleTimeString('nl-NL', {hour:'2-digit', minute:'2-digit'}) : '');
   $('#stats').innerHTML = act().length ? `
     <div class="tile"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v5c0 1.5 2 2 2 4v10a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1V11c0 -2 2 -2.500 2 -4zM8 14h8M8 18h8"/></svg><b>${fl}</b><small>flessen</small></div>
@@ -1581,11 +1599,11 @@ function tekenKelder(){
   const anderH = ander.length ? `<div class="gk">Ook gevonden buiten je kelder (${ander.length})</div>` + ander.slice(0, 12).map(w => extraCard(w, true)).join('') + (ander.length > 12 ? `<p class="klein">En nog ${ander.length - 12} andere. Zoek preciezer.</p>` : '') : '';
   $('#lijst').innerHTML = (l.length ? l.map(w => cardHTML(w, qq ? zoekGev(w, q) : '')).join('') : (ander.length ? '<div class="leeg">Niet in je kelder.</div>' : `<div class="leeg">${act().length ? 'Niets gevonden.' : 'Nog geen wijnen. Tik op ＋ om te beginnen.'}</div>`)) + anderH;
 }
-const DSEC = [['over','Over datum: proeven','Over datum'],['laatste','Direct drinken','Direct'],['piek','Op dronk','Op dronk'],['nu','Nu drinken (einde onbekend)','Nu drinken'],['beter','Wordt nog beter','Wordt beter'],['bewaren','Nog laten liggen','Laten liggen'],['geen','Zonder drinkvenster','Geen venster']];
+const DSEC = ['over','laatste','piek','beter','bewaren','nu'].map(k => [k, DV_NAAM[k], DV_NAAM[k]]);
 function tekenDrink(){
   const op = act().filter(w => w.aantal > 0);
   const g = {}; DSEC.forEach(([k]) => g[k] = []);
-  op.forEach(w => { g[venster(w).st || 'geen'].push(w); });
+  op.forEach(w => { g[venster(w).st || 'nu'].push(w); });
   Object.values(g).forEach(a => a.sort(SORT.drink));
   const nfl = a => a.reduce((x, w) => x + (+w.aantal || 0), 0);
   const sec = (k, t, a) => a.length ? `<div class="gk" id="sec_${k}">${t} (${a.length} ${a.length === 1 ? 'wijn' : 'wijnen'} · ${nfl(a)} fl.)</div>` + a.map(w => cardHTML(w)).join('') : '';
@@ -1617,6 +1635,7 @@ document.addEventListener('click', e => {
   if(e.target.closest('#xTerug')){ setTab('beheer'); return; }
   if(e.target.closest('#xNieuw')){ toonForm(null, xMode); return; }
   if(e.target.closest('#iTerug')){ setTab('beheer'); return; }
+  const fm = e.target.closest('#kzf details[data-meer] > summary'); if(fm){ const d = fm.parentNode; kzMeer[d.getAttribute('data-meer')] = !d.open; }
   if(e.target.closest('#kzf .kzp1 > summary')) kzProefOpen = !e.target.closest('.kzp1').open;
   const gd = e.target.closest('#v_drink [data-gd]'); if(gd){ gdKies(gd.getAttribute('data-gd')); return; }
   const gw = e.target.closest('#v_drink [data-gweg]'); if(gw){ gdWeg(gw.getAttribute('data-gweg')); return; }
@@ -1714,10 +1733,11 @@ const KZ_MOM = [
   ['Aperitief',['aperitief','borrel']],
   ['Cadeau',['cadeau']]
 ];
-const KZ_STAT = [['klaar','Drinkbaar',['laatste','piek','nu','beter']],['opdrinken','Eerst opdrinken',['laatste','over']],['piek','Op dronk',['piek','nu']],['alles','Alles',null]];
-const KZ_RANG = {over:0, laatste:1, piek:2, nu:3, beter:4, bewaren:5};
+const KZ_STAT = [['klaar','Alles wat nu kan',['laatste','piek','beter']],['over',DV_NAAM.over,['over']],['opdrinken',DV_NAAM.laatste,['laatste']],['piek',DV_NAAM.piek,['piek']],['jong',DV_NAAM.beter,['beter']],['bewaren',DV_NAAM.bewaren,['bewaren']],['onbekend',DV_NAAM.nu,['nu',null]],['alles','Alles',null]];
+const KZ_RANG = {over:0, laatste:1, piek:2, beter:3, nu:4, bewaren:5};
 const kzNieuw = () => ({saus:new Set(), ber:new Set(), meer:{}, eten:new Set(), type:new Set(), land:new Set(), druif:new Set(), body:new Set(), zoet:new Set(), prijs:new Set(), groep:new Set(), tan:new Set(), stat:'klaar', q:'', pick:null});
 let kzProefOpen = false;
+const kzMeer = {druif:false, groep:false};
 let kz = kzNieuw();
 const kf = {type:new Set(), zoet:new Set(), body:new Set(), smaak:new Set(), mom:new Set(), eten:new Set()};
 let kfOpen = false;
@@ -1787,25 +1807,43 @@ const KZ_TEST = {
   prijs: (w, v) => prijsKlasse(w) === v
 };
 const kzVak = {zoek: true, zelf: false};
+// volgorde van belang: bij een botsing blijft de eerdere groep staan
+const KZ_FG = ['type','druif','land','body','zoet','tan','groep','prijs'];
+function kzWaar(w, g, v, p){ return g === 'groep' ? !!(p || pvVanWijn(w)).groep[v] : g === 'tan' ? (p || pvVanWijn(w)).tan === v : KZ_TEST[g](w, v); }
+function kzBasis(w, zonderStatus){
+  if(!(w.aantal > 0)) return false;
+  if(kz.q.trim() && !zoekHit(w, kz.q, ['naam','producent','eten','smaak','drinkmoment','druiven','regio','land'])) return false;
+  const stat = KZ_STAT.find(x => x[0] === kz.stat)[2];
+  return zonderStatus || !stat || stat.indexOf(venster(w).st) >= 0;
+}
+// past de wijn bij de keuzes in alle groepen (behalve 'behalve')?
+function kzOk(w, behalve, sel){
+  return KZ_FG.every(h => h === behalve || !sel[h].length || sel[h].some(v => kzWaar(w, h, v)));
+}
+const kzSel = () => { const s = {}; KZ_FG.forEach(h => { s[h] = Array.from(kz[h]); }); return s; };
+// zet keuzes uit die niet meer kunnen na een tik in groep g; geeft de namen terug
+function kzOpruimen(g){
+  const nu = kzSel(), houd = {}; KZ_FG.forEach(h => { houd[h] = h === g ? nu[h] : []; });
+  const basis = act().filter(w => kzBasis(w)), weg = [];
+  KZ_FG.forEach(h => {
+    if(h === g) return;
+    houd[h] = nu[h].filter(v => basis.some(w => kzOk(w, h, houd) && kzWaar(w, h, v)));
+    nu[h].forEach(v => { if(houd[h].indexOf(v) < 0){ kz[h].delete(v); weg.push(h === 'prijs' ? (KZ_PRIJS.filter(x => x[0] === v)[0] || [v, v])[1] : v); } });
+  });
+  return weg;
+}
 function kzToggle(g, v){
   if(g === 'stat') kz.stat = v;
   else { const s = kz[g]; if(s.has(v)) s.delete(v); else { if(g === 'eten' || g === 'ber') s.clear(); if(g === 'saus' && (v === 'Mild pittig' || v === 'Heet')){ s.delete('Mild pittig'); s.delete('Heet'); } s.add(v); } kz.meer = {}; if(g === 'eten' || g === 'saus' || g === 'ber'){ kz.gerecht = ''; kz.vervang = ''; } }
+  const weg = g === 'stat' || KZ_FG.indexOf(g) >= 0 ? kzOpruimen(g) : [];
   kz.pick = null; tekenKies();
+  if(weg.length) toast('Uitgezet, past niet bij deze keuze: ' + weg.join(', '), 4500);
 }
 function kzWis(){ const q = kz.q; kz = kzNieuw(); kz.q = q; tekenKies(); }
 function kzLijst(negeerStatus){
-  const words = kz.q.toLowerCase().split(/\s+/).filter(Boolean), stat = KZ_STAT.find(x => x[0] === kz.stat)[2];
+  const sel = kzSel();
   return act().filter(w => {
-    if(!(w.aantal > 0)) return false;
-    if(Object.keys(KZ_TEST).some(g => kz[g].size && !Array.from(kz[g]).some(v => KZ_TEST[g](w, v)))) return false;
-    if(kz.groep.size || kz.tan.size){
-      const p = pvVanWijn(w);
-      if(kz.groep.size && !Array.from(kz.groep).some(g => p.groep[g])) return false;
-      if(kz.tan.size && !kz.tan.has(p.tan)) return false;
-    }
-    if(words.length && !zoekHit(w, kz.q, ['naam','producent','eten','smaak','drinkmoment','druiven','regio','land'])) return false;
-    if(!negeerStatus && stat && !stat.includes(venster(w).st)) return false;
-    return true;
+    return kzBasis(w, negeerStatus) && kzOk(w, null, sel);
   }).sort((a,b) => (KZ_RANG[venster(a).st] ?? 9) - (KZ_RANG[venster(b).st] ?? 9) || SORT.drink(a,b));
 }
 // ===================== WIJN BIJ GERECHT (waarden en gewichten zijn een inschatting) =====================
@@ -2300,7 +2338,7 @@ function flesWaarom(w, a, d){
   u.push((a.best ? 'Valt in de eerste keus: ' : 'Valt in een goed alternatief: ') + st + (w.wijnstijl === st ? ' (door jou gekozen)' : ' (ingeschat op druif en type)'));
   if(pl.length) u.push(hoofdletter(pl.join(', ')));
   if(gen.length) u.push('Bij deze fles staat ' + gen.join(', ').toLowerCase() + ' als eetcombinatie');
-  const dr = {laatste:'Laatste jaar van het drinkvenster: nu drinken', piek:'Nu op dronk', nu:'Nu drinkbaar', beter:'Drinkbaar, wordt nog beter', over:'Over datum: proef eerst', bewaren:'Eigenlijk nog laten liggen'}[v.st];
+  const dr = {laatste:'Nu opdrinken', piek:'Op dronk', nu:'Venster onbekend', beter:'Jong, kan al: wordt nog beter', over:'Over datum: proef eerst', bewaren:'Eigenlijk nog laten liggen'}[v.st];
   if(dr) u.push(dr);
   return '<ul class="gul">' + u.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>';
 }
@@ -2315,7 +2353,7 @@ function gerechtHTML(l){
   const top = fl[0];
   let k = '';
   if(top){
-    if(!top.x.best) k += `<div class="kzh">Je hebt geen ${esc(best.map(x => x.naam).join(' of '))} liggen die nu drinkbaar is. Dit komt het dichtst in de buurt.</div>`;
+    if(!top.x.best) k += `<div class="kzh">Je hebt geen ${esc(best.map(x => x.naam).join(' of '))} liggen binnen het gekozen drinkvenster. Dit komt het dichtst in de buurt.</div>`;
     k += cardHTML(top.w, kzExtra(top.w)) + flesWaarom(top.w, top.x, d);
     if(fl.length > 1){
       const rest = fl.slice(1), toon = kz.meer.alle ? rest : rest.slice(0, 3);
@@ -2329,8 +2367,8 @@ function gerechtHTML(l){
 function verborgenHTML(weg, l){
   if(!weg.length) return '';
   const past = gerechtAan() ? gerechtAdvies(weg.concat(l)).keuze.map(x => x.naam) : [];
-  const groep = [['over', 'Over datum: eerst proeven'], ['bewaren', 'Nog laten liggen'], ['', 'Zonder drinkvenster'], ['x', 'Buiten het gekozen drinkvenster']];
-  const van = w => { const st = venster(w).st || ''; return st === 'over' || st === 'bewaren' || st === '' ? st : 'x'; };
+  const groep = [['over', 'Over datum: eerst proeven'], ['bewaren', DV_NAAM.bewaren], ['', DV_NAAM.nu], ['x', 'Buiten het gekozen drinkvenster']];
+  const van = w => { const st = venster(w).st || ''; return st === 'nu' ? '' : st === 'over' || st === 'bewaren' || st === '' ? st : 'x'; };
   const inh = groep.map(g => { const r = weg.filter(w => van(w) === g[0]); return r.length ? `<div class="gk">${g[1]} (${r.length})</div>` + r.map(w => cardHTML(w, past.indexOf(stijlVan(w)) >= 0 ? '<div class="kzx"><b>Zou bij dit gerecht passen</b></div>' : '')).join('') : ''; }).join('');
   return tegel('weg', weg.length + (weg.length === 1 ? ' wijn' : ' wijnen') + ' niet meegenomen', 'Tik om te zien welke en waarom', inh);
 }
@@ -2416,28 +2454,48 @@ function tekenKies(){
   const np = kz.groep.size + kz.tan.size;
   const meer = np + Object.keys(KZ_TEST).reduce((n, g) => n + kz[g].size, 0) + (kz.stat !== 'klaar' ? 1 : 0);
   const actief = gerechtAan() || meer > 0;
-  const voorraad = act().filter(w => w.aantal > 0);
-  const geproefd = voorraad.map(pvVanWijn);
-  const telG = {}; geproefd.forEach(p => Object.keys(p.groep).forEach(g => { telG[g] = (telG[g] || 0) + 1; }));
-  const groepen = SMAKEN.map(g => g[1]).filter(g => telG[g] || kz.groep.has(g)).map(g => [g, g + ' (' + (telG[g] || 0) + ')']);
-  // een filter verschijnt alleen als er iets te kiezen valt
-  const keuze = (t, g, items, min) => {
-    const r = items.map(([v, lb]) => ({v, lb: lb || v, n: voorraad.filter(w => KZ_TEST[g](w, v)).length})).filter(x => x.n >= (min || 1) || kz[g].has(x.v));
-    return r.length > 1 || kz[g].size ? grp(t, g, r.map(x => [x.v, x.lb + ' (' + x.n + ')'])) : '';
+  // elke groep telt alleen de wijnen die na je andere keuzes overblijven; Kleur blijft altijd kiesbaar
+  const sel = kzSel(), basis = act().filter(w => kzBasis(w));
+  const over = g => g === 'type' ? basis : basis.filter(w => kzOk(w, g, sel));
+  const telling = (g, waarden) => { const l = over(g); return waarden.map(([v, lb]) => ({v, lb: lb || v, n: l.filter(w => kzWaar(w, g, v)).length})).filter(x => x.n || kz[g].has(x.v)); };
+  const tegel = (g, x, extra) => `<button type="button" class="chip ft${kz[g].has(x.v) ? ' on' : ''}" data-g="${g}" data-v="${esc(x.v)}">${extra || ''}<b>${esc(x.lb)}</b> <small><i>(</i>${x.n}<i>)</i></small></button>`;
+  const rooster = (g, r, voor) => `<div class="ftg${g === 'druif' ? ' twee' : ''}">${r.map(x => tegel(g, x, voor ? voor(x) : '')).join('')}</div>`;
+  const kop = t => `<div class="ftk">${t}</div>`;
+  const groep = (t, g, r, voor) => r.length ? kop(t) + rooster(g, r, voor) : '';
+  const meerBlok = (t, g, r, vooraan) => {
+    if(!r.length) return '';
+    const eerst = r.filter((x, i) => vooraan(x, i) || kz[g].has(x.v)), rest = r.filter(x => eerst.indexOf(x) < 0);
+    if(!eerst.length) return kop(t) + rooster(g, rest);
+    return kop(t) + rooster(g, eerst) + (rest.length ? `<details class="ftm" data-meer="${g}" ${kzMeer[g] ? 'open' : ''}><summary>${g === 'druif' ? 'Meer druiven' : 'Meer aroma’s'} (${rest.length})</summary>${rooster(g, rest)}</details>` : '');
   };
-  const opAantal = lijst => { const c = {}; lijst.forEach(v => { if(v) c[v] = (c[v] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a] || a.localeCompare(b)); };
-  const landen = opAantal(voorraad.map(w => String(w.land || '').trim()));
-  const druiven = opAantal([].concat.apply([], voorraad.map(druivenVan)));
+  const voorraad = act().filter(w => w.aantal > 0);
+  const opAantal = (a2, b2) => b2.n - a2.n || a2.lb.localeCompare(b2.lb);
+  const uniek = l => l.filter((v, i) => v && l.indexOf(v) === i);
+  const druiven = telling('druif', uniek([].concat.apply([], voorraad.map(druivenVan))).map(x => [x])).sort(opAantal);
+  const landen = telling('land', uniek(voorraad.map(w => String(w.land || '').trim())).sort((x, y) => x.localeCompare(y)).map(x => [x]));
+  const aromas = telling('groep', SMAKEN.map(g => [g[1]])).sort(opAantal);
+  const STIP = {Rood:'#8b1e33', Wit:'#e3cf62', 'Rosé':'#e8949c', Bubbels:'#f3e7b0', Dessert:'#b87a22', Oranje:'#dc7f2c'};
+  const DV = [['over','Proef eerst een glas'], ['opdrinken','Het venster eindigt in ' + NU + ' of ' + (NU + 1) + '. Niet langer bewaren'],
+    ['piek','Op zijn best, geen haast'], ['jong','Lekker, maar wordt nog beter'], ['bewaren','Nog niet openen'], ['onbekend','Begin- of eindjaar ontbreekt. Vul aan bij de wijn'],
+    ['klaar','Nu opdrinken, op dronk en jong. Zonder over datum'], ['alles','Alle wijnen op voorraad']];
+  const dvBasis = act().filter(w => kzBasis(w, true) && kzOk(w, null, sel));
+  const drinkvenster = kop('Drinkvenster') + '<div class="ftd">' + DV.map(([k, uitleg]) => {
+    const [, lb, st] = KZ_STAT.find(x => x[0] === k), n = dvBasis.filter(w => !st || st.indexOf(venster(w).st) >= 0).length;
+    if(!n && k !== 'klaar' && k !== 'alles' && kz.stat !== k) return '';
+    return `<button type="button" class="chip dvk dv-${k}${kz.stat === k ? ' on' : ''}" data-g="stat" data-v="${k}"><span><b>${lb}</b><small>${uitleg}</small></span><em>${n}</em></button>`;
+  }).join('') + '</div>';
+  const blok = (t, inhoud) => inhoud ? `<div class="ftblok"><h3>${t}</h3>${inhoud}</div>` : '';
   const filters =
-    keuze('Kleur', 'type', ['Rood','Wit','Rosé','Bubbels','Dessert','Oranje'].map(x => [x])) +
-    keuze('Land', 'land', landen.map(x => [x])) +
-    keuze('Druif', 'druif', druiven.map(x => [x])) +
-    keuze('Body', 'body', [['Licht'],['Middel'],['Vol']]) +
-    keuze('Zoetheid', 'zoet', ['Droog','Halfdroog','Zoet','Zeer zoet'].map(x => [x])) +
-    (groepen.length ? grp('Aroma', 'groep', groepen) : '') +
-    (geproefd.some(p => p.tan) || kz.tan.size ? grp('Tannine', 'tan', [['Laag'],['Midden'],['Hoog']]) : '') +
-    keuze('Prijs per fles', 'prijs', KZ_PRIJS) +
-    `<div class="kzl">Drinkvenster</div><div class="chips w">${KZ_STAT.map(([k,l]) => chip('stat', k, kz.stat === k, l)).join('')}</div>`;
+    blok('Wijn',
+      groep('Kleur', 'type', telling('type', ['Rood','Wit','Rosé','Bubbels','Dessert','Oranje'].map(x => [x])), x => `<span class="stip" style="background:${STIP[x.v]}"></span>`) +
+      meerBlok('Druif', 'druif', druiven, x => x.n >= 3) +
+      groep('Land', 'land', landen)) +
+    blok('Smaak',
+      groep('Body', 'body', telling('body', [['Licht'],['Middel'],['Vol']])) +
+      groep('Zoetheid', 'zoet', telling('zoet', ['Droog','Halfdroog','Zoet','Zeer zoet'].map(x => [x]))) +
+      groep('Tannine', 'tan', telling('tan', [['Laag'],['Midden'],['Hoog']])) +
+      meerBlok('Aroma', 'groep', aromas, (x, i) => i < 8)) +
+    blok('Praktisch', drinkvenster + groep('Prijs per fles', 'prijs', telling('prijs', KZ_PRIJS)));
   const stap = (t, hint, g, items) => `<div class="gst"><b>${t}</b><small>${hint}</small></div><div class="chips w">${items.map(v => chip(g, v, kz[g].has(v))).join('')}</div>`;
   const vak = (nr, titel, sub) => `<summary><span class="gnr">${nr}</span><span class="gvt"><b>${titel}</b><small>${esc(sub)}</small></span></summary>`;
   const gekozen = [].concat(Array.from(kz.eten), Array.from(kz.saus), Array.from(kz.ber));
@@ -2448,7 +2506,7 @@ function tekenKies(){
     stap('Hoofdgerecht', 'kies er één', 'eten', G_HOOFD.map(x => x[0])) +
     stap('Saus en smaak', 'meer mag', 'saus', G_SAUS) +
     stap('Bereiding', 'mag je overslaan', 'ber', G_BER) + gdVoet() + '</div></details>' +
-    `<details class="gvk kzm kzp1" ${kzProefOpen ? 'open' : ''}>` + vak(3, 'Extra filters', meer ? meer + (meer === 1 ? ' filter aan' : ' filters aan') : 'Kleur, land, druif, prijs') + filters + '</details>';
+    `<details class="gvk kzm kzp1" ${kzProefOpen ? 'open' : ''}>` + vak(3, 'Extra filters', meer ? meer + (meer === 1 ? ' filter aan' : ' filters aan') : 'Kleur, druif, land, smaak, prijs') + filters + '</details>';
   const l = kzLijst(), inL = {};
   l.forEach(w => { inL[w.id] = 1; });
   const weg = kzLijst(true).filter(w => !inL[w.id]);
@@ -2866,7 +2924,7 @@ async function deelLijst(){
 $('#s_exk').onclick = () => exportKelder(); $('#s_exe').onclick = () => exportKelder('extra'); $('#s_exl').onclick = exportLog; $('#s_exd').onclick = deelLijst;
 async function mailInfo(){
   const el = $('#hr'); if(!el || !cfg.url) return;
-  try{ const j = await api({action:'backupInfo'}, true); el.textContent = 'Wekelijks overzicht per mail van wijnen in hun laatste jaar of over datum: ' + (j.herinnering ? 'aan (maandag)' : 'UIT (zie uitleg in Code_wijn.gs)'); }
+  try{ const j = await api({action:'backupInfo'}, true); el.textContent = 'Wekelijks overzicht per mail (over datum en nu opdrinken): ' + (j.herinnering ? 'aan (maandag)' : 'UIT (zie uitleg in Code_wijn.gs)'); }
   catch(e){ el.textContent = ''; }
 }
 $('#s_mail').onclick = async () => {
@@ -4175,11 +4233,11 @@ function cijfData(){
   sec.push({titel: 'Verdeling per jaargang', rijen: bars(per(w => String(w.jaar || '').trim()).sort((x, y) => String(y.k).localeCompare(x.k)).slice(0, 10), 'n')});
   // drinkvenster over de jaren
   const eind = {}, begin = {}; let over = 0, geen = 0, nu = 0;
-  l.forEach(w => { const v = venster(w), n = w.aantal || 0; if(!v.st){ geen += n; return; } if(v.st === 'over'){ over += n; return; } if(['laatste','piek','nu','beter'].indexOf(v.st) >= 0) nu += n; if(v.t) eind[v.t] = (eind[v.t] || 0) + n; if(v.a && v.a > NU) begin[v.a] = (begin[v.a] || 0) + n; });
+  l.forEach(w => { const v = venster(w), n = w.aantal || 0; if(!v.st){ geen += n; return; } if(v.st === 'over'){ over += n; return; } if(v.st === 'nu') geen += n; if(['laatste','piek','beter'].indexOf(v.st) >= 0) nu += n; if(v.t) eind[v.t] = (eind[v.t] || 0) + n; if(v.a && v.a > NU) begin[v.a] = (begin[v.a] || 0) + n; });
   const jr = []; for(let y = NU; y <= NU + 9; y++) jr.push({k: String(y), n: eind[y] || 0, b: begin[y] || 0});
   const mxj = Math.max.apply(null, jr.map(x => x.n).concat([1]));
   const dv = [{k: 'Over datum', v: over, bar: over / Math.max(mxj, over, 1), txt: over + ' fl.'}].concat(jr.map(x => ({k: x.k, v: x.n, bar: x.n / Math.max(mxj, over, 1), txt: x.n + ' fl. aan het einde' + (x.b ? ' · ' + x.b + ' fl. gaan open' : '')})));
-  sec.push({titel: 'Drinkvenster over de jaren', noot: nu + ' flessen zitten nu in hun drinkvenster' + (geen ? ' · ' + geen + ' zonder bekend venster' : '') + '. Elk jaar: hoeveel flessen hun einde bereiken.', rijen: dv});
+  sec.push({titel: 'Drinkvenster over de jaren', noot: nu + ' flessen kun je nu openen (nu opdrinken, op dronk of jong)' + (geen ? ' · ' + geen + ' met venster onbekend' : '') + '. Elk jaar: hoeveel flessen hun einde bereiken.', rijen: dv});
   return sec;
 }
 function cijfHTML(){
@@ -4402,7 +4460,7 @@ function prAlfabet(){
   return `<section class="ppg">${prKop('Kelderlijst A–Z', somAant(l) + ' flessen · ' + l.length + ' wijnen')}<table class="plst">${l.map(w => prRij(w, true)).join('')}</table>${prLegenda()}</section>`;
 }
 function prDrink(){
-  const op = inVoorraad(), g = {}; DSEC.forEach(([k]) => g[k] = []); op.forEach(w => { g[venster(w).st || 'geen'].push(w); }); Object.keys(g).forEach(k => g[k].sort(SORT.drink));
+  const op = inVoorraad(), g = {}; DSEC.forEach(([k]) => g[k] = []); op.forEach(w => { g[venster(w).st || 'nu'].push(w); }); Object.keys(g).forEach(k => g[k].sort(SORT.drink));
   const rijen = DSEC.map(([k, t]) => g[k].length ? `<tr class="pgk"><th colspan="5">${esc(t)} · ${g[k].length}</th></tr>` + g[k].map(w => `<tr><td class="pdot"><i style="background:${PR_KLEUR(w.type)}"></i></td><td class="pnm">${prWijn(w)}${w.producent ? '<small>' + esc(w.producent) + '</small>' : ''}</td><td>${esc(venster(w).txt || '')}</td><td class="pn">${esc(vakLabel(w))}</td><td class="pn">${w.aantal}×</td></tr>`).join('') : '').join('');
   return `<section class="ppg">${prKop('Drinklijst', 'Op volgorde van drinkstatus')}<table class="plst">${rijen}</table>${prLegenda()}</section>`;
 }
