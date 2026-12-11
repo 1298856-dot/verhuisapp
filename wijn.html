@@ -566,6 +566,9 @@ html[data-t=dark] .lseg button.on{background:#523f44;color:#fff}
 .sstk{display:-webkit-flex;display:flex;height:24px;border-radius:12px;overflow:hidden;margin-bottom:8px}.sstk i{display:block;margin-right:2px}.sleg{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:4px 0}.sleg i{width:14px;height:14px;border-radius:7px;margin-right:10px}.sleg b{margin-left:auto;font-size:calc(13px*var(--fs))}
 .stop{padding:9px 0;border-bottom:1px solid var(--line)}.stop:last-child{border-bottom:0}.srang{-webkit-flex:none;flex:none;width:34px;height:34px;line-height:34px;text-align:center;border-radius:17px;background:var(--soft);color:var(--accent);font-weight:800;margin-right:12px}.stop .pwg{margin-left:10px}
 .shb{margin-bottom:10px}.shb>div{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;margin-bottom:4px}.shb small{color:var(--muted);font-size:calc(12px*var(--fs));white-space:nowrap;margin-left:8px}.shb p{height:10px;border-radius:5px;background:var(--soft);margin:0;overflow:hidden}.shb p i{display:block;height:10px;border-radius:5px;background:var(--brand)}
+.det .rijen{overflow:hidden}.det .rijen>div.rkv>b{width:auto;padding-right:12px;color:var(--accent)}
+.det .rijen>div.rlang{display:block;padding:0}.det .rijen>div.rlang>b{display:block;padding:6px 14px;background:var(--soft);font-size:calc(12px*var(--fs));font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+.det .rijen>div.rlang>span{display:block;text-align:left;margin:0;padding:8px 14px 11px;white-space:pre-line}
 /* BEGIN-OUD */
 .nogap .top>*+*{margin-left:10px}
 .nogap .top>i:first-child,.nogap .top>svg:first-child{margin-right:10px}
@@ -800,7 +803,7 @@ html[data-t=dark] .lseg button.on{background:#523f44;color:#fff}
       <textarea id="s_linkbox" rows="4" readonly hidden style="margin-top:10px"></textarea>
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
-      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 11-12 16:45</p>
+      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 11-12 17:00</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -5805,6 +5808,7 @@ function setTab(t) {
         window.scrollTo(0, 0);
     if (t === 'drink')
         tekenKies();
+    rijenPas();
     if (t === 'plat')
         tekenPlat();
     if (t === 'instel') {
@@ -5837,6 +5841,7 @@ function zetFs(f) {
     document.documentElement.style.setProperty('--fs', f);
     document.documentElement.style.setProperty('--fst', Math.min(1 + (f - 1) * .2, 1.15));
     document.querySelectorAll('#s_fs button').forEach(function (b) { return b.classList.toggle('on', +b.dataset.f === f); });
+    rijenPas();
 }
 {
     var f = 1.25;
@@ -6163,13 +6168,35 @@ function detailHTML(w) {
 }
 var mandIco = function (aan) { return ico('mand') + '<small>' + (aan ? 'In mandje' : 'Mandje') + '</small>'; };
 var grKnop = function (aan) { return GLOGO() + '<span>' + (aan ? 'Terug naar kelder' : 'Naar grabbelton') + '</span>'; };
+// meet per regel of de waarde op één regel past; verborgen regels worden op lengte geschat
+function rijenPas() {
+    Array.prototype.forEach.call(document.querySelectorAll('.det .rijen>div'), function (r) {
+        var c = r.children;
+        if (c.length !== 2 || c[0].tagName !== 'B' || c[1].tagName !== 'SPAN')
+            return;
+        var sp = c[1], tekst = sp.textContent;
+        r.classList.add('rkv');
+        r.classList.remove('rlang');
+        var lang;
+        if (r.offsetWidth) {
+            var st = getComputedStyle(sp);
+            lang = sp.offsetHeight > (parseFloat(st.lineHeight) || parseFloat(st.fontSize) * 1.3) * 1.5;
+        }
+        else
+            lang = c[0].textContent.length + tekst.length > 32;
+        if (lang || tekst.indexOf('\n') >= 0)
+            r.classList.add('rlang');
+    });
+}
+window.addEventListener('resize', function () { return rijenPas(); });
 function bindDetail(root, w) {
     var _this = this;
+    rijenPas();
     if (isExtra(w))
         return bindExtra(root, w);
     var r = function (s) { return root.querySelector(s) || document.createElement('div'); };
     bindHist(root, w);
-    root.querySelectorAll('#dtabs button').forEach(function (b) { b.onclick = function () { root.querySelectorAll('#dtabs button').forEach(function (x) { return x.classList.toggle('on', x === b); }); root.querySelectorAll('.dpane').forEach(function (p) { p.hidden = p.getAttribute('data-dp') !== b.getAttribute('data-dt'); }); }; });
+    root.querySelectorAll('#dtabs button').forEach(function (b) { b.onclick = function () { root.querySelectorAll('#dtabs button').forEach(function (x) { return x.classList.toggle('on', x === b); }); root.querySelectorAll('.dpane').forEach(function (p) { p.hidden = p.getAttribute('data-dp') !== b.getAttribute('data-dt'); }); rijenPas(); }; });
     r('#min').onclick = function () { return boekAf(w); };
     r('#plus').onclick = function () { return zetAantal(w, (w.aantal || 0) + 1); };
     r('#bLog').onclick = function () { return openLog(w); };
