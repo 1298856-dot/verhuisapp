@@ -569,6 +569,9 @@ html[data-t=dark] .lseg button.on{background:#523f44;color:#fff}
 .det .rijen{overflow:hidden}.det .rijen>div.rkv>b{width:auto;padding-right:12px;color:var(--accent)}
 .det .rijen>div.rlang{display:block;padding:0}.det .rijen>div.rlang>b{display:block;padding:6px 14px;background:var(--soft);font-size:calc(12px*var(--fs));font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
 .det .rijen>div.rlang>span{display:block;text-align:left;margin:0;padding:8px 14px 11px;white-space:pre-line}
+.dlg{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 10px;overflow:hidden;text-align:left}
+.dlgk{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap;background:var(--soft);padding:10px 14px}.dlgk>b{color:var(--accent);font-size:calc(15px*var(--fs));margin-right:10px}.dlgk>b small{display:block;color:var(--muted);font-weight:600;font-size:calc(11.5px*var(--fs))}.dlgk .lst5{font-size:calc(17px*var(--fs))}
+.dlgr{padding:9px 14px 0}.dlgr:last-child{padding-bottom:12px}.dlgr>b{display:block;color:var(--accent);font-size:calc(11px*var(--fs));font-weight:800;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:2px}.dlgr>span{display:block;font-size:calc(16px*var(--fs));line-height:1.35;white-space:pre-line;overflow-wrap:anywhere;word-wrap:break-word}
 /* BEGIN-OUD */
 .nogap .top>*+*{margin-left:10px}
 .nogap .top>i:first-child,.nogap .top>svg:first-child{margin-right:10px}
@@ -803,7 +806,7 @@ html[data-t=dark] .lseg button.on{background:#523f44;color:#fff}
       <textarea id="s_linkbox" rows="4" readonly hidden style="margin-top:10px"></textarea>
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
-      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 11-12 17:00</p>
+      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 11-12 17:15</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -1565,7 +1568,13 @@ function logHTML(w){
   // etentjes met deze wijn zonder eigen beoordeling
   const e = etAlle().filter(et => { const r = etWijn(et, w.id); return r && !(r.logs || []).some(id => l.some(x => x.id === id)); }).sort((a, b) => String(b.datum).localeCompare(String(a.datum)));
   if(!l.length && !e.length) return '';
-  return '<div class="gt">Logboek</div><div class="rijen">' + e.map(et => `<div class="lgr">${esc(nlDat(et.datum))} · etentje${(et.namen || []).length ? ' met ' + esc(namenZin(et.namen)) : ''}${etWijn(et, w.id).gerecht ? '<br>bij ' + esc(etWijn(et, w.id).gerecht) : ''}</div>`).join('') + l.map(x => `<div class="lgr"><span class="lgs" style="color:#f2b134">${sterTxt(x.sterren)}</span> ${esc(nlDat(x.datum))}${logRegel(x) ? '<br>' + logRegel(x) : ''}${proefTxt(x) ? '<br>' + esc(proefTxt(x)) : ''}${x.notitie ? '<br>' + esc(x.notitie) : ''}</div>`).join('') + '</div>';
+  const vak = (k, t) => t ? `<div class="dlgr"><b>${k}</b><span>${esc(t)}</span></div>` : '';
+  const kaart = (datum, sterren, soort, inhoud) => `<div class="dlg"><div class="dlgk"><b>${esc(lDag(datum, true))}${soort ? '<small>' + soort + '</small>' : ''}</b>${lSter(sterren)}</div>${inhoud}</div>`;
+  const lijst = e.map(et => ({d: et.datum, h: kaart(et.datum, 0, 'Etentje', vak('Met', namenZin(et.namen || [])) + vak('Gelegenheid', et.gelegenheid) + vak('Gerecht', etWijn(et, w.id).gerecht))}))
+    .concat(l.map(x => { const wie = logWie(x); return {d: x.datum, h: kaart(x.datum, parseInt(x.sterren) || 0, /^e_/.test(x.id) ? 'Elders' : '',
+      vak('Met', [namenZin(wie.namen), wie.oud].filter(Boolean).join(' · ')) + vak('Gelegenheid', wie.gel) + vak('Gerecht', x.gerecht) + vak('Geproefd', x.proef) + vak('Notitie', x.notitie) + vak('Opnieuw kopen', x.kopen === 'ja' ? 'Ja' : x.kopen === 'nee' ? 'Nee' : ''))}; }))
+    .sort((p, q) => String(q.d).localeCompare(String(p.d)));
+  return '<div class="gt">Logboek</div>' + lijst.map(x => x.h).join('');
 }
 let logQ = '', logGroep = 'datum', logOpen = {}, logPw = {};
 let logF = {type: [], sterren: 0, periode: 'alles', wie: [], bron: '', kopen: false, sort: 'nieuw'};
