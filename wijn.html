@@ -518,6 +518,7 @@ button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--b
 #stats .tile small{margin-top:4px;color:var(--text);font-weight:600;font-size:calc(14px*var(--fs))}
 #stats .tile[data-go]::after{content:'\203A';position:absolute;top:9px;right:10px;font-size:22px;line-height:1;color:var(--muted)}
 #stats .tile[data-go]:active{opacity:.7}
+.mgt{margin:8px 0 6px;font-size:calc(14px*var(--fs));font-weight:600;color:var(--muted)}.mand .mgang{padding-bottom:0;gap:0;margin-right:-4px}.mand .mgang .chip,.nogap .mand .mgang .chip{-webkit-flex:1 1 auto;flex:1 1 auto;justify-content:center;min-height:36px;padding:0 3px;font-size:calc(12.5px*var(--fs));margin:0 4px 6px 0}.mand input.mGerecht{margin:0 0 10px}
 /* BEGIN-OUD */
 .nogap .top>*+*{margin-left:10px}
 .nogap .top>i:first-child,.nogap .top>svg:first-child{margin-right:10px}
@@ -633,6 +634,9 @@ button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--b
 .nogap .gerecht .chips.w>*+*{margin-left:5px}
 .nogap .gerecht .chips.w>i:first-child,.nogap .gerecht .chips.w>svg:first-child{margin-right:5px}
 .nogap .gerecht .chips.w>i:first-child+*,.nogap .gerecht .chips.w>svg:first-child+*{margin-left:0}
+.nogap .mand .mgang>*+*{margin-left:0}
+.nogap .mand .mgang>i:first-child,.nogap .mand .mgang>svg:first-child{margin-right:0}
+.nogap .mand .mgang>i:first-child+*,.nogap .mand .mgang>svg:first-child+*{margin-left:0}
 /* END-OUD */
 </style>
 </head>
@@ -748,7 +752,7 @@ button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--b
       <textarea id="s_linkbox" rows="4" readonly hidden style="margin-top:10px"></textarea>
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
-      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 11-12 13:00</p>
+      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 11-12 13:15</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -1473,20 +1477,34 @@ function mandGet() {
             m_1.ids.forEach(function (id) { if (!m_1.dt[id])
                 m_1.dt[id] = m_1.d || vd; });
             m_1.ids = m_1.ids.filter(function (id) { return (Date.parse(vd) - Date.parse(m_1.dt[id])) / 864e5 <= 21; });
-            if (m_1.d !== vd) {
-                m_1.d = vd;
-                m_1.gerecht = '';
-            }
+            m_1.g = m_1.g || {};
+            // vroeger: een tekst voor het hele mandje (gold alleen die dag)
+            if (m_1.gerecht && m_1.d === vd)
+                m_1.ids.forEach(function (id) { if (!m_1.g[id])
+                    m_1.g[id] = { k: [], t: m_1.gerecht }; });
+            delete m_1.gerecht;
+            m_1.d = vd;
             return m_1;
         }
     }
     catch (e) { }
-    return { d: vd, ids: [], gerecht: '', dt: {} };
+    return { d: vd, ids: [], g: {}, dt: {} };
+}
+var GANGEN = ['Voorgerecht', 'Hoofdgerecht', 'Dessert'];
+// 'Voorgerecht en hoofdgerecht: soep'
+function mandTekst(g) {
+    if (!g)
+        return '';
+    var k = GANGEN.filter(function (x) { return (g.k || []).indexOf(x) >= 0; }).map(function (x, i) { return i ? x.toLowerCase() : x; }), t = String(g.t || '').trim();
+    var kop = k.length > 1 ? k.slice(0, -1).join(', ') + ' en ' + k[k.length - 1] : (k[0] || '');
+    return kop && t ? kop + ': ' + t : kop || t;
 }
 function mandSet(m) { LS.set('wijn_mand', JSON.stringify(m)); }
-function mandUit(id) { var m = mandGet(); m.ids = m.ids.filter(function (x) { return x !== id; }); mandSet(m); tekenMand(); }
-function mandWissel(id) { var m = mandGet(); if (m.ids.indexOf(id) >= 0)
+function mandUit(id) { var m = mandGet(); m.ids = m.ids.filter(function (x) { return x !== id; }); delete m.g[id]; mandSet(m); tekenMand(); }
+function mandWissel(id) { var m = mandGet(); if (m.ids.indexOf(id) >= 0) {
     m.ids = m.ids.filter(function (x) { return x !== id; });
+    delete m.g[id];
+}
 else {
     m.ids.push(id);
     m.dt[id] = m.d;
@@ -1524,7 +1542,7 @@ function tekenMand() {
     var m = mandGet(), l = m.ids.map(function (id) { return wines.find(function (w) { return w.id === id; }); }).filter(function (w) { return w && w.aantal > 0 && !isGr(w) && !isHist(w); })
         .sort(function (a, b) { return (TYPE_VOLG[a.type] === undefined ? 5 : TYPE_VOLG[a.type]) - (TYPE_VOLG[b.type] === undefined ? 5 : TYPE_VOLG[b.type]); });
     var nb = nogBeoordelen().length;
-    var html = l.length ? "<details class=\"mand\" ".concat(mandOpen ? 'open' : '', "><summary>").concat(ico('mand'), "<span class=\"mdt\"><b>Mandje</b><small>").concat(l.length, " ").concat(l.length === 1 ? 'wijn' : 'wijnen').concat(nb ? ' · ' + nb + ' nog beoordelen' : '', "</small></span><span class=\"mdp\" aria-hidden=\"true\">\u203A</span></summary><button type=\"button\" class=\"chip\" id=\"mKaart\" style=\"min-height:36px;margin:0 0 8px\">Wijnkaart maken van deze wijnen</button>\n    <input class=\"mGerecht\" placeholder=\"Wat eten we? (komt in het logboek)\" value=\"").concat(esc(m.gerecht || ''), "\" autocomplete=\"off\">\n    ").concat(l.map(function (w, i) { return "<div class=\"mw\" data-id=\"".concat(esc(w.id), "\"><div class=\"mn\">").concat(l.length > 1 ? (i + 1) + '. ' : '').concat(esc(w.naam)).concat(w.jaar ? ' ' + esc(w.jaar) : '', "</div>").concat(m.dt[w.id] && m.dt[w.id] !== m.d ? '<div class="mt" style="color:var(--accent)">Gekozen op ' + esc(m.dt[w.id].split('-').reverse().join('-')) + ': hoe was hij? Boek af om te beoordelen.</div>' : '', "\n      <div class=\"mt\">").concat(prepTips(w).map(esc).join('<br>') || 'Geen voorbereiding nodig.', "</div>\n      <div class=\"mb\"><button type=\"button\" class=\"mAf\">Afboeken en beoordelen</button><button type=\"button\" class=\"mDet\">Open</button><button type=\"button\" class=\"mUit\">Uit mandje</button></div></div>"); }).join(''), "</details>") : '';
+    var html = l.length ? "<details class=\"mand\" ".concat(mandOpen ? 'open' : '', "><summary>").concat(ico('mand'), "<span class=\"mdt\"><b>Mandje</b><small>").concat(l.length, " ").concat(l.length === 1 ? 'wijn' : 'wijnen').concat(nb ? ' · ' + nb + ' nog beoordelen' : '', "</small></span><span class=\"mdp\" aria-hidden=\"true\">\u203A</span></summary><button type=\"button\" class=\"chip\" id=\"mKaart\" style=\"min-height:36px;margin:0 0 8px\">Wijnkaart maken van deze wijnen</button>\n    ").concat(l.map(function (w, i) { return "<div class=\"mw\" data-id=\"".concat(esc(w.id), "\"><div class=\"mn\">").concat(l.length > 1 ? (i + 1) + '. ' : '').concat(esc(w.naam)).concat(w.jaar ? ' ' + esc(w.jaar) : '', "</div>").concat(m.dt[w.id] && m.dt[w.id] !== m.d ? '<div class="mt" style="color:var(--accent)">Gekozen op ' + esc(m.dt[w.id].split('-').reverse().join('-')) + ': hoe was hij? Boek af om te beoordelen.</div>' : '', "\n      <div class=\"mt\">").concat(prepTips(w).map(esc).join('<br>') || 'Geen voorbereiding nodig.', "</div>\n      <div class=\"mgt\">Waarbij drink je deze? (komt in het logboek)</div>\n      <div class=\"chips w mgang\">").concat(GANGEN.map(function (k) { return "<button type=\"button\" class=\"chip mgk".concat(((m.g[w.id] || {}).k || []).indexOf(k) >= 0 ? ' on' : '', "\" data-gk=\"").concat(k, "\">").concat(k, "</button>"); }).join(''), "</div>\n      <input class=\"mGerecht\" placeholder=\"Gerecht, bijv. hertenbiefstuk\" value=\"").concat(esc((m.g[w.id] || {}).t || ''), "\" autocomplete=\"off\">\n      <div class=\"mb\"><button type=\"button\" class=\"mAf\">Afboeken en beoordelen</button><button type=\"button\" class=\"mDet\">Open</button><button type=\"button\" class=\"mUit\">Uit mandje</button></div></div>"); }).join(''), "</details>") : '';
     document.querySelectorAll('.mandBox').forEach(function (b) { b.innerHTML = html; });
 }
 // ---- Aantal wijzigen en afboeken ----
@@ -1565,7 +1583,7 @@ function zetAantal(w, n) {
 var logVraag = function () { return LS.get('wijn_logvraag') !== '0'; };
 function boekAf(w) {
     return __awaiter(this, void 0, void 0, function () {
-        var prev, volg;
+        var prev, m0, inMand, g0, dt0, gerecht, herstel, volg;
         var _this = this;
         return __generator(this, function (_a) {
             switch (_a.label) {
@@ -1577,9 +1595,14 @@ function boekAf(w) {
                 case 1:
                     if (!(_a.sent()))
                         return [2 /*return*/];
+                    m0 = mandGet(), inMand = m0.ids.indexOf(w.id) >= 0, g0 = m0.g[w.id], dt0 = m0.dt[w.id], gerecht = inMand ? mandTekst(g0) : '';
                     mandUit(w.id);
+                    herstel = function () { if (!inMand)
+                        return; var m = mandGet(); if (m.ids.indexOf(w.id) < 0)
+                        m.ids.push(w.id); m.dt[w.id] = dt0; if (g0)
+                        m.g[w.id] = g0; mandSet(m); tekenMand(); };
                     volg = function (hist) {
-                        var terug = function () { return __awaiter(_this, void 0, void 0, function () { return __generator(this, function (_a) {
+                        var terug = function () { return __awaiter(_this, void 0, void 0, function () { var r; return __generator(this, function (_a) {
                             switch (_a.label) {
                                 case 0:
                                     if (!hist) return [3 /*break*/, 2];
@@ -1587,11 +1610,20 @@ function boekAf(w) {
                                 case 1:
                                     _a.sent();
                                     _a.label = 2;
-                                case 2: return [2 /*return*/, zetAantal(w, prev)];
+                                case 2: return [4 /*yield*/, zetAantal(w, prev)];
+                                case 3:
+                                    r = _a.sent();
+                                    herstel();
+                                    return [2 /*return*/, r];
                             }
                         }); }); };
                         if (logVraag())
-                            openLog(w, { undo: terug });
+                            openLog(w, { undo: terug, gerecht: gerecht });
+                        else if (gerecht) {
+                            var l = { id: 'l_' + Date.now() + Math.floor(Math.random() * 1000), datum: dagStr(), wijnId: w.id, naam: w.naam, jaar: w.jaar || '', sterren: '', gerecht: gerecht, metwie: '', notitie: '' };
+                            logBewaar(l).then(function (id) { return toast('Fles afgeboekt, gerecht in het logboek', 5000, { label: 'Ongedaan', fn: function () { if (id)
+                                    logWis(id); return terug(); } }); });
+                        }
                         else
                             toast(hist ? 'Fles afgeboekt, wijn naar de historie' : 'Fles afgeboekt', 5000, { label: 'Ongedaan', fn: terug });
                     };
@@ -1604,6 +1636,7 @@ function boekAf(w) {
                                         return [4 /*yield*/, zetAantal(w, prev)];
                                     case 1:
                                         _a.sent();
+                                        herstel();
                                         return [2 /*return*/];
                                     case 2:
                                         if (!(k === 'hist')) return [3 /*break*/, 4];
@@ -1966,13 +1999,37 @@ function pvVers(id) {
         b.click();
 }
 function proefTxt(x) { return [x.proef, x.kopen === 'ja' ? 'opnieuw kopen' : x.kopen === 'nee' ? 'niet opnieuw kopen' : ''].filter(Boolean).join(' · '); }
+function logBewaar(l) {
+    return __awaiter(this, void 0, void 0, function () {
+        var j, r, e_7;
+        return __generator(this, function (_a) {
+            switch (_a.label) {
+                case 0:
+                    _a.trys.push([0, 2, , 3]);
+                    return [4 /*yield*/, api({ action: 'logAdd', log: l })];
+                case 1:
+                    j = _a.sent(), r = j.queued ? l : (j.log || l);
+                    logboek.push(r);
+                    LS.set('wijn_log', JSON.stringify(logboek));
+                    tekenLog();
+                    return [2 /*return*/, r.id];
+                case 2:
+                    e_7 = _a.sent();
+                    toast('Logboek niet opgeslagen: ' + e_7.message + (/Onbekende actie/.test(e_7.message) ? ' (werk Code.gs bij)' : ''), 6000);
+                    return [2 /*return*/, ''];
+                case 3: return [2 /*return*/];
+            }
+        });
+    });
+}
+function logWis(id) { logboek = logboek.filter(function (x) { return x.id !== id; }); LS.set('wijn_log', JSON.stringify(logboek)); tekenLog(); api({ action: 'logDelete', id: id }).catch(function (e) { return toast('Niet verwijderd: ' + e.message, 5000); }); }
 function sluitLog() { var el = $('#ls'); el.classList.remove('open'); el.innerHTML = ''; el.onclick = null; el.onchange = null; el.oninput = null; }
 function openLog(w, opt) {
     var _this = this;
     opt = opt || {};
     var st = 0;
-    var m = mandGet(), el = $('#ls');
-    el.innerHTML = "<div class=\"lsb\"><div class=\"lst\">".concat(opt.undo ? 'Fles afgeboekt. ' : '', "Hoe was ").concat(esc(w.naam)).concat(w.jaar ? ' ' + esc(w.jaar) : '', "?</div>\n    <div class=\"stars\" id=\"lsStars\">").concat([1, 2, 3, 4, 5].map(function (i) { return "<button type=\"button\" data-s=\"".concat(i, "\" aria-label=\"").concat(i, " ").concat(i === 1 ? 'ster' : 'sterren', "\">\u2605</button>"); }).join(''), "</div>\n    ").concat(proefHTML(null, w.type), "\n    <label>Bij welk gerecht</label><input id=\"lsGer\" value=\"").concat(esc(m.gerecht || ''), "\" autocomplete=\"off\">\n    <label>Met wie / gelegenheid</label><input id=\"lsWie\" autocomplete=\"off\">\n    <label>Notitie</label><textarea id=\"lsNot\" rows=\"3\"></textarea>\n    <div class=\"lsk\"><button class=\"knop\" id=\"lsOk\" type=\"button\">Bewaar</button><button class=\"knop sec\" id=\"lsSkip\" type=\"button\">Overslaan</button></div>\n    ").concat(opt.undo ? '<button class="link-bad" id="lsUndo" type="button">Toch niet afboeken</button>' : '', "</div>");
+    var el = $('#ls'), ger = opt.gerecht !== undefined ? opt.gerecht : mandTekst(mandGet().g[w.id]);
+    el.innerHTML = "<div class=\"lsb\"><div class=\"lst\">".concat(opt.undo ? 'Fles afgeboekt. ' : '', "Hoe was ").concat(esc(w.naam)).concat(w.jaar ? ' ' + esc(w.jaar) : '', "?</div>\n    <div class=\"stars\" id=\"lsStars\">").concat([1, 2, 3, 4, 5].map(function (i) { return "<button type=\"button\" data-s=\"".concat(i, "\" aria-label=\"").concat(i, " ").concat(i === 1 ? 'ster' : 'sterren', "\">\u2605</button>"); }).join(''), "</div>\n    ").concat(proefHTML(null, w.type), "\n    <label>Bij welk gerecht</label><input id=\"lsGer\" value=\"").concat(esc(ger), "\" autocomplete=\"off\">\n    <label>Met wie / gelegenheid</label><input id=\"lsWie\" autocomplete=\"off\">\n    <label>Notitie</label><textarea id=\"lsNot\" rows=\"3\"></textarea>\n    <div class=\"lsk\"><button class=\"knop\" id=\"lsOk\" type=\"button\">Bewaar</button><button class=\"knop sec\" id=\"lsSkip\" type=\"button\">Overslaan</button></div>\n    ").concat(opt.undo ? '<button class="link-bad" id="lsUndo" type="button">Toch niet afboeken</button>' : '', "</div>");
     el.classList.add('open');
     proefBind(el);
     $('#lsStars').onclick = function (e) { var b = e.target.closest('button'); if (!b)
@@ -1982,13 +2039,13 @@ function openLog(w, opt) {
     if (opt.undo)
         $('#lsUndo').onclick = function () { sluitLog(); opt.undo(); };
     $('#lsOk').onclick = function () { return __awaiter(_this, void 0, void 0, function () {
-        var l, j, e_7;
+        var l, j, e_8;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
                     l = { id: 'l_' + Date.now() + Math.floor(Math.random() * 1000), datum: dagStr(), wijnId: w.id, naam: w.naam, jaar: w.jaar || '', sterren: st || '', gerecht: $('#lsGer').value.trim(), metwie: $('#lsWie').value.trim(), notitie: $('#lsNot').value.trim() };
                     Object.assign(l, proefLees(el));
-                    if (!st && !l.metwie && !l.notitie && !l.proef && !l.kopen && l.gerecht === (m.gerecht || '')) {
+                    if (!st && !l.metwie && !l.notitie && !l.proef && !l.kopen && !l.gerecht) {
                         sluitLog();
                         return [2 /*return*/];
                     }
@@ -2004,8 +2061,8 @@ function openLog(w, opt) {
                     toast('In het logboek gezet');
                     return [3 /*break*/, 4];
                 case 3:
-                    e_7 = _a.sent();
-                    toast('Logboek niet opgeslagen: ' + e_7.message + (/Onbekende actie/.test(e_7.message) ? ' (werk Code.gs bij)' : ''), 6000);
+                    e_8 = _a.sent();
+                    toast('Logboek niet opgeslagen: ' + e_8.message + (/Onbekende actie/.test(e_8.message) ? ' (werk Code.gs bij)' : ''), 6000);
                     return [3 /*break*/, 4];
                 case 4:
                     tekenLog();
@@ -2031,7 +2088,7 @@ function openLogEdit(id) {
         return; st = (st === +b.dataset.s) ? 0 : +b.dataset.s; el.querySelectorAll('#lsStars button').forEach(function (q) { return q.classList.toggle('on', +q.dataset.s <= st); }); };
     $('#leNee').onclick = sluitLog;
     $('#leOk').onclick = function () { return __awaiter(_this, void 0, void 0, function () {
-        var l, o, e_8;
+        var l, o, e_9;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -2052,8 +2109,8 @@ function openLogEdit(id) {
                     toast('Aangepast');
                     return [3 /*break*/, 4];
                 case 3:
-                    e_8 = _a.sent();
-                    toast('Niet opgeslagen: ' + e_8.message + (/Onbekende actie/.test(e_8.message) ? ' (werk Code.gs bij)' : ''), 6000);
+                    e_9 = _a.sent();
+                    toast('Niet opgeslagen: ' + e_9.message + (/Onbekende actie/.test(e_9.message) ? ' (werk Code.gs bij)' : ''), 6000);
                     return [3 /*break*/, 4];
                 case 4:
                     tekenLog();
@@ -2417,6 +2474,14 @@ document.addEventListener('click', function (e) {
             mandUit(mw.dataset.id);
             return;
         }
+        var gk = e.target.closest('.mgk');
+        if (gk) {
+            var m = mandGet(), g = m.g[mw.dataset.id] || (m.g[mw.dataset.id] = { k: [], t: '' }), k_1 = gk.getAttribute('data-gk');
+            g.k = g.k.indexOf(k_1) >= 0 ? g.k.filter(function (x) { return x !== k_1; }) : g.k.concat(k_1);
+            mandSet(m);
+            tekenMand();
+            return;
+        }
         if (e.target.closest('.mDet')) {
             toonDetail(mw.dataset.id);
             return;
@@ -2671,13 +2736,15 @@ $('#zoek').addEventListener('keydown', function (e) { if (e.keyCode === 13) {
 $('#logq').addEventListener('input', function (e) { logQ = e.target.value; tekenLog(); });
 $('#loglijst').addEventListener('click', function (e) { var b = e.target.closest('[data-lk]'); if (!b)
     return; var k = b.getAttribute('data-lk'); logSort = { k: k, d: logSort.k === k ? -logSort.d : (k === 'datum' || k === 'sterren' ? -1 : 1) }; tekenLog(); });
-document.addEventListener('input', function (e) { if (e.target.classList && e.target.classList.contains('mGerecht')) {
-    var m_2 = mandGet();
-    m_2.gerecht = e.target.value;
-    mandSet(m_2);
-    document.querySelectorAll('.mGerecht').forEach(function (x) { if (x !== e.target)
-        x.value = m_2.gerecht; });
-} });
+document.addEventListener('input', function (e) {
+    if (!e.target.classList || !e.target.classList.contains('mGerecht'))
+        return;
+    var id = e.target.closest('.mw').getAttribute('data-id'), m = mandGet(), g = m.g[id] || (m.g[id] = { k: [], t: '' });
+    g.t = e.target.value;
+    mandSet(m);
+    document.querySelectorAll('.mw').forEach(function (x) { var inp = x.querySelector('.mGerecht'); if (x.getAttribute('data-id') === id && inp !== e.target)
+        inp.value = g.t; });
+});
 $('#bRef').onclick = function () { laad(); toast('Verversen …', 1200); };
 // ===================== KIEZEN =====================
 var KZ_ETEN = [
@@ -3229,8 +3296,8 @@ function gdSamen(lokaal, server) {
 }
 function gdSyncRonde() {
     return __awaiter(this, void 0, void 0, function () {
-        var voor, _loop_3, _a, _b, naam, e_9_1, j, _loop_4, _c, _d, g, e_10_1, actief;
-        var e_9, _e, e_10, _f;
+        var voor, _loop_3, _a, _b, naam, e_10_1, j, _loop_4, _c, _d, g, e_11_1, actief;
+        var e_10, _e, e_11, _f;
         return __generator(this, function (_g) {
             switch (_g.label) {
                 case 0:
@@ -3263,14 +3330,14 @@ function gdSyncRonde() {
                     return [3 /*break*/, 2];
                 case 5: return [3 /*break*/, 8];
                 case 6:
-                    e_9_1 = _g.sent();
-                    e_9 = { error: e_9_1 };
+                    e_10_1 = _g.sent();
+                    e_10 = { error: e_10_1 };
                     return [3 /*break*/, 8];
                 case 7:
                     try {
                         if (_b && !_b.done && (_e = _a.return)) _e.call(_a);
                     }
-                    finally { if (e_9) throw e_9.error; }
+                    finally { if (e_10) throw e_10.error; }
                     return [7 /*endfinally*/];
                 case 8: return [4 /*yield*/, api({ action: 'gdList' }, true)];
                 case 9:
@@ -3305,14 +3372,14 @@ function gdSyncRonde() {
                     return [3 /*break*/, 11];
                 case 14: return [3 /*break*/, 17];
                 case 15:
-                    e_10_1 = _g.sent();
-                    e_10 = { error: e_10_1 };
+                    e_11_1 = _g.sent();
+                    e_11 = { error: e_11_1 };
                     return [3 /*break*/, 17];
                 case 16:
                     try {
                         if (_d && !_d.done && (_f = _c.return)) _f.call(_c);
                     }
-                    finally { if (e_10) throw e_10.error; }
+                    finally { if (e_11) throw e_11.error; }
                     return [7 /*endfinally*/];
                 case 17:
                     actief = document.activeElement && document.activeElement.id;
@@ -3326,7 +3393,7 @@ function gdSyncRonde() {
 var gdBezig = false, gdNogEens = false;
 function gdSync() {
     return __awaiter(this, void 0, void 0, function () {
-        var e_11;
+        var e_12;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -3352,8 +3419,8 @@ function gdSync() {
                     _a.label = 5;
                 case 5: return [3 /*break*/, 7];
                 case 6:
-                    e_11 = _a.sent();
-                    if (/Onbekende actie/.test(e_11.message))
+                    e_12 = _a.sent();
+                    if (/Onbekende actie/.test(e_12.message))
                         LS.set('wijn_gd_script', '0');
                     return [3 /*break*/, 7];
                 case 7:
@@ -3854,7 +3921,7 @@ function rekDelen(key) { var m = /^R(?:(\d+)\.)?(\d+)$/.exec(key); return m ? { 
 function layoutBewaar() { LAYOUT.t = Date.now(); LS.set('wijn_layout', JSON.stringify(LAYOUT)); api({ action: 'cfgSet', cfg: { layout: LAYOUT } }).catch(function () { }); }
 function layoutSync() {
     return __awaiter(this, void 0, void 0, function () {
-        var j, r, e_12;
+        var j, r, e_13;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -3875,7 +3942,7 @@ function layoutSync() {
                         api({ action: 'cfgSet', cfg: { layout: LAYOUT } }).catch(function () { });
                     return [3 /*break*/, 3];
                 case 2:
-                    e_12 = _a.sent();
+                    e_13 = _a.sent();
                     return [3 /*break*/, 3];
                 case 3: return [2 /*return*/];
             }
@@ -4116,13 +4183,13 @@ function openToevoegen(key) {
 }
 function verplaats(ids, doel) {
     return __awaiter(this, void 0, void 0, function () {
-        var lijst, oud, terug, fout, i, e_13;
+        var lijst, oud, terug, fout, i, e_14;
         var _this = this;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
                     lijst = ids.map(function (id) { return wines.find(function (w) { return w.id === id; }); }).filter(Boolean), oud = lijst.map(function (w) { return w.vak || ''; });
-                    terug = function () { return __awaiter(_this, void 0, void 0, function () { var i, e_14; return __generator(this, function (_a) {
+                    terug = function () { return __awaiter(_this, void 0, void 0, function () { var i, e_15; return __generator(this, function (_a) {
                         switch (_a.label) {
                             case 0:
                                 i = 0;
@@ -4138,7 +4205,7 @@ function verplaats(ids, doel) {
                                 _a.sent();
                                 return [3 /*break*/, 5];
                             case 4:
-                                e_14 = _a.sent();
+                                e_15 = _a.sent();
                                 return [3 /*break*/, 5];
                             case 5:
                                 i++;
@@ -4166,7 +4233,7 @@ function verplaats(ids, doel) {
                     _a.sent();
                     return [3 /*break*/, 5];
                 case 4:
-                    e_13 = _a.sent();
+                    e_14 = _a.sent();
                     lijst[i].vak = oud[i];
                     fout++;
                     return [3 /*break*/, 5];
@@ -4500,7 +4567,7 @@ function aanvHTML() {
 }
 function kopieerPrompt(w) {
     return __awaiter(this, void 0, void 0, function () {
-        var val, LKV, bekend, leeg, heeftV, venster, d, dat, t, e_15;
+        var val, LKV, bekend, leeg, heeftV, venster, d, dat, t, e_16;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -4523,7 +4590,7 @@ function kopieerPrompt(w) {
                     toast('Zoekopdracht gekopieerd. Plak hem in Claude.', 4000);
                     return [3 /*break*/, 4];
                 case 3:
-                    e_15 = _a.sent();
+                    e_16 = _a.sent();
                     toast('Kopiëren lukt hier niet. Open de wijn en gebruik “Kopieer zoekopdracht” daar.', 6000);
                     return [3 /*break*/, 4];
                 case 4: return [2 /*return*/];
@@ -4592,7 +4659,7 @@ function exportLog() {
 }
 function deelLijst() {
     return __awaiter(this, void 0, void 0, function () {
-        var l, t, e_16;
+        var l, t, e_17;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -4608,8 +4675,8 @@ function deelLijst() {
                     return [2 /*return*/];
                 case 3: return [3 /*break*/, 5];
                 case 4:
-                    e_16 = _a.sent();
-                    if (e_16 && e_16.name === 'AbortError')
+                    e_17 = _a.sent();
+                    if (e_17 && e_17.name === 'AbortError')
                         return [2 /*return*/];
                     return [3 /*break*/, 5];
                 case 5:
@@ -4625,7 +4692,7 @@ $('#s_exl').onclick = exportLog;
 $('#s_exd').onclick = deelLijst;
 function mailInfo() {
     return __awaiter(this, void 0, void 0, function () {
-        var el, j, e_17;
+        var el, j, e_18;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -4641,7 +4708,7 @@ function mailInfo() {
                     el.textContent = 'Wekelijks overzicht per mail van wijnen in hun laatste jaar of over datum: ' + (j.herinnering ? 'aan (maandag)' : 'UIT (zie uitleg in Code_wijn.gs)');
                     return [3 /*break*/, 4];
                 case 3:
-                    e_17 = _a.sent();
+                    e_18 = _a.sent();
                     el.textContent = '';
                     return [3 /*break*/, 4];
                 case 4: return [2 /*return*/];
@@ -4650,7 +4717,7 @@ function mailInfo() {
     });
 }
 $('#s_mail').onclick = function () { return __awaiter(void 0, void 0, void 0, function () {
-    var b, j, e_18;
+    var b, j, e_19;
     return __generator(this, function (_a) {
         switch (_a.label) {
             case 0:
@@ -4666,8 +4733,8 @@ $('#s_mail').onclick = function () { return __awaiter(void 0, void 0, void 0, fu
                 toast(j.verstuurd ? 'Mail verstuurd naar ' + j.aan : (j.reden || 'Niets te melden'), 5000);
                 return [3 /*break*/, 4];
             case 3:
-                e_18 = _a.sent();
-                toast('Mislukt: ' + e_18.message, 6000);
+                e_19 = _a.sent();
+                toast('Mislukt: ' + e_19.message, 6000);
                 return [3 /*break*/, 4];
             case 4:
                 b.disabled = false;
@@ -4679,7 +4746,7 @@ $('#s_mail').onclick = function () { return __awaiter(void 0, void 0, void 0, fu
 // ---- back-up ----
 function bkInfo() {
     return __awaiter(this, void 0, void 0, function () {
-        var el, j, e_19;
+        var el, j, e_20;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -4695,7 +4762,7 @@ function bkInfo() {
                     el.textContent = j.aantal ? 'Laatste back-up: ' + j.laatste + ' · ' + j.aantal + ' bewaard · wekelijks: ' + (j.wekelijks ? 'aan' : 'UIT (zie uitleg in Code_wijn.gs)') : 'Nog geen back-up gemaakt. Wekelijks: ' + (j.wekelijks ? 'aan' : 'UIT');
                     return [3 /*break*/, 4];
                 case 3:
-                    e_19 = _a.sent();
+                    e_20 = _a.sent();
                     el.textContent = 'Back-upstatus niet beschikbaar (werk Code_wijn.gs bij).';
                     return [3 /*break*/, 4];
                 case 4: return [2 /*return*/];
@@ -4704,7 +4771,7 @@ function bkInfo() {
     });
 }
 $('#s_bk').onclick = function () { return __awaiter(void 0, void 0, void 0, function () {
-    var b, j, e_20;
+    var b, j, e_21;
     return __generator(this, function (_a) {
         switch (_a.label) {
             case 0:
@@ -4721,8 +4788,8 @@ $('#s_bk').onclick = function () { return __awaiter(void 0, void 0, void 0, func
                 bkInfo();
                 return [3 /*break*/, 4];
             case 3:
-                e_20 = _a.sent();
-                toast('Back-up mislukt: ' + e_20.message, 6000);
+                e_21 = _a.sent();
+                toast('Back-up mislukt: ' + e_21.message, 6000);
                 return [3 /*break*/, 4];
             case 4:
                 b.disabled = false;
@@ -4965,7 +5032,7 @@ function eetHTML() {
 // alleen een leeg veld vullen; ongedaan maken zet het weer leeg
 function zetZoetheid(w, z) {
     return __awaiter(this, void 0, void 0, function () {
-        var oud, ververs, e_21;
+        var oud, ververs, e_22;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -4985,10 +5052,10 @@ function zetZoetheid(w, z) {
                         toast(w.naam + ': ' + z.toLowerCase(), 4000, { label: 'Ongedaan', fn: function () { return zetZoetheid(w, oud); } });
                     return [3 /*break*/, 4];
                 case 3:
-                    e_21 = _a.sent();
+                    e_22 = _a.sent();
                     w.zoetheid = oud;
                     ververs();
-                    toast('Niet opgeslagen: ' + e_21.message, 6000);
+                    toast('Niet opgeslagen: ' + e_22.message, 6000);
                     return [3 /*break*/, 4];
                 case 4: return [2 /*return*/];
             }
@@ -5149,7 +5216,7 @@ function bindDetail(root, w) {
     r('#bProef').onclick = function () { return openLog(w); };
     r('#bMand').onclick = function () { var aan = mandWissel(w.id); r('#bMand').innerHTML = mandIco(aan); r('#bMand').classList.toggle('on', aan); toast(aan ? 'In het mandje voor vanavond' : 'Uit het mandje', 2500); };
     var wissel = function () { return __awaiter(_this, void 0, void 0, function () {
-        var prev, nu, j, gbd, bt, e_22;
+        var prev, nu, j, gbd, bt, e_23;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -5174,10 +5241,10 @@ function bindDetail(root, w) {
                     toast(nu ? 'In de grabbelton gezet' : 'Terug in de kelder', 5000, { label: 'Ongedaan', fn: wissel });
                     return [3 /*break*/, 4];
                 case 3:
-                    e_22 = _a.sent();
+                    e_23 = _a.sent();
                     w.grabbelton = prev;
                     teken();
-                    toast('Niet opgeslagen: ' + e_22.message, 6000);
+                    toast('Niet opgeslagen: ' + e_23.message, 6000);
                     return [3 /*break*/, 4];
                 case 4: return [2 /*return*/];
             }
@@ -5189,7 +5256,7 @@ function bindDetail(root, w) {
     r('#bPrint').onclick = function () { return printLabel(w); };
     r('#bInfo').onclick = function () { return printLabel(w, 'info'); };
     r('#bDel').onclick = function () { return __awaiter(_this, void 0, void 0, function () {
-        var e_23;
+        var e_24;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -5213,8 +5280,8 @@ function bindDetail(root, w) {
                         back();
                     return [3 /*break*/, 4];
                 case 3:
-                    e_23 = _a.sent();
-                    toast('Mislukt: ' + e_23.message, 4500);
+                    e_24 = _a.sent();
+                    toast('Mislukt: ' + e_24.message, 4500);
                     return [3 /*break*/, 4];
                 case 4: return [2 /*return*/];
             }
@@ -5759,7 +5826,7 @@ document.addEventListener('input', function (e) { if (e.target.id === 'xq') {
 } });
 function verwijderWijn(w) {
     return __awaiter(this, void 0, void 0, function () {
-        var p, e_24;
+        var p, e_25;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -5781,8 +5848,8 @@ function verwijderWijn(w) {
                         back();
                     return [3 /*break*/, 3];
                 case 2:
-                    e_24 = _a.sent();
-                    toast('Mislukt: ' + e_24.message, 4500);
+                    e_25 = _a.sent();
+                    toast('Mislukt: ' + e_25.message, 4500);
                     return [3 /*break*/, 3];
                 case 3: return [2 /*return*/];
             }
@@ -5887,7 +5954,7 @@ function elderLogVan(w) {
 }
 function bewaarLog(l) {
     return __awaiter(this, void 0, void 0, function () {
-        var j, e_25;
+        var j, e_26;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -5904,8 +5971,8 @@ function bewaarLog(l) {
                     tekenLog();
                     return [3 /*break*/, 4];
                 case 3:
-                    e_25 = _a.sent();
-                    toast('Proefregel niet in het logboek gezet: ' + e_25.message, 6000);
+                    e_26 = _a.sent();
+                    toast('Proefregel niet in het logboek gezet: ' + e_26.message, 6000);
                     return [3 /*break*/, 4];
                 case 4: return [2 /*return*/];
             }
@@ -5914,7 +5981,7 @@ function bewaarLog(l) {
 }
 function zetStatus(w, st, extra) {
     return __awaiter(this, void 0, void 0, function () {
-        var prevS, prevA, prevV, prevW, prevP, e_26;
+        var prevS, prevA, prevV, prevW, prevP, e_27;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -5941,14 +6008,14 @@ function zetStatus(w, st, extra) {
                     LS.set('wijn_cache', JSON.stringify(wines));
                     return [2 /*return*/, true];
                 case 3:
-                    e_26 = _a.sent();
+                    e_27 = _a.sent();
                     w.status = prevS;
                     w.aantal = prevA;
                     w.vak = prevV;
                     w.wens = prevW;
                     w.prijs = prevP;
                     teken();
-                    toast('Niet opgeslagen: ' + e_26.message + (/Onbekende actie/.test(e_26.message) ? ' (werk Code.gs bij)' : ''), 6000);
+                    toast('Niet opgeslagen: ' + e_27.message + (/Onbekende actie/.test(e_27.message) ? ' (werk Code.gs bij)' : ''), 6000);
                     return [2 /*return*/, false];
                 case 4: return [2 /*return*/];
             }
@@ -6043,8 +6110,8 @@ function bindHist(root, w) {
 }
 function naarHistorieAlles() {
     return __awaiter(this, void 0, void 0, function () {
-        var l, ok, l_1, l_1_1, w, e_27_1;
-        var e_27, _a;
+        var l, ok, l_1, l_1_1, w, e_28_1;
+        var e_28, _a;
         return __generator(this, function (_b) {
             switch (_b.label) {
                 case 0:
@@ -6074,14 +6141,14 @@ function naarHistorieAlles() {
                     return [3 /*break*/, 2];
                 case 5: return [3 /*break*/, 8];
                 case 6:
-                    e_27_1 = _b.sent();
-                    e_27 = { error: e_27_1 };
+                    e_28_1 = _b.sent();
+                    e_28 = { error: e_28_1 };
                     return [3 /*break*/, 8];
                 case 7:
                     try {
                         if (l_1_1 && !l_1_1.done && (_a = l_1.return)) _a.call(l_1);
                     }
-                    finally { if (e_27) throw e_27.error; }
+                    finally { if (e_28) throw e_28.error; }
                     return [7 /*endfinally*/];
                 case 8:
                     toast(ok + ' naar de historie gezet' + (ok < l.length ? ' (gestopt door een fout)' : ''), 5000);
@@ -6273,7 +6340,7 @@ function showForm(w, md) {
         return null;
     } };
     $('#bNaarClaude').onclick = function () { return __awaiter(_this, void 0, void 0, function () {
-        var p, f, e_28, e_29;
+        var p, f, e_29, e_30;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -6289,8 +6356,8 @@ function showForm(w, md) {
                     return [2 /*return*/];
                 case 3: return [3 /*break*/, 5];
                 case 4:
-                    e_28 = _a.sent();
-                    if (e_28 && e_28.name === 'AbortError')
+                    e_29 = _a.sent();
+                    if (e_29 && e_29.name === 'AbortError')
                         return [2 /*return*/];
                     return [3 /*break*/, 5];
                 case 5:
@@ -6301,7 +6368,7 @@ function showForm(w, md) {
                     toast(fotoData ? 'Vraag gekopieerd. Plak hem in Claude en voeg de foto toe.' : 'Vraag gekopieerd. Plak hem in Claude (met foto van het etiket).', 5000);
                     return [3 /*break*/, 8];
                 case 7:
-                    e_29 = _a.sent();
+                    e_30 = _a.sent();
                     $('#plakJson').value = p;
                     toast('Kopieer de tekst uit het vak');
                     return [2 /*return*/];
@@ -6312,7 +6379,7 @@ function showForm(w, md) {
         });
     }); };
     $('#bKopie').onclick = function () { return __awaiter(_this, void 0, void 0, function () {
-        var p, e_30;
+        var p, e_31;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -6329,7 +6396,7 @@ function showForm(w, md) {
                         toast('Zoekopdracht gekopieerd. Plak hem in Claude, het liefst met een foto van het etiket.', 4500);
                     return [3 /*break*/, 4];
                 case 3:
-                    e_30 = _a.sent();
+                    e_31 = _a.sent();
                     $('#plakJson').value = p;
                     toast('Kopieer de tekst uit het vak');
                     return [3 /*break*/, 4];
@@ -6370,7 +6437,7 @@ function showForm(w, md) {
         zi.textContent = m ? 'Laatst opgezocht op ' + m[1] + ' met zoekopdracht van ' + m[2] + (m[2] < LK_PV ? ' (er is een nieuwere versie).' : ' (actueel).') : m2 ? 'Laatst opgezocht op ' + m2[1] + ' met een oudere zoekopdracht.' : 'Nog niet met Claude opgezocht.';
     }
     $('#bPlakVul').onclick = function () { return __awaiter(_this, void 0, void 0, function () {
-        var t, e_31, d;
+        var t, e_32, d;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -6383,7 +6450,7 @@ function showForm(w, md) {
                     t = _a.sent();
                     return [3 /*break*/, 4];
                 case 3:
-                    e_31 = _a.sent();
+                    e_32 = _a.sent();
                     return [3 /*break*/, 4];
                 case 4:
                     if (t && t.indexOf('{') >= 0) {
@@ -6587,7 +6654,7 @@ function showForm(w, md) {
         R.querySelector('#lkRows').appendChild(row);
     };
     $('#bSave').onclick = function () { return __awaiter(_this, void 0, void 0, function () {
-        var x, sn, d, btn, sl_1, dub_1, wat, plus0, y_1, lgDub, j, i0, id_2, e_32, n0, plus, id_3, e_33, j_1, i, id_4, kwijt, e_34;
+        var x, sn, d, btn, sl_1, dub_1, wat, plus0, y_1, lgDub, j, i0, id_2, e_33, n0, plus, id_3, e_34, j_1, i, id_4, kwijt, e_35;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -6669,8 +6736,8 @@ function showForm(w, md) {
                     }
                     return [3 /*break*/, 4];
                 case 3:
-                    e_32 = _a.sent();
-                    toast('Mislukt: ' + e_32.message, 5000);
+                    e_33 = _a.sent();
+                    toast('Mislukt: ' + e_33.message, 5000);
                     btn.disabled = false;
                     btn.textContent = 'Wijn toevoegen';
                     return [3 /*break*/, 4];
@@ -6706,8 +6773,8 @@ function showForm(w, md) {
                     }
                     return [3 /*break*/, 10];
                 case 9:
-                    e_33 = _a.sent();
-                    toast('Mislukt: ' + e_33.message, 5000);
+                    e_34 = _a.sent();
+                    toast('Mislukt: ' + e_34.message, 5000);
                     btn.disabled = false;
                     btn.textContent = 'Wijn toevoegen';
                     return [3 /*break*/, 10];
@@ -6762,8 +6829,8 @@ function showForm(w, md) {
                     }
                     return [3 /*break*/, 16];
                 case 15:
-                    e_34 = _a.sent();
-                    toast('Mislukt: ' + e_34.message, 5000);
+                    e_35 = _a.sent();
+                    toast('Mislukt: ' + e_35.message, 5000);
                     btn.disabled = false;
                     btn.textContent = nieuw && !mode ? 'Wijn toevoegen' : 'Opslaan';
                     return [3 /*break*/, 16];
@@ -7170,7 +7237,7 @@ function wbRaster(html) {
 }
 function wbPdfBewaar() {
     return __awaiter(this, void 0, void 0, function () {
-        var b, t0, p1, p2, j, e_35;
+        var b, t0, p1, p2, j, e_36;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -7197,8 +7264,8 @@ function wbPdfBewaar() {
                     toast('PDF opgeslagen in Drive-map "' + (j.map || 'Wijnapp backup') + '": ' + (j.bestand || ''), 6000);
                     return [3 /*break*/, 7];
                 case 5:
-                    e_35 = _a.sent();
-                    toast('PDF bewaren lukt niet: ' + e_35.message + '. Kies Printen en dan Bewaar als PDF.', 7000);
+                    e_36 = _a.sent();
+                    toast('PDF bewaren lukt niet: ' + e_36.message + '. Kies Printen en dan Bewaar als PDF.', 7000);
                     return [3 /*break*/, 7];
                 case 6:
                     b.disabled = false;

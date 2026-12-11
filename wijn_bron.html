@@ -518,6 +518,7 @@ button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--b
 #stats .tile small{margin-top:4px;color:var(--text);font-weight:600;font-size:calc(14px*var(--fs))}
 #stats .tile[data-go]::after{content:'\203A';position:absolute;top:9px;right:10px;font-size:22px;line-height:1;color:var(--muted)}
 #stats .tile[data-go]:active{opacity:.7}
+.mgt{margin:8px 0 6px;font-size:calc(14px*var(--fs));font-weight:600;color:var(--muted)}.mand .mgang{padding-bottom:0;gap:0;margin-right:-4px}.mand .mgang .chip,.nogap .mand .mgang .chip{-webkit-flex:1 1 auto;flex:1 1 auto;justify-content:center;min-height:36px;padding:0 3px;font-size:calc(12.5px*var(--fs));margin:0 4px 6px 0}.mand input.mGerecht{margin:0 0 10px}
 /* BEGIN-OUD */
 .nogap .top>*+*{margin-left:10px}
 .nogap .top>i:first-child,.nogap .top>svg:first-child{margin-right:10px}
@@ -633,6 +634,9 @@ button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--b
 .nogap .gerecht .chips.w>*+*{margin-left:5px}
 .nogap .gerecht .chips.w>i:first-child,.nogap .gerecht .chips.w>svg:first-child{margin-right:5px}
 .nogap .gerecht .chips.w>i:first-child+*,.nogap .gerecht .chips.w>svg:first-child+*{margin-left:0}
+.nogap .mand .mgang>*+*{margin-left:0}
+.nogap .mand .mgang>i:first-child,.nogap .mand .mgang>svg:first-child{margin-right:0}
+.nogap .mand .mgang>i:first-child+*,.nogap .mand .mgang>svg:first-child+*{margin-left:0}
 /* END-OUD */
 </style>
 </head>
@@ -748,7 +752,7 @@ button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--b
       <textarea id="s_linkbox" rows="4" readonly hidden style="margin-top:10px"></textarea>
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
-      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 11-12 13:00</p>
+      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 11-12 13:15</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -1110,13 +1114,24 @@ function mandGet(){
   try{ const m = JSON.parse(LS.get('wijn_mand') || 'null');
     if(m && Array.isArray(m.ids)){ m.dt = m.dt || {}; m.ids.forEach(id => { if(!m.dt[id]) m.dt[id] = m.d || vd; });
       m.ids = m.ids.filter(id => (Date.parse(vd) - Date.parse(m.dt[id])) / 864e5 <= 21);
-      if(m.d !== vd){ m.d = vd; m.gerecht = ''; }
+      m.g = m.g || {};
+      // vroeger: een tekst voor het hele mandje (gold alleen die dag)
+      if(m.gerecht && m.d === vd) m.ids.forEach(id => { if(!m.g[id]) m.g[id] = {k: [], t: m.gerecht}; });
+      delete m.gerecht; m.d = vd;
       return m; } }catch(e){}
-  return {d: vd, ids: [], gerecht: '', dt: {}};
+  return {d: vd, ids: [], g: {}, dt: {}};
+}
+const GANGEN = ['Voorgerecht','Hoofdgerecht','Dessert'];
+// 'Voorgerecht en hoofdgerecht: soep'
+function mandTekst(g){
+  if(!g) return '';
+  const k = GANGEN.filter(x => (g.k || []).indexOf(x) >= 0).map((x, i) => i ? x.toLowerCase() : x), t = String(g.t || '').trim();
+  const kop = k.length > 1 ? k.slice(0, -1).join(', ') + ' en ' + k[k.length - 1] : (k[0] || '');
+  return kop && t ? kop + ': ' + t : kop || t;
 }
 function mandSet(m){ LS.set('wijn_mand', JSON.stringify(m)); }
-function mandUit(id){ const m = mandGet(); m.ids = m.ids.filter(x => x !== id); mandSet(m); tekenMand(); }
-function mandWissel(id){ const m = mandGet(); if(m.ids.indexOf(id) >= 0) m.ids = m.ids.filter(x => x !== id); else { m.ids.push(id); m.dt[id] = m.d; } mandSet(m); tekenMand(); return m.ids.indexOf(id) >= 0; }
+function mandUit(id){ const m = mandGet(); m.ids = m.ids.filter(x => x !== id); delete m.g[id]; mandSet(m); tekenMand(); }
+function mandWissel(id){ const m = mandGet(); if(m.ids.indexOf(id) >= 0){ m.ids = m.ids.filter(x => x !== id); delete m.g[id]; } else { m.ids.push(id); m.dt[id] = m.d; } mandSet(m); tekenMand(); return m.ids.indexOf(id) >= 0; }
 const TYPE_TEMP = {Bubbels:'6–8 °C', Wit:'8–10 °C', 'Rosé':'8–10 °C', Dessert:'8–10 °C', Rood:'16–18 °C'};
 const TYPE_VOLG = {Bubbels:0, Wit:1, 'Rosé':2, Rood:3, Dessert:4};
 function prepTips(w){
@@ -1141,9 +1156,11 @@ function tekenMand(){
     .sort((a, b) => (TYPE_VOLG[a.type] === undefined ? 5 : TYPE_VOLG[a.type]) - (TYPE_VOLG[b.type] === undefined ? 5 : TYPE_VOLG[b.type]));
   const nb = nogBeoordelen().length;
   const html = l.length ? `<details class="mand" ${mandOpen ? 'open' : ''}><summary>${ico('mand')}<span class="mdt"><b>Mandje</b><small>${l.length} ${l.length === 1 ? 'wijn' : 'wijnen'}${nb ? ' · ' + nb + ' nog beoordelen' : ''}</small></span><span class="mdp" aria-hidden="true">›</span></summary><button type="button" class="chip" id="mKaart" style="min-height:36px;margin:0 0 8px">Wijnkaart maken van deze wijnen</button>
-    <input class="mGerecht" placeholder="Wat eten we? (komt in het logboek)" value="${esc(m.gerecht || '')}" autocomplete="off">
     ${l.map((w, i) => `<div class="mw" data-id="${esc(w.id)}"><div class="mn">${l.length > 1 ? (i + 1) + '. ' : ''}${esc(w.naam)}${w.jaar ? ' ' + esc(w.jaar) : ''}</div>${m.dt[w.id] && m.dt[w.id] !== m.d ? '<div class="mt" style="color:var(--accent)">Gekozen op ' + esc(m.dt[w.id].split('-').reverse().join('-')) + ': hoe was hij? Boek af om te beoordelen.</div>' : ''}
       <div class="mt">${prepTips(w).map(esc).join('<br>') || 'Geen voorbereiding nodig.'}</div>
+      <div class="mgt">Waarbij drink je deze? (komt in het logboek)</div>
+      <div class="chips w mgang">${GANGEN.map(k => `<button type="button" class="chip mgk${((m.g[w.id] || {}).k || []).indexOf(k) >= 0 ? ' on' : ''}" data-gk="${k}">${k}</button>`).join('')}</div>
+      <input class="mGerecht" placeholder="Gerecht, bijv. hertenbiefstuk" value="${esc((m.g[w.id] || {}).t || '')}" autocomplete="off">
       <div class="mb"><button type="button" class="mAf">Afboeken en beoordelen</button><button type="button" class="mDet">Open</button><button type="button" class="mUit">Uit mandje</button></div></div>`).join('')}</details>` : '';
   document.querySelectorAll('.mandBox').forEach(b => { b.innerHTML = html; });
 }
@@ -1159,15 +1176,21 @@ const logVraag = () => LS.get('wijn_logvraag') !== '0';
 async function boekAf(w){
   const prev = w.aantal || 0; if(!prev) return;
   if(!(await zetAantal(w, prev - 1))) return;
+  const m0 = mandGet(), inMand = m0.ids.indexOf(w.id) >= 0, g0 = m0.g[w.id], dt0 = m0.dt[w.id], gerecht = inMand ? mandTekst(g0) : '';
   mandUit(w.id);
+  // bij ongedaan maken ook het mandje herstellen
+  const herstel = () => { if(!inMand) return; const m = mandGet(); if(m.ids.indexOf(w.id) < 0) m.ids.push(w.id); m.dt[w.id] = dt0; if(g0) m.g[w.id] = g0; mandSet(m); tekenMand(); };
   const volg = hist => {
-    const terug = async () => { if(hist) await zetStatus(w, ''); return zetAantal(w, prev); };
-    if(logVraag()) openLog(w, {undo: terug});
-    else toast(hist ? 'Fles afgeboekt, wijn naar de historie' : 'Fles afgeboekt', 5000, {label:'Ongedaan', fn: terug});
+    const terug = async () => { if(hist) await zetStatus(w, ''); const r = await zetAantal(w, prev); herstel(); return r; };
+    if(logVraag()) openLog(w, {undo: terug, gerecht: gerecht});
+    else if(gerecht){
+      const l = {id:'l_' + Date.now() + Math.floor(Math.random() * 1000), datum: dagStr(), wijnId: w.id, naam: w.naam, jaar: w.jaar || '', sterren: '', gerecht: gerecht, metwie: '', notitie: ''};
+      logBewaar(l).then(id => toast('Fles afgeboekt, gerecht in het logboek', 5000, {label:'Ongedaan', fn: () => { if(id) logWis(id); return terug(); }}));
+    } else toast(hist ? 'Fles afgeboekt, wijn naar de historie' : 'Fles afgeboekt', 5000, {label:'Ongedaan', fn: terug});
   };
   if(prev === 1){
     vraagHist(w, async k => {
-      if(k === 'undo'){ await zetAantal(w, prev); return; }
+      if(k === 'undo'){ await zetAantal(w, prev); herstel(); return; }
       if(k === 'hist'){ if(await zetStatus(w, 'historie')) volg(true); else volg(false); return; }
       volg(false);
     });
@@ -1405,13 +1428,18 @@ function pvVers(id){
   const b = tabje && root.querySelector('#dtabs [data-dt="' + tabje + '"]'); if(b) b.click();
 }
 function proefTxt(x){ return [x.proef, x.kopen === 'ja' ? 'opnieuw kopen' : x.kopen === 'nee' ? 'niet opnieuw kopen' : ''].filter(Boolean).join(' · '); }
+async function logBewaar(l){
+  try{ const j = await api({action:'logAdd', log:l}), r = j.queued ? l : (j.log || l); logboek.push(r); LS.set('wijn_log', JSON.stringify(logboek)); tekenLog(); return r.id; }
+  catch(e){ toast('Logboek niet opgeslagen: ' + e.message + (/Onbekende actie/.test(e.message) ? ' (werk Code.gs bij)' : ''), 6000); return ''; }
+}
+function logWis(id){ logboek = logboek.filter(x => x.id !== id); LS.set('wijn_log', JSON.stringify(logboek)); tekenLog(); api({action:'logDelete', id:id}).catch(e => toast('Niet verwijderd: ' + e.message, 5000)); }
 function sluitLog(){ const el = $('#ls'); el.classList.remove('open'); el.innerHTML = ''; el.onclick = null; el.onchange = null; el.oninput = null; }
 function openLog(w, opt){
-  opt = opt || {}; let st = 0; const m = mandGet(), el = $('#ls');
+  opt = opt || {}; let st = 0; const el = $('#ls'), ger = opt.gerecht !== undefined ? opt.gerecht : mandTekst(mandGet().g[w.id]);
   el.innerHTML = `<div class="lsb"><div class="lst">${opt.undo ? 'Fles afgeboekt. ' : ''}Hoe was ${esc(w.naam)}${w.jaar ? ' ' + esc(w.jaar) : ''}?</div>
     <div class="stars" id="lsStars">${[1,2,3,4,5].map(i => `<button type="button" data-s="${i}" aria-label="${i} ${i === 1 ? 'ster' : 'sterren'}">★</button>`).join('')}</div>
     ${proefHTML(null, w.type)}
-    <label>Bij welk gerecht</label><input id="lsGer" value="${esc(m.gerecht || '')}" autocomplete="off">
+    <label>Bij welk gerecht</label><input id="lsGer" value="${esc(ger)}" autocomplete="off">
     <label>Met wie / gelegenheid</label><input id="lsWie" autocomplete="off">
     <label>Notitie</label><textarea id="lsNot" rows="3"></textarea>
     <div class="lsk"><button class="knop" id="lsOk" type="button">Bewaar</button><button class="knop sec" id="lsSkip" type="button">Overslaan</button></div>
@@ -1423,7 +1451,7 @@ function openLog(w, opt){
   $('#lsOk').onclick = async () => {
     const l = {id:'l_' + Date.now() + Math.floor(Math.random() * 1000), datum: dagStr(), wijnId: w.id, naam: w.naam, jaar: w.jaar || '', sterren: st || '', gerecht: $('#lsGer').value.trim(), metwie: $('#lsWie').value.trim(), notitie: $('#lsNot').value.trim()};
     Object.assign(l, proefLees(el));
-    if(!st && !l.metwie && !l.notitie && !l.proef && !l.kopen && l.gerecht === (m.gerecht || '')){ sluitLog(); return; }
+    if(!st && !l.metwie && !l.notitie && !l.proef && !l.kopen && !l.gerecht){ sluitLog(); return; }
     sluitLog();
     try{ const j = await api({action:'logAdd', log:l}); logboek.push(j.queued ? l : (j.log || l)); LS.set('wijn_log', JSON.stringify(logboek)); toast('In het logboek gezet'); }
     catch(e){ toast('Logboek niet opgeslagen: ' + e.message + (/Onbekende actie/.test(e.message) ? ' (werk Code.gs bij)' : ''), 6000); }
@@ -1606,6 +1634,9 @@ document.addEventListener('click', e => {
   if(mw){ const w = wines.find(x => x.id === mw.dataset.id);
     if(e.target.closest('.mAf')){ if(w) boekAf(w); return; }
     if(e.target.closest('.mUit')){ mandUit(mw.dataset.id); return; }
+    const gk = e.target.closest('.mgk');
+    if(gk){ const m = mandGet(), g = m.g[mw.dataset.id] || (m.g[mw.dataset.id] = {k: [], t: ''}), k = gk.getAttribute('data-gk');
+      g.k = g.k.indexOf(k) >= 0 ? g.k.filter(x => x !== k) : g.k.concat(k); mandSet(m); tekenMand(); return; }
     if(e.target.closest('.mDet')){ toonDetail(mw.dataset.id); return; } }
   const le = e.target.closest('.lg2 .lge'); if(le){ const lid0 = le.closest('.lg2').dataset.lid; if(/^e_/.test(lid0)){ const w0 = wines.find(x => x.id === lid0.slice(2)); if(w0) toonForm(w0); return; } openLogEdit(lid0); return; }
   const lx = e.target.closest('.lg .lgx, .lg2 .lgx');
@@ -1649,7 +1680,12 @@ $('#zoek').addEventListener('input', e => { q = e.target.value; tekenKelder(); }
 $('#zoek').addEventListener('keydown', e => { if(e.keyCode === 13){ recentAdd(q); e.target.blur(); } });
 $('#logq').addEventListener('input', e => { logQ = e.target.value; tekenLog(); });
 $('#loglijst').addEventListener('click', e => { const b = e.target.closest('[data-lk]'); if(!b) return; const k = b.getAttribute('data-lk'); logSort = {k:k, d: logSort.k === k ? -logSort.d : (k === 'datum' || k === 'sterren' ? -1 : 1)}; tekenLog(); });
-document.addEventListener('input', e => { if(e.target.classList && e.target.classList.contains('mGerecht')){ const m = mandGet(); m.gerecht = e.target.value; mandSet(m); document.querySelectorAll('.mGerecht').forEach(x => { if(x !== e.target) x.value = m.gerecht; }); } });
+document.addEventListener('input', e => {
+  if(!e.target.classList || !e.target.classList.contains('mGerecht')) return;
+  const id = e.target.closest('.mw').getAttribute('data-id'), m = mandGet(), g = m.g[id] || (m.g[id] = {k: [], t: ''});
+  g.t = e.target.value; mandSet(m);
+  document.querySelectorAll('.mw').forEach(x => { const inp = x.querySelector('.mGerecht'); if(x.getAttribute('data-id') === id && inp !== e.target) inp.value = g.t; });
+});
 $('#bRef').onclick = () => { laad(); toast('Verversen …', 1200); };
 
 
