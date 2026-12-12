@@ -426,7 +426,7 @@ svg.i{stroke-width:1.8}
 #tabs .add .plus svg.i{width:26px;height:26px;stroke-width:2.2}
 .knop.ik svg.i{stroke-width:1.9}
 #wbpv{display:none;position:fixed;left:0;right:0;top:0;bottom:0;z-index:70;background:#3a3335;overflow:auto;-webkit-overflow-scrolling:touch}#wbpv.open{display:block}.wbbar{position:-webkit-sticky;position:sticky;top:0;z-index:2;display:flex;padding:10px;background:#2a2325}.wbbar .knop{margin:0 8px 0 0;flex:1;min-height:44px;font-size:calc(15px*var(--fs));padding:0 6px;white-space:nowrap}.wbnoot{color:#e8dcd4;font-size:calc(14px*var(--fs));text-align:center;padding:8px 14px}.wbsh{padding:6px 0 4px}
-@media print{#printArea.pw{display:block;width:auto;height:auto;overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact}#printArea.pw .wbs{page-break-after:always;break-after:page}#printArea.pw .wbs:last-child{page-break-after:auto;break-after:auto}}
+@media print{html.wbprint,html.wbprint body{background:#fff!important;margin:0;padding:0}#printArea.pw .wbs{background:transparent!important}#printArea.pw{display:block;width:auto;height:auto;overflow:visible;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}#printArea.pw .wbp{position:relative;overflow:hidden;width:1122px;height:792px;page-break-after:always;break-after:page}#printArea.pw .wbp:last-child{page-break-after:auto;break-after:auto}}
 
 /* smaaklijst */
 .weg{display:none !important}
@@ -798,7 +798,7 @@ html[data-t=dark] .lseg button.on{background:#523f44;color:#fff}
       <textarea id="s_linkbox" rows="4" readonly hidden style="margin-top:10px"></textarea>
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
-      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 11-12 17:30</p>
+      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 12-12 13:55</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -8266,7 +8266,7 @@ function wbSheetStijl(extra) { return 'position:relative;width:1123px;height:793
 function wbPreview(o) {
     var pv = $('#wbpv'), s = Math.min(1, (window.innerWidth - 20) / 1123);
     var bl = function (h, i) { return "<div style=\"width:".concat(Math.round(1123 * s), "px;height:").concat(Math.round(793 * s), "px;margin:0 auto 14px;box-shadow:0 2px 10px rgba(0,0,0,.5)\"><div class=\"wbs\" data-b=\"").concat(i, "\" style=\"").concat(wbSheetStijl('-webkit-transform-origin:0 0;transform-origin:0 0;-webkit-transform:scale(' + s + ');transform:scale(' + s + ')'), "\">").concat(h, "</div></div>"); };
-    pv.innerHTML = "<div class=\"wbbar\"><button type=\"button\" class=\"knop sec\" id=\"wbTerug\">\u2039 Aanpassen</button><button type=\"button\" class=\"knop\" id=\"wbPrint\">Printen</button><button type=\"button\" class=\"knop sec\" id=\"wbPdf\">PDF bewaren</button></div><div class=\"wbnoot\" id=\"wbNoot\"></div><div class=\"wbsh\">".concat(bl(wbBlad1(o), 1)).concat(bl(wbBlad2(o), 2), "</div><div class=\"wbnoot\">Blad 1 is de buitenkant (achterkant links, voorkant rechts), blad 2 de binnenkant. Print dubbelzijdig op A4 liggend en vouw tot A5.</div>");
+    pv.innerHTML = "<div class=\"wbbar\"><button type=\"button\" class=\"knop sec\" id=\"wbTerug\">\u2039 Aanpassen</button><button type=\"button\" class=\"knop\" id=\"wbPrint\">Printen</button><button type=\"button\" class=\"knop sec\" id=\"wbPdf\">PDF bewaren</button></div><div class=\"wbnoot\" id=\"wbNoot\"></div><div class=\"wbsh\">".concat(bl(wbBlad1(o), 1)).concat(bl(wbBlad2(o), 2), "</div><div class=\"wbnoot\">Blad 1 is de buitenkant (achterkant links, voorkant rechts), blad 2 de binnenkant. Print dubbelzijdig op A4 liggend en vouw tot A5. Staat de pagina in het printvenster rechtop? Kies dan bij Richting: Liggend, bij Papierformaat A4 en zet Druk achtergronden af aan.</div>");
     pv.className = 'open';
     document.body.style.overflow = 'hidden';
     var te = wbFit(pv);
@@ -8284,14 +8284,16 @@ function wbPrintNu() {
         return;
     var pa = $('#printArea');
     pa.className = 'pw';
-    pa.innerHTML = '<div class="wbs" style="' + wbSheetStijl() + '">' + wbOut.s1 + '</div><div class="wbs" style="' + wbSheetStijl() + '">' + wbOut.s2 + '</div>';
+    pa.innerHTML = [wbOut.s1, wbOut.s2].map(function (h) { return '<div class="wbp"><div class="wbs" style="' + wbSheetStijl() + '">' + h + '</div></div>'; }).join('');
+    document.documentElement.classList.add('wbprint');
+    window.addEventListener('afterprint', function wbKlaar() { document.documentElement.classList.remove('wbprint'); window.removeEventListener('afterprint', wbKlaar); });
     var ps = $('#pgStyle');
     if (!ps) {
         ps = document.createElement('style');
         ps.id = 'pgStyle';
         document.head.appendChild(ps);
     }
-    ps.textContent = '@page{size:297mm 210mm;margin:0}';
+    ps.textContent = '@page{size:A4 landscape;margin:0}';
     setTimeout(function () { return window.print(); }, 250);
 }
 function wbRaster(html) {
