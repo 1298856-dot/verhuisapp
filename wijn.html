@@ -43,6 +43,7 @@ svg.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .zoek{position:relative;margin:6px 0 10px}
 .zoek svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);width:19px;height:19px}
 .zoek input{padding-left:40px;border-radius:14px;background:var(--card)}
+.nwver{position:fixed;left:0;right:0;bottom:0;z-index:98;background:#1d4f8a;color:#fff;font-size:calc(15px*var(--fs));padding:12px 14px;text-align:center;cursor:pointer}
 .mandleeg{color:var(--muted);font-size:calc(14px*var(--fs));padding:4px 2px 12px}
 .mand{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:12px;margin:0 0 14px}.mand .gk{margin-top:0}.mand input{margin:8px 0}.mw{border-top:1px solid var(--line);padding:10px 0 4px}.mw:first-of-type{border-top:0}.mw .mn{font-weight:700;font-size:calc(19px*var(--fs))}.mw .mt{color:var(--muted);font-size:calc(16px*var(--fs));margin-top:2px;line-height:1.35}.mw .mb{display:flex;gap:8px;margin-top:8px}.mw .mb button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:calc(16px*var(--fs));font-weight:600}
 #ls{position:fixed;left:0;right:0;top:0;bottom:0;z-index:60;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}#ls.open{display:flex}.lsb{background:var(--card);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px}.lst{font-weight:700;font-size:calc(21px*var(--fs));margin-bottom:6px}.stars{display:flex;gap:6px;margin:6px 0 4px}.stars button{flex:1;font-size:calc(34px*var(--fs));line-height:1.1;background:var(--soft);border:1px solid var(--line);border-radius:12px;color:#b9aaa6;padding:6px 0}.stars button.on{color:#f2b134;background:var(--soft)}.lsk{display:flex;gap:8px;margin-top:14px}.lsk .knop{margin:0;flex:1}
@@ -799,7 +800,7 @@ html[data-t=dark] .lseg button.on{background:#523f44;color:#fff}
       <textarea id="s_linkbox" rows="4" readonly hidden style="margin-top:10px"></textarea>
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
-      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 12-12 18:15</p>
+      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 12-12 18:30</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -1527,8 +1528,39 @@ setInterval(function () { if (qGet().length)
     laad(); }, 45000);
 setInterval(function () { if (!document.hidden && cfg.url)
     mdSync(); }, 30000);
-document.addEventListener('visibilitychange', function () { if (!document.hidden && cfg.url)
-    mdSync(); });
+// nieuwe app-versie opmerken (een app op het beginscherm blijft anders dagen op een oude versie)
+var verCheck = 0;
+function verKijk() {
+    if (!/^https?:/.test(location.protocol) || Date.now() - verCheck < 120000)
+        return;
+    verCheck = Date.now();
+    try {
+        var x_1 = new XMLHttpRequest();
+        x_1.open('GET', location.pathname + '?nv=' + Date.now());
+        x_1.timeout = 15000;
+        x_1.onload = function () {
+            var m = /id="s_ver"[^>]*>Versie: ([0-9: -]+)</.exec(x_1.responseText || ''), nu = $('#s_ver') && /Versie: ([0-9: -]+)/.exec($('#s_ver').textContent);
+            if (m && nu && m[1] !== nu[1] && !$('#nwver')) {
+                var d = document.createElement('div');
+                d.id = 'nwver';
+                d.className = 'nwver';
+                d.textContent = 'Nieuwe versie ' + m[1] + ' beschikbaar. Tik om te vernieuwen.';
+                d.onclick = function () { location.replace(location.pathname + '?v=' + Date.now()); };
+                document.body.appendChild(d);
+            }
+        };
+        x_1.send();
+    }
+    catch (e) { }
+}
+setTimeout(verKijk, 3000);
+setInterval(function () { if (!document.hidden)
+    verKijk(); }, 300000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) {
+    if (cfg.url)
+        mdSync();
+    verKijk();
+} });
 // ===================== LIJSTEN =====================
 var SORT = {
     nu: function (a, b) { return (KZ_RANG[venster(a).st] == null ? 9 : KZ_RANG[venster(a).st]) - (KZ_RANG[venster(b).st] == null ? 9 : KZ_RANG[venster(b).st]) || (venster(a).t || 9999) - (venster(b).t || 9999) || SORT.naam(a, b); },
@@ -2773,21 +2805,21 @@ document.addEventListener('click', function (e) {
         else if (t('[data-pwo]'))
             toonDetail(t('[data-pwo]').dataset.pwo);
         else if (m_2) {
-            var x_1 = logItems().filter(function (i) { return i.id === m_2.dataset.mom; })[0];
-            if (!x_1)
+            var x_2 = logItems().filter(function (i) { return i.id === m_2.dataset.mom; })[0];
+            if (!x_2)
                 return;
-            if (x_1.alleenEt) {
-                var et = etVind(x_1.et);
+            if (x_2.alleenEt) {
+                var et = etVind(x_2.et);
                 if (et)
                     etForm(et);
             }
-            else if (x_1.elders) {
-                var w = wines.find(function (v) { return v.id === x_1.wijnId; });
+            else if (x_2.elders) {
+                var w = wines.find(function (v) { return v.id === x_2.wijnId; });
                 if (w)
                     toonForm(w);
             }
             else
-                openLogEdit(x_1.id);
+                openLogEdit(x_2.id);
         }
     }
 });
