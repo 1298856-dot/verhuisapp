@@ -799,7 +799,7 @@ html[data-t=dark] .lseg button.on{background:#523f44;color:#fff}
       <textarea id="s_linkbox" rows="4" readonly hidden style="margin-top:10px"></textarea>
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
-      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 12-12 14:30</p>
+      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 12-12 18:15</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -1525,6 +1525,10 @@ function laad() {
 window.addEventListener('online', function () { return laad(); });
 setInterval(function () { if (qGet().length)
     laad(); }, 45000);
+setInterval(function () { if (!document.hidden && cfg.url)
+    mdSync(); }, 30000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden && cfg.url)
+    mdSync(); });
 // ===================== LIJSTEN =====================
 var SORT = {
     nu: function (a, b) { return (KZ_RANG[venster(a).st] == null ? 9 : KZ_RANG[venster(a).st]) - (KZ_RANG[venster(b).st] == null ? 9 : KZ_RANG[venster(b).st]) || (venster(a).t || 9999) - (venster(b).t || 9999) || SORT.naam(a, b); },
@@ -1622,11 +1626,14 @@ catch (e) { } }
 // mandje delen tussen toestellen: de nieuwste wijziging wint
 function mdSync() {
     return __awaiter(this, void 0, void 0, function () {
-        var j, r, lok, e_5;
+        var af, j, r, lok, e_5;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
                     _a.trys.push([0, 2, , 3]);
+                    af = document.activeElement;
+                    if (af && af.classList && af.classList.contains('mGerecht'))
+                        return [2 /*return*/];
                     return [4 /*yield*/, api({ action: 'mdGet' })];
                 case 1:
                     j = _a.sent(), r = j && j.md, lok = JSON.parse(LS.get('wijn_mand') || 'null');
