@@ -687,7 +687,7 @@ html[data-t=dark] .lseg button.on{background:#523f44;color:#fff}
 </style>
 </head>
 <body onclick="">
-<script>window.onerror=function(m,u,l,c){try{var e=document.getElementById('errbar');if(!e){e=document.createElement('div');e.id='errbar';e.className='errbar';e.onclick=function(){e.style.display='none'};document.body.appendChild(e);}e.style.display='block';e.textContent='Fout: '+m+' (regel '+l+') - tik om te sluiten';try{localStorage.setItem('wijn_err',e.textContent)}catch(x){}}catch(x){}return false;};</script>
+<script>window.onerror=function(m,u,l,c){if(/^Script error\.?$/.test(String(m))&&!l)return false;try{var e=document.getElementById('errbar');if(!e){e=document.createElement('div');e.id='errbar';e.className='errbar';e.onclick=function(){e.style.display='none'};document.body.appendChild(e);}e.style.display='block';e.textContent='Fout: '+m+' (regel '+l+') - tik om te sluiten';try{localStorage.setItem('wijn_err',e.textContent)}catch(x){}}catch(x){}return false;};</script>
 <div id="app">
   <div class="master">
     <div id="banner"></div>
@@ -799,7 +799,7 @@ html[data-t=dark] .lseg button.on{background:#523f44;color:#fff}
       <textarea id="s_linkbox" rows="4" readonly hidden style="margin-top:10px"></textarea>
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
-      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 12-12 14:15</p>
+      <p class="klein" id="s_ver" style="margin-top:16px">Versie: 12-12 14:30</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -5898,8 +5898,13 @@ function setTab(t) {
     if (t === 'plat')
         tekenPlat();
     if (t === 'instel') {
+        if (LS.get('wijn_err_wis') !== '1') {
+            LS.set('wijn_err', '');
+            LS.set('wijn_err_wis', '1');
+        }
         var er = LS.get('wijn_err');
-        $('#s_err').textContent = er ? 'Laatste fout: ' + er : '';
+        $('#s_err').textContent = er ? 'Laatste fout: ' + er + ' (tik om te wissen)' : '';
+        $('#s_err').onclick = function () { LS.set('wijn_err', ''); $('#s_err').textContent = ''; };
         document.querySelector('details.vb').open = !cfg.url;
         bkInfo();
         mailInfo();
