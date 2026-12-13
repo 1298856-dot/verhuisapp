@@ -866,7 +866,7 @@ html[data-t=dark] .lseg button.on{background:#523f44;color:#fff}
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
       <p class="klein" id="s_md" style="margin-top:16px"></p>
-      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 13-12 17:30</p>
+      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 13-12 18:00</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -7151,7 +7151,7 @@ function lkMoment(v) {
 function lkEten(v) {
     var t = String(v).replace(/\s+/g, ' ').trim();
     LK_ETEN.forEach(function (g) { t = t.replace(new RegExp(g.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'), 'i'), g); });
-    return { tekst: t, begint: LK_ETEN.some(function (g) { return t.toLowerCase().startsWith(g.toLowerCase()); }), woorden: t.split(/\s+/).length };
+    return { tekst: t, begint: LK_ETEN.some(function (g) { return t.toLowerCase().startsWith(g.toLowerCase()); }), woorden: t.split(/\s+/).filter(function (x) { return /[a-z0-9à-ÿ]/i.test(x); }).length };
 }
 function lkBron(v, heeftJaren) {
     var s = lkClean(v);
@@ -7410,7 +7410,7 @@ function lkTermen(land) {
     return hit ? hit[1] : 'fiche technique / ficha técnica / scheda tecnica / Datenblatt / tech sheet (kies de taal van het land van herkomst)';
 }
 // c: {naam, producent, jaar, land, bekend:'tekst', leeg:'tekst', venster:'geen'|'inschatting'|'bron', datum}
-var LK_PV = '2026-12-10';
+var LK_PV = '2026-12-13';
 function lkPrompt(c) {
     var wijn = c.naam || c.producent ? [c.naam, c.producent && c.producent !== c.naam ? 'van ' + c.producent : '', c.jaar ? 'jaargang ' + c.jaar : ''].filter(Boolean).join(' ') : '(naam onbekend: zie de foto van het etiket die ik meestuur)';
     var termen = lkTermen(c.land);
@@ -7440,6 +7440,14 @@ function lkPrompt(c) {
     L.push('4. Critici en gidsen met drinkvenster of proefnotitie (Decanter, Wine Enthusiast, Vinous, Jancis Robinson, Wine Society, Falstaff, Bettane+Desseauve, Guía Peñín, Gambero Rosso).');
     L.push('5. Vivino en Wine-Searcher voor score, prijs en bevestiging.');
     L.push('Ga door tot alcohol, druiven, drinkvenster, serveertemperatuur en proefnotitie elk door een bron zijn bevestigd, bij voorkeur twee onafhankelijke, of tot je de vijf stappen hebt geprobeerd. Webshops die dezelfde tekst kopiëren tellen als één bron.');
+    L.push('');
+    L.push('MINIMALE ZOEKINSPANNING (doe dit ook als je al iets gevonden hebt)');
+    L.push('• Doe minstens 10 verschillende zoekopdrachten en open minstens 6 pagina’s. Zoek in het Nederlands, Engels en de taal van het land van herkomst.');
+    L.push('• Is de naam een merk of huiswijn? Zoek uit welk wijnhuis erachter zit (“[naam] by”, achteretiket, importeur) en zoek ook op dat wijnhuis.');
+    L.push('• Lees elke geopende pagina helemaal, ook uitklapvelden en tabbladen met specificaties (“Drinking window”, “Taste & Aging”, “Bewaren”, “Product details”). Open bij een meertalige webshop ook de Engelse of Nederlandse versie: die tonen soms meer.');
+    L.push('• Zoek het drinkvenster apart, met “[wijn] [jaar] drinking window”, “drink until”, “bewaren tot”, op Wine-Searcher, CellarTracker en elke webshop die de wijn verkoopt. Pas als dat allemaal niets oplevert mag je zelf schatten.');
+    L.push('• Noemt een bron jaartallen voor deze wijn en jaargang, ook een webshop, dan gebruik je die (“jaartallen”, “Gevonden:”). Zet daar nooit je eigen schatting voor in de plaats. Lijkt het venster automatisch gemaakt, neem het dan over met zekerheid “laag” en zeg dat in “opmerkingen”. Ook een venster dat je alleen in een zoekfragment zag: open de pagina en zoek het daar terug.');
+    L.push('• Noemt één pagina zelf twee verschillende waarden (bv. 12% en 13,5%)? Zet de zekerheid op “laag” en noem beide in “opmerkingen”.');
     L.push('');
     L.push('STAP 3 – JAARGANG');
     L.push('• Alcohol, drinkvenster, scores en proefnotities horen bij de jaargang. Vond je alleen een andere jaargang? Laat alcohol leeg en noem de gevonden waarde in "opmerkingen" (bv. "2021: 14%").');
@@ -7477,6 +7485,7 @@ function lkPrompt(c) {
     L.push('');
     L.push('STAP 6 – BEWIJS EN CONTROLE');
     L.push('• Geef in "bewijs" voor alcohol, druiven, zoetheid, body, decanteren, serveertemp, drinkvenster, aromas, restsuiker, vivino, parker en waarde: de volledige url van de pagina die je hebt geopend en een letterlijk citaat van hooguit 12 woorden waarin de waarde staat.');
+    L.push('• Doe een tweede controleronde: open de pagina’s voor alcohol, drinkvenster, waarde en scores opnieuw en vergelijk letterlijk.');
     L.push('• Loop daarna elke waarde nog eens na: staat hij echt in dat citaat, en gaat die pagina over deze wijn en jaargang? Zo niet: haal de waarde weg.');
     L.push('• Zijn de vaste lijsten letterlijk overgenomen? Liever een leeg veld dan een gok.');
     L.push('');
@@ -8250,10 +8259,8 @@ function showForm(w, md) {
                     gevuld.push({ lbl: 'Bron drinkvenster', v: nw_1.drinkbron, s: sx });
                 }
             }
-            else if (curGevonden && !nwGevonden && !curLeeg)
-                N.warn.push('Drinkvenster: bestaand venster met bron behouden; Claude had alleen een inschatting');
             else
-                check.push({ groep: 1, lbl: 'Drinkvenster', oud: curLeeg ? '' : txt(cur), nv: txt(nw_1), zet: zet, s: sx });
+                check.push({ groep: 1, lbl: 'Drinkvenster', oud: curLeeg ? '' : txt(cur), nv: txt(nw_1), zet: zet, s: [curGevonden && !nwGevonden && !curLeeg ? 'let op: je huidige venster heeft een bron, dit nieuwe is een inschatting' : '', sx].filter(Boolean).join(' · ') });
         }
         // 2) overige velden
         Object.keys(N.vals).forEach(function (k) {
@@ -8296,6 +8303,10 @@ function showForm(w, md) {
             h += '<div class="lkw"><b>Claude is niet zeker welke wijn dit is.</b> Er is niets automatisch ingevuld: kies per veld. Plak een foto van het etiket in Claude voor een beter resultaat.</div>';
         else if (N.herkenning === 'waarschijnlijk')
             h += '<div class="lkw">Claude is er <b>vrij zeker</b> van dat dit de juiste wijn is, maar niet helemaal. Controleer de waarden.</div>';
+        if (check.length)
+            h += '<div class="lkw" id="lkKies"><b>Nog niet aangepast (' + check.length + '):</b> ' + esc(check.map(function (c) { return c.lbl || LBL[c.k] || c.k; }).join(', ')) + '.<br>Kies hieronder per veld, of neem alles in één keer over. Daarna Opslaan.</div>' + (onzeker ? '' : '<button type="button" class="knop" id="bAlles" style="margin:0 0 6px">Alles van Claude overnemen</button>') + '<div id="lkRows"></div>';
+        else
+            h += '<div id="lkRows"></div>';
         if (gevuld.length)
             h += '<details class="lkok" open><summary>' + gevuld.length + (gevuld.length === 1 ? ' veld' : ' velden') + ' ingevuld</summary>' + gevuld.map(function (g) { return '<div><b>' + esc(g.lbl) + '</b>: ' + esc(g.v) + (g.s ? '<div class="bron">' + esc(g.s) + '</div>' : '') + '</div>'; }).join('') + '</details>';
         if (N.warn.length)
@@ -8303,13 +8314,13 @@ function showForm(w, md) {
         var bwk = Object.keys(N.bewijs || {});
         if (bwk.length)
             h += '<details class="lkok lkbw"><summary>Bewijs controleren (' + bwk.length + ')</summary>' + bwk.map(function (k) { return '<div><b>' + esc(k === 'drinkvenster' ? 'Drinkvenster' : LBL[k] || k) + '</b>' + (N.bewijs[k].citaat ? ': “' + esc(N.bewijs[k].citaat) + '”' : '') + '<div class="bron"><a href="' + esc(N.bewijs[k].url) + '" target="_blank" rel="noopener noreferrer">' + esc(N.bewijs[k].url.replace(/^https?:\/\/(www\.)?/i, '').slice(0, 60)) + '</a></div></div>'; }).join('') + '</details>';
-        if (check.length)
-            h += '<div class="klein" style="margin:14px 0 6px"><b>Te controleren:</b> kies per veld wat je wilt.</div>';
-        h += '<div id="lkRows"></div><div class="klein" id="lkRest" style="margin-top:12px"></div>';
+        h += '<div class="klein" id="lkRest" style="margin-top:12px"></div>';
         R.innerHTML = h;
         check.forEach(function (c) {
             var row = document.createElement('div');
             row.className = 'rv';
+            row.lkK = c.groep ? 'drinkvenster' : c.k;
+            row.lkLbl = c.lbl || LBL[c.k] || c.k;
             var kan = !c.groep && c.el.tagName !== 'SELECT' && !c.leeg;
             var oud = c.groep ? c.oud : (c.leeg ? '' : c.el.value);
             row.innerHTML = "<b>".concat(esc(c.lbl || LBL[c.k] || c.k), "</b>").concat(oud ? "<div class=\"oud\">Nu: ".concat(esc(oud), "</div>") : '', "<div class=\"nieuw\">Claude: ").concat(esc(c.nv), "</div>").concat(c.s ? "<div class=\"bron\">".concat(esc(c.s), "</div>") : '', "<div class=\"rvb\">").concat(c.leeg ? '<button type="button" data-a="rep">Overnemen</button>' : (kan ? '<button type="button" data-a="add">Toevoegen</button>' : '') + '<button type="button" data-a="rep">Vervangen</button>', "<button type=\"button\" data-a=\"skip\">Negeren</button></div>");
@@ -8340,6 +8351,22 @@ function showForm(w, md) {
             R.querySelector('#lkRows').appendChild(row);
         });
         resten();
+        var ba = R.querySelector('#bAlles');
+        if (ba)
+            ba.onclick = function () {
+                // naam en jaargang bepalen welke fles het is: die blijven een eigen keuze; eigen opmerkingen worden aangevuld, niet gewist
+                Array.prototype.slice.call(R.querySelectorAll('#lkRows > .rv')).forEach(function (row) {
+                    if (row.lkK === 'naam' || row.lkK === 'jaar')
+                        return;
+                    var b = (row.lkK === 'opmerkingen' && row.querySelector('[data-a="add"]')) || row.querySelector('[data-a="rep"]');
+                    if (b)
+                        b.click();
+                });
+                ba.style.display = 'none';
+                var k = R.querySelector('#lkKies'), over = R.querySelectorAll('#lkRows > .rv');
+                if (k)
+                    k.innerHTML = over.length ? '<b>Overgenomen.</b> Nog zelf te kiezen: ' + esc(Array.prototype.map.call(over, function (r) { return r.lkLbl; }).join(', ')) + '.' : '<b>Alles overgenomen.</b> Tik op Opslaan om het te bewaren.';
+            };
         pvTypeVolg();
         if ($('#fProfielIn') && (N.profiel.tags.length || N.profiel.overig))
             voorstel(N);
@@ -8399,7 +8426,7 @@ function showForm(w, md) {
         R.querySelector('#lkRows').appendChild(row);
     };
     $('#bSave').onclick = function () { return __awaiter(_this, void 0, void 0, function () {
-        var x, sn, d, btn, sl_1, dub_1, wat, plus0, y_1, lgDub, j, i0, id_2, e_36, n0, plus, id_3, e_37, j_1, i, id_4, kwijt, e_38;
+        var x, sn, d, open0, btn, sl_1, dub_1, wat, plus0, y_1, lgDub, j, i0, id_2, e_36, n0, plus, id_3, e_37, j_1, i, id_4, kwijt, e_38;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -8433,6 +8460,11 @@ function showForm(w, md) {
                         d = $('#f_naam').closest('details');
                         d.open = true;
                         $('#f_naam').focus();
+                        return [2 /*return*/];
+                    }
+                    open0 = Array.prototype.filter.call(R.querySelectorAll('#lkRows > .rv'), function (r) { return r.lkK === 'drinkvenster'; });
+                    if (open0.length && !confirm('Het nieuwe drinkvenster van Claude is nog niet overgenomen.\n\nOK = opslaan zonder dat nieuwe venster\nAnnuleren = terug om te kiezen')) {
+                        open0[0].scrollIntoView();
                         return [2 /*return*/];
                     }
                     if (!mode && x.aantal !== undefined)
