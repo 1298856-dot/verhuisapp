@@ -922,7 +922,7 @@ h2.mnk{margin:2px 0 10px;font-size:calc(26px*var(--fs))}
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
       <p class="klein" id="s_md" style="margin-top:16px"></p>
-      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 13-12 21:00</p>
+      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 13-12 21:15</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -9277,6 +9277,24 @@ function smaakGeleerd() {
 var topVan = function (o, n) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a] || a.localeCompare(b, 'nl'); }).slice(0, n); };
 function smaakGekozen() { var o = prefAlle(), r = { druif: [], land: [], body: [], aroma: [] }; Object.keys(o).forEach(function (k) { var m = /^smaak:(druif|land|body|aroma):(.*)$/.exec(k); if (m && o[k].v)
     r[m[1]].push(m[2]); }); Object.keys(r).forEach(function (k) { return r[k].sort(function (a, b) { return a.localeCompare(b, 'nl'); }); }); return r; }
+// Vraagt Kiezen met alleen dit hoofdgerecht en de standaardkeuze (nu te drinken); wat daar nu gekozen is blijft staan
+function balGerecht(naam) {
+    var eigen = kz;
+    try {
+        kz = kzNieuw();
+        kz.eten.add(naam);
+        var groepen = gerechtAdvies(kzLijst()).keuze.filter(function (x) { return x.flessen.length; });
+        return { k: naam, n: groepen.reduce(function (t, x) { return t + x.flessen.length; }, 0), groepen: groepen };
+    }
+    finally {
+        kz = eigen;
+    }
+}
+function balGerechtLijst(x) {
+    if (!x.n)
+        return '<p class="klein">Nu geen wijnen in je kelder.</p>';
+    return x.groepen.map(function (g) { return "<div class=\"lsl\">".concat(g.best ? 'Beste keus' : 'Alternatief', " \u00B7 ").concat(esc(g.naam), " \u00B7 ").concat(wijnWoord(g.flessen.length), "</div>") + g.flessen.map(balRij).join(''); }).join('');
+}
 function assData() {
     var l = inVoorraad(), fl = somAant(l), pc = function (n) { return fl ? Math.round(n / fl * 100) : 0; }, gen = fl >= 10;
     var koop = [], drink = [], niet = [];
@@ -9345,11 +9363,9 @@ function assData() {
     var bewaarP = pc(somAant(bewaarW));
     if (gen && bewaarP < 15)
         advies(koop, 'Een paar bewaarwijnen: te drinken tot ' + BEWAAR + ' of later.', bewaarW);
-    // Bij eten: verschillende wijnen die je nu kunt openen
-    var nuOk = stat.filter(function (x) { return x.st !== 'bewaren'; }).map(function (x) { return x.w; });
-    var et = KZ_ETEN.map(function (g) { var h = nuOk.filter(function (w) { return kzHit(String(w.eten || '').toLowerCase(), g[1]); }); return { k: g[0], n: h.length, w: h }; }).sort(function (a, b) { return b.n - a.n; });
-    var metEten = l.filter(function (w) { return String(w.eten || '').trim(); }).length, etenOk = metEten >= l.length * 0.7;
-    if (gen && etenOk)
+    // Bij eten: per hoofdgerecht dezelfde wijnen als Kiezen
+    var et = G_HOOFD.map(function (h) { return balGerecht(h[0]); }).sort(function (a, b) { return b.n - a.n; });
+    if (gen)
         et.filter(function (x) { return !x.n && !(x.k === 'Dessert' && koop.some(function (a) { return /dessert/i.test(a.t); })); }).forEach(function (x) { return advies(koop, 'Een wijn bij ' + x.k.toLowerCase() + '.'); });
     var prn = l.map(function (w) { return prijsNum(w.prijs); }).filter(function (p) { return !isNaN(p); });
     if (gen && prn.length) {
@@ -9358,7 +9374,7 @@ function assData() {
         if (!prn.some(function (p) { return p < 10; }))
             advies(koop, 'Een doordeweekse wijn onder € 10.');
     }
-    return { l: l, fl: fl, wijnen: l.length, gen: gen, pc: pc, soorten: soorten, landen: landen, regios: regios, druiven: druiven, bd: bd, zt: zt, eerst: eerst, bewaren: bewaren, bewaarP: bewaarP, BEWAAR: BEWAAR, nogNiet: nogNiet, et: et, etenOk: etenOk, metEten: metEten, koop: koop, niet: niet, geleerd: geleerd, zelf: zelf };
+    return { l: l, fl: fl, wijnen: l.length, gen: gen, pc: pc, soorten: soorten, landen: landen, regios: regios, druiven: druiven, bd: bd, zt: zt, eerst: eerst, bewaren: bewaren, bewaarP: bewaarP, BEWAAR: BEWAAR, nogNiet: nogNiet, et: et, koop: koop, niet: niet, geleerd: geleerd, zelf: zelf };
 }
 var stChip = function (st, t) { return st ? "<span class=\"st ".concat(st, "\">").concat(esc(t), "</span>") : ''; };
 var balTegel = function (titel, inhoud, noot) { return "<section class=\"bal\"><h2>".concat(esc(titel), "</h2><div class=\"bi2\">").concat(inhoud).concat(noot ? "<div class=\"klein\">".concat(esc(noot), "</div>") : '', "</div></section>"); };
@@ -9370,10 +9386,11 @@ var wijnWoord = function (n) { return n + (n === 1 ? ' wijn' : ' wijnen'); };
 function balRijen(a) {
     if (!a.length)
         return '<p class="klein">Nu geen wijnen in je kelder.</p>';
-    return a.slice().sort(function (x, y) { return (venster(x).t || 9999) - (venster(y).t || 9999) || String(x.naam).localeCompare(String(y.naam), 'nl'); }).map(function (w) {
-        var t = venster(w).t;
-        return "<div class=\"sr\" data-sw=\"".concat(esc(w.id), "\"><b>").concat(esc(w.naam)).concat(w.jaar ? ' ' + esc(w.jaar) : '', "</b><span>").concat(w.aantal, " fl.").concat(t ? ' · tot ' + t : '', "</span></div>");
-    }).join('');
+    return a.slice().sort(function (x, y) { return (venster(x).t || 9999) - (venster(y).t || 9999) || String(x.naam).localeCompare(String(y.naam), 'nl'); }).map(balRij).join('');
+}
+function balRij(w) {
+    var t = venster(w).t;
+    return "<div class=\"sr\" data-sw=\"".concat(esc(w.id), "\"><b>").concat(esc(w.naam)).concat(w.jaar ? ' ' + esc(w.jaar) : '', "</b><span>").concat(w.aantal, " fl.").concat(t ? ' · tot ' + t : '', "</span></div>");
 }
 var balPijl = function (key) { return "<i class=\"bpijl\" aria-hidden=\"true\">".concat(balOpen[key] ? '▾' : '▸', "</i>"); };
 var balVak = function (key, inhoud) { return "<div class=\"bx\" data-bx=\"".concat(esc(key), "\"").concat(balOpen[key] ? '' : ' hidden', ">").concat(balOpen[key] ? inhoud() : '', "</div>"); };
@@ -9383,8 +9400,8 @@ function balRegel(key, inhoud, wijnen) {
     return "<button type=\"button\" class=\"bregel\" data-bal=\"".concat(esc(key), "\" aria-expanded=\"").concat(balOpen[key] ? 'true' : 'false', "\"><span class=\"brt\">").concat(inhoud, "</span>").concat(balPijl(key), "</button>") + balVak(key, balL[key]);
 }
 // Aantikbare tabelrij
-function balTr(key, naam, cellen, wijnen) {
-    balL[key] = function () { return balRijen(wijnen); };
+function balTr(key, naam, cellen, wijnen, inhoud) {
+    balL[key] = inhoud || (function () { return balRijen(wijnen); });
     var n = cellen.length + 2;
     return "<tr class=\"brij\" data-bal=\"".concat(esc(key), "\"><th scope=\"row\"><button type=\"button\" class=\"bnaam\" aria-expanded=\"").concat(balOpen[key] ? 'true' : 'false', "\">").concat(esc(naam), "</button></th>").concat(cellen.map(function (c) { return '<td>' + c + '</td>'; }).join(''), "<td class=\"bp\">").concat(balPijl(key), "</td></tr><tr class=\"bxr\"").concat(balOpen[key] ? '' : ' hidden', "><td colspan=\"").concat(n, "\">").concat(balVak(key, balL[key]), "</td></tr>");
 }
@@ -9448,7 +9465,7 @@ function assHTML() {
     h += balTegel('Bijkopen', d.koop.length ? regels('koop', d.koop) : '<p class="klein">Niets opvallends.</p>');
     h += balTegel('Hier heb je veel van', d.niet.length ? regels('veel', d.niet) : '<p class="klein">Niets opvallends.</p>');
     h += balSoort(d);
-    h += balTegel('Bij eten: keuze', balTabel(['Gerecht', 'Wijnen', 'Oordeel'], d.et.map(function (x) { return balTr('eten:' + x.k, x.k, ['<b>' + x.n + '</b>', !d.gen || !d.etenOk ? '' : !x.n ? stChip('info', 'Ontbreekt') : x.n < 3 ? stChip('warn', 'Weinig') : stChip('ok', 'Goed')], x.w); }).join('')), d.etenOk ? 'Verschillende wijnen die je nu kunt openen. 0 = ontbreekt, 1–2 = weinig, 3 of meer = goed (schatting). Eén wijn kan bij meer gerechten staan. Volgens het veld ‘Past bij’.' : 'Bij ' + (d.wijnen - d.metEten) + ' wijnen is ‘Past bij’ niet ingevuld, daarom geen oordeel.');
+    h += balTegel('Bij eten: keuze', balTabel(['Gerecht', 'Wijnen', 'Oordeel'], d.et.map(function (x) { return balTr('eten:' + x.k, x.k, ['<b>' + x.n + '</b>', !d.gen ? '' : !x.n ? stChip('info', 'Ontbreekt') : x.n < 3 ? stChip('warn', 'Weinig') : stChip('ok', 'Goed')], null, function () { return balGerechtLijst(x); }); }).join('')), 'Dezelfde wijnen als bij Kiezen, met alleen het hoofdgerecht gekozen: op wijnstijl (schatting) en nu te drinken. Een saus of bereiding erbij geeft een andere keuze. 0 = ontbreekt, 1–2 = weinig, 3 of meer = goed.');
     var bw = d.bewaren.filter(function (g, i) { return i < 2 || g[1].length; }).map(function (g) { return balTr('bewaar:' + g[0].replace(/[0-9]+/g, '#'), g[0], [g[1].length, '<b>' + somAant(g[1]) + '</b>'], g[1]); }).join('');
     h += balTegel('Bewaren', balTabel(['Drinken tot', 'Wijnen', 'Flessen'], bw)
         + (d.nogNiet.length ? balRegel('bewaar:dicht', 'Waarvan nog niet openen: ' + wijnWoord(d.nogNiet.length) + ', ' + flesTxt(somAant(d.nogNiet)), d.nogNiet) : '')
