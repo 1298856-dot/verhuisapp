@@ -652,6 +652,23 @@ h2.mnk{margin:2px 0 10px;font-size:calc(26px*var(--fs))}
 .mnst{display:inline-block;margin-top:4px;border-radius:12px;padding:1px 10px;background:var(--cb);color:var(--c);font-weight:700;font-size:calc(13px*var(--fs))}
 #mzoek{width:100%;box-sizing:border-box;margin:0 0 8px}
 .mnrest summary{cursor:pointer;color:var(--brand);font-weight:600;min-height:44px;line-height:44px}
+.bregel{display:flex;align-items:flex-start;justify-content:space-between;width:100%;margin:0;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--text);font:inherit;font-size:calc(14px*var(--fs));line-height:1.45;text-align:left;cursor:pointer}
+.bregel.plat{cursor:default}
+.bregel .brt{flex:1;min-width:0;display:block}
+.bregel .brt small{display:block;color:var(--muted);font-size:calc(12px*var(--fs));margin-top:2px}
+.bregel .bb{margin:0}
+.bpijl{font-style:normal;font-weight:700;color:var(--muted)}
+.bregel .bpijl{margin-left:10px}
+.brij{cursor:pointer}
+.bnaam{border:0;background:none;padding:0;margin:0;font:inherit;font-weight:700;color:var(--text);text-align:left;cursor:pointer}
+.bal td.bp{text-align:right;width:18px}
+.bal .bxr>td{padding:0;border:0}
+.bal .bxr .bx{padding:4px 0 2px}
+.bx[hidden],.bxr[hidden]{display:none}
+.bal .bx .sr{border:1px solid var(--line)}
+.bal .balknop{margin:10px 0 0}
+.bal .bi2>.balknop:first-child{margin:0}
+.bal .bwo{margin:10px 0 0;font-size:calc(14px*var(--fs));font-weight:700}
 /* BEGIN-OUD */
 .nogap .top>*+*{margin-left:10px}
 .nogap .top>i:first-child,.nogap .top>svg:first-child{margin-right:10px}
@@ -905,7 +922,7 @@ h2.mnk{margin:2px 0 10px;font-size:calc(26px*var(--fs))}
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
       <p class="klein" id="s_md" style="margin-top:16px"></p>
-      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 13-12 20:30</p>
+      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 13-12 21:00</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -9267,6 +9284,9 @@ function assData() {
         return; var o = m[k] || (m[k] = { k: k, n: 0, w: 0 }); o.n += w.aantal || 0; o.w++; }); }); return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.n - a.n || String(a.k).localeCompare(b.k, 'nl'); }); };
     var flesWord = function (n) { return n + (n === 1 ? ' fles ' : ' flessen '); };
     var geleerd = smaakGeleerd(), zelf = smaakGekozen();
+    // advies: t = tekst, w = de wijnen die erbij horen (leeg = niet aantikbaar), u = uitleg
+    var advies = function (lijst, t, w, u) { return lijst.push({ t: t, w: w || [], u: u || '' }); };
+    var vanType = function (t) { return l.filter(function (w) { return w.type === t; }); };
     var ty = {};
     tel(function (w) { return w.type || 'Onbekend'; }).forEach(function (x) { ty[x.k] = x.n; });
     var VOORB = { Rood: 'rood', Wit: 'wit', Bubbels: 'bijvoorbeeld cava, crémant, champagne of prosecco', 'Rosé': 'bijvoorbeeld een droge rosé', Dessert: 'bijvoorbeeld een zoete wijn of port' };
@@ -9276,92 +9296,106 @@ function assData() {
         var naam = ASS_NAAM[r[0]] || r[0];
         if (st === 'info') {
             var p = geleerd.perType[r[0]], lik = p ? topVan(p.druif, 2).concat(topVan(p.land, 2)) : [];
-            koop.push(flesWord(min - n) + naam.toLowerCase() + ', ' + VOORB[r[0]] + '.' + (lik.length ? ' Eerder goed beoordeeld: ' + lik.join(', ') + '.' : ''));
+            advies(koop, flesWord(min - n) + naam.toLowerCase() + ', ' + VOORB[r[0]] + '.' + (lik.length ? ' Eerder goed beoordeeld: ' + lik.join(', ') + '.' : ''), vanType(r[0]));
         }
-        if (st === 'warn')
-            niet.push(naam + ': ' + flesWord(n - max) + 'boven optimaal (' + pc(n) + '%).');
-        return { k: naam, n: n, p: pc(n), min: min, max: max, st: st, tekst: st === 'info' ? (min - n) + ' tekort' : st === 'warn' ? (n - max) + ' te veel' : st ? 'Goed' : '' };
+        if (st === 'warn') {
+            // zonder iets anders bij te kopen daalt het totaal mee: dan moeten er meer weg dan het verschil
+            var weg = r[2] < 100 ? Math.ceil((n - r[2] * fl / 100) / (1 - r[2] / 100) - 1e-9) : 0;
+            advies(niet, naam + ': ' + pc(n) + '%, ' + flesWord(n - max) + 'te veel.', vanType(r[0]), n + ' − ' + max + ' (hoogste optimaal) = ' + (n - max) + ' bij hetzelfde totaal.' + (weg > n - max ? ' Drink je alleen ' + naam.toLowerCase() + ', dan moeten er ' + weg + ' weg.' : ''));
+        }
+        return { k: naam, type: r[0], n: n, p: pc(n), min: min, max: max, st: st, w: vanType(r[0]), tekst: st === 'info' ? (min - n) + ' tekort' : st === 'warn' ? (n - max) + ' te veel' : st ? 'Goed' : '' };
     });
     var landen = tel(function (w) { return w.land; }), regios = tel(function (w) { return w.regio; }), druiven = tel(null, druivenVan);
     var bd = tel(function (w) { return bodyVan(w) || 'Onbekend'; }), zt = tel(function (w) { return w.zoetheid || 'Droog'; });
-    var cel = function (t, b) { return l.some(function (w) { return w.type === t && bodyVan(w) === b; }); };
+    var uitLand = function (k) { return l.filter(function (w) { return w.land === k; }); };
     if (gen) {
-        if (ty.Rood) {
-            if (!cel('Rood', 'Licht'))
-                koop.push('Een lichte rode wijn, bijvoorbeeld Pinot Noir of Gamay.');
-            if (!cel('Rood', 'Vol'))
-                koop.push('Een volle rode wijn, bijvoorbeeld Syrah of een gerijpte Rioja.');
-        }
-        if (ty.Wit) {
-            if (!cel('Wit', 'Licht'))
-                koop.push('Een lichte, frisse witte wijn, bijvoorbeeld Muscadet of Vinho Verde.');
-            if (!cel('Wit', 'Vol'))
-                koop.push('Een volle witte wijn, bijvoorbeeld gerijpte Chardonnay.');
-        }
-        bd.forEach(function (x) { if (x.k !== 'Onbekend' && pc(x.n) > 45)
-            niet.push(x.k + ' (body): ' + pc(x.n) + '% van je flessen.'); });
         if (!zt.some(function (x) { return x.k !== 'Droog'; }))
-            koop.push('Een wijn met wat restzoet (bijvoorbeeld een Riesling Kabinett), voor pittig eten.');
+            advies(koop, 'Een wijn met wat restzoet (bijvoorbeeld een Riesling Kabinett), voor pittig eten.');
         if (landen[0] && pc(landen[0].n) > 40)
-            niet.push(landen[0].k + ': ' + pc(landen[0].n) + '% van je flessen.');
+            advies(niet, landen[0].k + ': ' + pc(landen[0].n) + '% van je flessen.', uitLand(landen[0].k));
         if (landen.length < 4)
-            koop.push('Een derde of vierde land: je kelder komt uit ' + landen.length + '.');
+            advies(koop, 'Een derde of vierde land: je kelder komt uit ' + landen.length + '.', l.filter(function (w) { return w.land; }));
         var heeft_1 = function (n) { return landen.some(function (x) { return String(x.k).toLowerCase() === n.toLowerCase(); }); };
         var mist = ['Frankrijk', 'Italië', 'Duitsland', 'Spanje', 'Portugal'].filter(function (n) { return !heeft_1(n); });
         if (mist.length)
-            koop.push('Nog geen wijn uit ' + mist.join(', ') + '.');
+            advies(koop, 'Nog geen wijn uit ' + mist.join(', ') + '.');
         var fr = landen.filter(function (x) { return /^frankrijk$/i.test(x.k); })[0];
         if (fr && pc(fr.n) < 15)
-            koop.push('Frankrijk is ' + pc(fr.n) + '%; Bourgogne, Rhône of Loire vullen dat aan.');
+            advies(koop, 'Frankrijk is ' + pc(fr.n) + '%; Bourgogne, Rhône of Loire vullen dat aan.', uitLand(fr.k));
         if (!['Argentinië', 'Chili', 'Zuid-Afrika', 'Australië', 'Nieuw-Zeeland', 'Verenigde Staten', 'VS'].some(heeft_1))
-            koop.push('Een wijn uit de Nieuwe Wereld.');
+            advies(koop, 'Een wijn uit de Nieuwe Wereld.');
         regios.forEach(function (x) { if (pc(x.n) > 20)
-            niet.push('Regio ' + x.k + ': ' + pc(x.n) + '% van je flessen.'); });
+            advies(niet, 'Regio ' + x.k + ': ' + pc(x.n) + '% van je flessen.', l.filter(function (w) { return w.regio === x.k; })); });
         if (druiven.length < 10)
-            koop.push('Meer verschillende druiven: er staan er ' + druiven.length + ' in.');
+            advies(koop, 'Meer verschillende druiven: er staan er ' + druiven.length + ' in.', l.filter(function (w) { return druivenVan(w).length; }));
         druiven.forEach(function (x) { if (pc(x.n) > 30)
-            niet.push('Druif ' + x.k + ': in ' + pc(x.n) + '% van je flessen.'); });
+            advies(niet, 'Druif ' + x.k + ': in ' + pc(x.n) + '% van je flessen.', l.filter(function (w) { return druivenVan(w).indexOf(x.k) >= 0; })); });
         l.forEach(function (w) { if ((w.aantal || 0) >= 10 && pc(w.aantal) >= 6)
-            niet.push('Veel van één wijn: ' + w.naam + (w.jaar ? ' ' + w.jaar : '') + ' (' + w.aantal + ' flessen).'); });
+            advies(niet, 'Veel van één wijn: ' + w.naam + (w.jaar ? ' ' + w.jaar : '') + ' (' + w.aantal + ' flessen).', [w]); });
     }
-    var jaar = function (w) { return parseInt(w.jaar, 10) || 0; };
-    var jv = ['Voor 2000', '2000 t/m 2009', '2010 t/m 2019', '2020 en later', 'Zonder jaar'];
-    var jr = tel(function (w) { var y = jaar(w); return !y ? jv[4] : y < 2000 ? jv[0] : y < 2010 ? jv[1] : y < 2020 ? jv[2] : jv[3]; }).sort(function (a, b) { return jv.indexOf(a.k) - jv.indexOf(b.k); });
-    if (gen) {
-        if (!l.some(function (w) { return jaar(w) && jaar(w) <= 2014; }))
-            koop.push('Een paar jaargangen van 2014 of ouder, voor rijpe smaken.');
-        var nieuw = somAant(l.filter(function (w) { return jaar(w) >= 2020; }));
-        if (pc(nieuw) > 60)
-            niet.push('Jaargang 2020 of later: ' + pc(nieuw) + '% van je flessen.');
-    }
-    var stat = l.map(function (w) { return ({ w: w, st: venster(w).st || '' }); });
-    var lang = somAant(stat.filter(function (x) { return ['jong', 'bewaren', 'beter'].indexOf(x.st) >= 0; }).map(function (x) { return x.w; }));
-    var eerst = stat.filter(function (x) { return x.st === 'over' || x.st === 'laatste'; }).sort(function (a, b) { return (a.st === 'over' ? 0 : 1) - (b.st === 'over' ? 0 : 1) || (b.w.aantal || 0) - (a.w.aantal || 0); });
-    var kort = somAant(eerst.map(function (x) { return x.w; })), voorbij = somAant(eerst.filter(function (x) { return x.st === 'over'; }).map(function (x) { return x.w; }));
-    if (gen && pc(lang) < 15)
-        koop.push('Een paar wijnen die 5 tot 10 jaar kunnen liggen.');
-    if (kort)
-        drink.push(flesWord(kort) + 'met een venster dat voorbij is (' + voorbij + ') of dit of volgend jaar eindigt (' + (kort - voorbij) + ').');
-    var et = KZ_ETEN.map(function (g) { var h = l.filter(function (w) { return kzHit(String(w.eten || '').toLowerCase(), g[1]); }); return { k: g[0], n: somAant(h) }; }).sort(function (a, b) { return b.n - a.n; });
+    // Drinken en bewaren: op het drinkvenster, niet op de jaargang
+    var stat = l.map(function (w) { var x = venster(w); return { w: w, st: x.st || '', t: x.t }; });
+    var kies = function (f) { return stat.filter(f).map(function (x) { return x.w; }); };
+    var eerst = [['Voorbij', kies(function (x) { return x.st === 'over'; })], ['Eindigt ' + NU, kies(function (x) { return x.st === 'laatste' && x.t <= NU; })], ['Eindigt ' + (NU + 1), kies(function (x) { return x.st === 'laatste' && x.t > NU; })]];
+    var BEWAAR = NU + 4; // bewaarwijn: kan nog minstens vier jaar (13-12-2026: tot 2030 of later)
+    var later = function (x) { return x.st !== 'over' && x.st !== 'laatste'; };
+    var bewaarW = kies(function (x) { return later(x) && x.t >= BEWAAR; });
+    var bewaren = [[(NU + 2) + '–' + (BEWAAR - 1), kies(function (x) { return later(x) && x.t && x.t < BEWAAR; })], [BEWAAR + ' of later (bewaarwijn)', bewaarW], ['Eindjaar onbekend', kies(function (x) { return later(x) && !x.t; })]];
+    var nogNiet = kies(function (x) { return x.st === 'bewaren'; });
+    var bewaarP = pc(somAant(bewaarW));
+    if (gen && bewaarP < 15)
+        advies(koop, 'Een paar bewaarwijnen: te drinken tot ' + BEWAAR + ' of later.', bewaarW);
+    // Bij eten: verschillende wijnen die je nu kunt openen
+    var nuOk = stat.filter(function (x) { return x.st !== 'bewaren'; }).map(function (x) { return x.w; });
+    var et = KZ_ETEN.map(function (g) { var h = nuOk.filter(function (w) { return kzHit(String(w.eten || '').toLowerCase(), g[1]); }); return { k: g[0], n: h.length, w: h }; }).sort(function (a, b) { return b.n - a.n; });
     var metEten = l.filter(function (w) { return String(w.eten || '').trim(); }).length, etenOk = metEten >= l.length * 0.7;
     if (gen && etenOk)
-        et.filter(function (x) { return !x.n && !(x.k === 'Dessert' && koop.some(function (t) { return /dessert/i.test(t); })); }).forEach(function (x) { return koop.push('Een wijn bij ' + x.k.toLowerCase() + '.'); });
+        et.filter(function (x) { return !x.n && !(x.k === 'Dessert' && koop.some(function (a) { return /dessert/i.test(a.t); })); }).forEach(function (x) { return advies(koop, 'Een wijn bij ' + x.k.toLowerCase() + '.'); });
     var prn = l.map(function (w) { return prijsNum(w.prijs); }).filter(function (p) { return !isNaN(p); });
     if (gen && prn.length) {
         if (!prn.some(function (p) { return p >= 20; }))
-            koop.push('Een paar bijzondere flessen van € 20 of meer.');
+            advies(koop, 'Een paar bijzondere flessen van € 20 of meer.');
         if (!prn.some(function (p) { return p < 10; }))
-            koop.push('Een doordeweekse wijn onder € 10.');
+            advies(koop, 'Een doordeweekse wijn onder € 10.');
     }
-    var pv = ['Tot € 10', '€ 10 tot 20', '€ 20 tot 40', 'Vanaf € 40', 'Zonder prijs'];
-    var pr = tel(function (w) { var p = prijsNum(w.prijs); return isNaN(p) ? pv[4] : p < 10 ? pv[0] : p < 20 ? pv[1] : p < 40 ? pv[2] : pv[3]; }).sort(function (a, b) { return pv.indexOf(a.k) - pv.indexOf(b.k); });
-    return { fl: fl, wijnen: l.length, gen: gen, pc: pc, soorten: soorten, landen: landen, regios: regios, druiven: druiven, bd: bd, zt: zt, jr: jr, lang: pc(lang), kort: pc(kort), eerst: eerst, et: et, etenOk: etenOk, metEten: metEten, pr: pr, koop: koop, drink: drink, niet: niet, geleerd: geleerd, zelf: zelf };
+    return { l: l, fl: fl, wijnen: l.length, gen: gen, pc: pc, soorten: soorten, landen: landen, regios: regios, druiven: druiven, bd: bd, zt: zt, eerst: eerst, bewaren: bewaren, bewaarP: bewaarP, BEWAAR: BEWAAR, nogNiet: nogNiet, et: et, etenOk: etenOk, metEten: metEten, koop: koop, niet: niet, geleerd: geleerd, zelf: zelf };
 }
 var stChip = function (st, t) { return st ? "<span class=\"st ".concat(st, "\">").concat(esc(t), "</span>") : ''; };
 var balTegel = function (titel, inhoud, noot) { return "<section class=\"bal\"><h2>".concat(esc(titel), "</h2><div class=\"bi2\">").concat(inhoud).concat(noot ? "<div class=\"klein\">".concat(esc(noot), "</div>") : '', "</div></section>"); };
 var balBalk = function (k, p, st, grens) { return "<div class=\"bb ".concat(st, "\"><div class=\"bbk\"><span>").concat(esc(k), "</span><b>").concat(p, "%</b></div><div class=\"bbb\"><i style=\"width:").concat(Math.min(100, p), "%\"></i>").concat(grens ? "<u style=\"left:".concat(grens, "%\"></u>") : '', "</div></div>"); };
-function balBalken(d, rijen, grens, max) {
-    return rijen.length ? rijen.slice(0, max || 8).map(function (x) { return balBalk(x.k, d.pc(x.n), !d.gen ? 'ok' : grens && d.pc(x.n) > grens ? 'warn' : 'ok', grens); }).join('') : '<p class="klein">Geen gegevens.</p>';
+// Wat is uitgeklapt, en welke wijnen horen bij elke regel. De lijst wordt pas bij het openen gemaakt.
+var balOpen = {};
+var balL = {};
+var wijnWoord = function (n) { return n + (n === 1 ? ' wijn' : ' wijnen'); };
+function balRijen(a) {
+    if (!a.length)
+        return '<p class="klein">Nu geen wijnen in je kelder.</p>';
+    return a.slice().sort(function (x, y) { return (venster(x).t || 9999) - (venster(y).t || 9999) || String(x.naam).localeCompare(String(y.naam), 'nl'); }).map(function (w) {
+        var t = venster(w).t;
+        return "<div class=\"sr\" data-sw=\"".concat(esc(w.id), "\"><b>").concat(esc(w.naam)).concat(w.jaar ? ' ' + esc(w.jaar) : '', "</b><span>").concat(w.aantal, " fl.").concat(t ? ' · tot ' + t : '', "</span></div>");
+    }).join('');
+}
+var balPijl = function (key) { return "<i class=\"bpijl\" aria-hidden=\"true\">".concat(balOpen[key] ? '▾' : '▸', "</i>"); };
+var balVak = function (key, inhoud) { return "<div class=\"bx\" data-bx=\"".concat(esc(key), "\"").concat(balOpen[key] ? '' : ' hidden', ">").concat(balOpen[key] ? inhoud() : '', "</div>"); };
+// Aantikbare regel (advies, balk, losse zin)
+function balRegel(key, inhoud, wijnen) {
+    balL[key] = function () { return balRijen(wijnen); };
+    return "<button type=\"button\" class=\"bregel\" data-bal=\"".concat(esc(key), "\" aria-expanded=\"").concat(balOpen[key] ? 'true' : 'false', "\"><span class=\"brt\">").concat(inhoud, "</span>").concat(balPijl(key), "</button>") + balVak(key, balL[key]);
+}
+// Aantikbare tabelrij
+function balTr(key, naam, cellen, wijnen) {
+    balL[key] = function () { return balRijen(wijnen); };
+    var n = cellen.length + 2;
+    return "<tr class=\"brij\" data-bal=\"".concat(esc(key), "\"><th scope=\"row\"><button type=\"button\" class=\"bnaam\" aria-expanded=\"").concat(balOpen[key] ? 'true' : 'false', "\">").concat(esc(naam), "</button></th>").concat(cellen.map(function (c) { return '<td>' + c + '</td>'; }).join(''), "<td class=\"bp\">").concat(balPijl(key), "</td></tr><tr class=\"bxr\"").concat(balOpen[key] ? '' : ' hidden', "><td colspan=\"").concat(n, "\">").concat(balVak(key, balL[key]), "</td></tr>");
+}
+var balTabel = function (koppen, rijen) { return "<table><thead><tr>".concat(koppen.map(function (k) { return '<th scope="col">' + k + '</th>'; }).join(''), "<th></th></tr></thead><tbody>").concat(rijen, "</tbody></table>"); };
+function balBalken(d, soort, rijen, grens, wijnenVan) {
+    return rijen.length ? rijen.map(function (x) { return balRegel(soort + ':' + x.k, balBalk(x.k, d.pc(x.n), !d.gen ? 'ok' : grens && d.pc(x.n) > grens ? 'warn' : 'ok', grens), wijnenVan(x.k)); }).join('') : '<p class="klein">Geen gegevens.</p>';
+}
+// Hele tegel die dichtgeklapt begint
+function balDicht(titel, key, knop, inhoud) {
+    balL[key] = inhoud;
+    return balTegel(titel, "<button type=\"button\" class=\"knop sec balknop\" data-bal=\"".concat(esc(key), "\" aria-expanded=\"").concat(balOpen[key] ? 'true' : 'false', "\">").concat(balPijl(key), " ").concat(esc(knop), "</button>") + balVak(key, inhoud));
 }
 function balSmaak(d) {
     var z = d.zelf, g = d.geleerd.t;
@@ -9385,37 +9419,80 @@ function balSmaak(d) {
         + "<button class=\"knop sec\" type=\"button\" id=\"smKies\" style=\"margin:10px 0 0\">".concat(smaakOpen ? 'Klaar' : 'Zelf aanvinken', "</button>").concat(smaakOpen ? chips : ''), d.geleerd.n ? 'Geleerd van ' + d.geleerd.n + (d.geleerd.n === 1 ? ' wijn' : ' wijnen') + ' met 4 of 5 sterren of “opnieuw kopen”. Aroma’s komen uit je proefnotities bij die wijnen.' : 'Nog geen wijnen met 4 of 5 sterren of “opnieuw kopen”. Geef sterren in het logboek, of vink hierboven zelf aan.');
 }
 function balSoort(d) {
-    var rij = d.soorten.map(function (r) { return "<tr><th scope=\"row\">".concat(esc(r.k), "</th><td><b>").concat(r.n, "</b> \u00B7 ").concat(r.p, "%</td><td>").concat(r.min === r.max ? r.min : r.min + '–' + r.max, "</td><td>").concat(stChip(r.st, r.tekst), "</td></tr>"); }).join('');
+    var rij = d.soorten.map(function (r) { return balTr('soort:' + r.type, r.k, ["<b>".concat(r.n, "</b> \u00B7 ").concat(r.p, "%"), r.min === r.max ? r.min : r.min + '–' + r.max, stChip(r.st, r.tekst)], r.w); }).join('');
     var norm = assNorm(), c = normConcept || {};
     var inp = function (r, i) { return "<input type=\"number\" inputmode=\"numeric\" min=\"0\" max=\"100\" data-nr=\"".concat(esc(r[0]), "\" data-i=\"").concat(i, "\" value=\"").concat(esc(c[r[0] + i] !== undefined ? c[r[0] + i] : r[i]), "\" aria-label=\"").concat(esc(ASS_NAAM[r[0]] || r[0]), " ").concat(i === 1 ? 'minimaal' : 'maximaal', " procent\">"); };
     var vorm = !normOpen ? '' : "<div class=\"nrm\">".concat(norm.map(function (r) { return "<div class=\"lsl\">".concat(esc(ASS_NAAM[r[0]] || r[0]), "</div>").concat(inp(r, 1), " tot ").concat(inp(r, 2), " %"); }).join(''), "<div class=\"rij2\" style=\"margin-top:10px\"><button class=\"knop\" type=\"button\" id=\"nrBewaar\">Bewaar</button><button class=\"knop sec\" type=\"button\" id=\"nrTerug\">Terug naar schatting</button></div></div>");
-    return balTegel('Soort wijn', "<table><thead><tr><th scope=\"col\">Soort</th><th scope=\"col\">Nu</th><th scope=\"col\">Optimaal</th><th scope=\"col\">Oordeel</th></tr></thead><tbody>".concat(rij, "</tbody></table><button class=\"knop sec\" type=\"button\" id=\"nrOpen\" style=\"margin:10px 0 0\">").concat(normOpen ? 'Sluit' : 'Percentages aanpassen', "</button>").concat(vorm), 'Aantallen in flessen, bij ' + d.fl + ' flessen. ‘Optimaal’: ' + norm.map(function (r) { return (ASS_NAAM[r[0]] || r[0]).toLowerCase() + ' ' + r[1] + '–' + r[2] + '%'; }).join(', ') + '. ' + (normEigen() ? 'Door jou aangepast. ' : 'Een schatting, geen officiële norm. ') + prefStatus());
+    return balTegel('Soort wijn', "".concat(balTabel(['Soort', 'Flessen', 'Optimaal', 'Oordeel'], rij), "<button class=\"knop sec\" type=\"button\" id=\"nrOpen\" style=\"margin:10px 0 0\">").concat(normOpen ? 'Sluit' : 'Percentages aanpassen', "</button>").concat(vorm), 'Flessen, van ' + d.fl + ' in totaal. ‘Optimaal’: ' + norm.map(function (r) { return (ASS_NAAM[r[0]] || r[0]).toLowerCase() + ' ' + r[1] + '–' + r[2] + '%'; }).join(', ') + '. ' + (normEigen() ? 'Door jou aangepast. ' : 'Een schatting, geen officiële norm. ') + prefStatus());
 }
 function assHTML() {
     var d = assData();
-    $('#psub').textContent = flesTxt(d.fl) + ' · ' + d.wijnen + (d.wijnen === 1 ? ' wijn' : ' wijnen');
+    $('#psub').textContent = flesTxt(d.fl) + ' · ' + wijnWoord(d.wijnen);
     if (!d.fl)
         return '<p class="klein">Er liggen nog geen flessen in je kelder.</p>';
-    var adv = function (st, kop, a) { return a.length ? "<div class=\"adv ".concat(st, "\"><b>").concat(kop, "</b>").concat(a.map(function (t) { return "<div>".concat(esc(t), "</div>"); }).join(''), "</div>") : ''; };
-    var eerst = d.eerst.slice(0, 5).map(function (x) { return "<div class=\"sr\" data-sw=\"".concat(esc(x.w.id), "\"><b>").concat(esc(x.w.naam)).concat(x.w.jaar ? ' ' + esc(x.w.jaar) : '', "</b><span>").concat(x.w.aantal, " fl.</span></div>"); }).join('');
-    var advies = adv('warn', 'Eerst opdrinken', d.drink) + eerst + adv('info', 'Bijkopen', d.koop) + adv('warn', 'Nu niet bijkopen', d.niet);
+    balL = {};
     var h = d.gen ? '<div class="bleg">' + stChip('ok', 'Goed') + stChip('info', 'Te weinig') + stChip('warn', 'Te veel') + '</div>' : '<p class="klein">Vanaf 10 flessen geeft de app een oordeel.</p>';
-    h += balTegel('Advies', advies || '<p class="klein">Niets opvallends.</p>');
+    // Eerst opdrinken: optelsom per jaar, met alle wijnen erachter
+    var alle = [].concat(d.eerst[0][1], d.eerst[1][1], d.eerst[2][1]);
+    if (alle.length) {
+        var rijen = d.eerst.map(function (g, i) { return balTr('eerst:' + i, g[0], [g[1].length, '<b>' + somAant(g[1]) + '</b>'], g[1]); }).join('')
+            + "<tr><th scope=\"row\">Samen</th><td><b>".concat(alle.length, "</b></td><td><b>").concat(somAant(alle), "</b></td><td></td></tr>");
+        var knop = 'Alle ' + wijnWoord(alle.length) + ' (' + flesTxt(somAant(alle)) + ')';
+        balL['eerst:alle'] = function () { return d.eerst.filter(function (g) { return g[1].length; }).map(function (g) { return "<div class=\"lsl\">".concat(esc(g[0]), " \u00B7 ").concat(wijnWoord(g[1].length), " \u00B7 ").concat(flesTxt(somAant(g[1])), "</div>") + balRijen(g[1]); }).join(''); };
+        h += balTegel('Eerst opdrinken', balTabel(['Venster', 'Wijnen', 'Flessen'], rijen) + "<button type=\"button\" class=\"knop sec balknop\" data-bal=\"eerst:alle\" aria-expanded=\"".concat(balOpen['eerst:alle'] ? 'true' : 'false', "\">").concat(balPijl('eerst:alle'), " ").concat(knop, "</button>") + balVak('eerst:alle', balL['eerst:alle']));
+    }
+    var regels = function (soort, a) { return a.map(function (x, i) {
+        var t = esc(x.t) + (x.u ? '<small>' + esc(x.u) + '</small>' : '');
+        return x.w.length ? balRegel(soort + ':' + x.t.replace(/[0-9]+/g, '#'), t, x.w) : "<div class=\"bregel plat\"><span class=\"brt\">".concat(t, "</span></div>");
+    }).join(''); };
+    h += balTegel('Bijkopen', d.koop.length ? regels('koop', d.koop) : '<p class="klein">Niets opvallends.</p>');
+    h += balTegel('Hier heb je veel van', d.niet.length ? regels('veel', d.niet) : '<p class="klein">Niets opvallends.</p>');
     h += balSoort(d);
-    h += balTegel('Land', balBalken(d, d.landen, 40), 'Streep = hoogstens 40% uit één land (schatting).');
-    h += balTegel('Regio', balBalken(d, d.regios, 20), (d.regios.length > 8 ? 'Grootste 8 van ' + d.regios.length + '. ' : '') + 'Streep = hoogstens 20% per regio (schatting). Een andere schrijfwijze telt apart.');
-    h += balTegel('Druiven', balBalken(d, d.druiven, 30), (d.druiven.length > 8 ? 'Grootste 8 van ' + d.druiven.length + '. ' : '') + 'Elke wijn telt mee voor elke druif. Streep = hoogstens 30% (schatting).');
-    var zoet = d.zt.some(function (x) { return x.k !== 'Droog'; });
-    h += balTegel('Smaak: body en zoetheid', balBalken(d, d.bd, 45) + balBalken(d, d.zt, 0) + (d.gen && !zoet ? stChip('info', 'Restzoet ontbreekt') : ''), 'Streep = hoogstens 45% per body (schatting).');
-    h += balTegel('Bij eten', "<table><thead><tr><th scope=\"col\">Gerecht</th><th scope=\"col\">Flessen</th><th scope=\"col\">Oordeel</th></tr></thead><tbody>".concat(d.et.map(function (x) { return "<tr><th scope=\"row\">".concat(esc(x.k), "</th><td>").concat(x.n, "</td><td>").concat(!d.gen || !d.etenOk ? '' : x.n ? stChip('ok', 'Goed') : stChip('info', 'Ontbreekt'), "</td></tr>"); }).join(''), "</tbody></table>"), d.etenOk ? 'Goed = minstens één wijn. Volgens het veld ‘Past bij’.' : 'Bij ' + (d.wijnen - d.metEten) + ' wijnen is ‘Past bij’ niet ingevuld, daarom geen oordeel.');
-    h += balTegel('Jaargangen', d.jr.map(function (x) { return balBalk(x.k, d.pc(x.n), d.gen && x.k === '2020 en later' && d.pc(x.n) > 60 ? 'warn' : 'ok', x.k === '2020 en later' ? 60 : 0); }).join(''), 'Streep = hoogstens 60% van 2020 of later (schatting).');
-    h += balTegel('Bewaarwijnen', "<table><thead><tr><th scope=\"col\">Wat</th><th scope=\"col\">Nu</th><th scope=\"col\">Optimaal</th><th scope=\"col\">Oordeel</th></tr></thead><tbody><tr><th scope=\"row\">Kan nog rijpen</th><td>".concat(d.lang, "%</td><td>15% of meer</td><td>").concat(d.gen ? d.lang < 15 ? stChip('info', 'Te weinig') : stChip('ok', 'Goed') : '', "</td></tr><tr><th scope=\"row\">Voorbij of bijna</th><td>").concat(d.kort, "%</td><td>25% of minder</td><td>").concat(d.gen ? d.kort > 25 ? stChip('warn', 'Te veel') : stChip('ok', 'Goed') : '', "</td></tr></tbody></table>"), 'Drinkvensters zijn schattingen.');
-    h += balTegel('Prijs per fles (inkoop)', balBalken(d, d.pr, 0));
+    h += balTegel('Bij eten: keuze', balTabel(['Gerecht', 'Wijnen', 'Oordeel'], d.et.map(function (x) { return balTr('eten:' + x.k, x.k, ['<b>' + x.n + '</b>', !d.gen || !d.etenOk ? '' : !x.n ? stChip('info', 'Ontbreekt') : x.n < 3 ? stChip('warn', 'Weinig') : stChip('ok', 'Goed')], x.w); }).join('')), d.etenOk ? 'Verschillende wijnen die je nu kunt openen. 0 = ontbreekt, 1–2 = weinig, 3 of meer = goed (schatting). Eén wijn kan bij meer gerechten staan. Volgens het veld ‘Past bij’.' : 'Bij ' + (d.wijnen - d.metEten) + ' wijnen is ‘Past bij’ niet ingevuld, daarom geen oordeel.');
+    var bw = d.bewaren.filter(function (g, i) { return i < 2 || g[1].length; }).map(function (g) { return balTr('bewaar:' + g[0].replace(/[0-9]+/g, '#'), g[0], [g[1].length, '<b>' + somAant(g[1]) + '</b>'], g[1]); }).join('');
+    h += balTegel('Bewaren', balTabel(['Drinken tot', 'Wijnen', 'Flessen'], bw)
+        + (d.nogNiet.length ? balRegel('bewaar:dicht', 'Waarvan nog niet openen: ' + wijnWoord(d.nogNiet.length) + ', ' + flesTxt(somAant(d.nogNiet)), d.nogNiet) : '')
+        + (d.gen ? '<p class="bwo">Bewaarwijn: ' + d.bewaarP + '% van je flessen ' + (d.bewaarP < 15 ? stChip('info', 'Te weinig') : stChip('ok', 'Goed')) + '</p>' : ''), 'Op het drinkvenster, niet op de jaargang. Doel: 15% of meer bewaarwijn (schatting).');
+    h += balDicht('Herkomst', 'herkomst', 'Land, regio en druiven', function () {
+        return '<div class="lsl">Land</div>' + balBalken(d, 'land', d.landen, 40, function (k) { return d.l.filter(function (w) { return w.land === k; }); })
+            + '<div class="lsl">Regio</div>' + balBalken(d, 'regio', d.regios, 20, function (k) { return d.l.filter(function (w) { return w.regio === k; }); })
+            + '<div class="lsl">Druiven</div>' + balBalken(d, 'druif', d.druiven, 30, function (k) { return d.l.filter(function (w) { return druivenVan(w).indexOf(k) >= 0; }); })
+            + '<div class="klein">Streep = schatting: hoogstens 40% uit één land, 20% per regio, 30% per druif. Elke wijn telt mee voor elke druif. Een andere schrijfwijze telt apart.</div>';
+    });
+    h += balDicht('Smaak: body en zoetheid', 'body', 'Body en zoetheid', function () {
+        return '<div class="lsl">Body</div>' + balBalken(d, 'bd', d.bd, 0, function (k) { return d.l.filter(function (w) { return (bodyVan(w) || 'Onbekend') === k; }); })
+            + '<div class="lsl">Zoetheid</div>' + balBalken(d, 'zt', d.zt, 0, function (k) { return d.l.filter(function (w) { return (w.zoetheid || 'Droog') === k; }); })
+            + '<div class="klein">Alleen ter informatie: body is deels geschat uit alcohol en smaaktekst.</div>';
+    });
     h += balSmaak(d);
     return h;
 }
+function balWissel(el) {
+    var key = el.getAttribute('data-bal'), open = !balOpen[key];
+    if (open)
+        balOpen[key] = 1;
+    else
+        delete balOpen[key];
+    // de bijbehorende lijst staat direct na de knop, of in de rij eronder
+    var tr = el.tagName === 'TR', vak = tr ? el.nextElementSibling.querySelector('[data-bx]') : el.nextElementSibling;
+    if (open)
+        vak.innerHTML = balL[key]();
+    vak.hidden = !open;
+    if (tr)
+        el.nextElementSibling.hidden = !open;
+    var p = el.querySelector('.bpijl');
+    if (p)
+        p.textContent = open ? '▾' : '▸';
+    var b = tr ? el.querySelector('.bnaam') : el;
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
 // klikken in het balansscherm
 function balKlik(t) {
+    var bl = t.closest('[data-bal]');
+    if (bl) {
+        balWissel(bl);
+        return true;
+    }
     var sm = t.closest('[data-sm]');
     if (sm) {
         var soort = sm.getAttribute('data-sm'), v = sm.getAttribute('data-v');
