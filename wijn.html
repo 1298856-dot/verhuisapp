@@ -518,12 +518,12 @@ button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--b
 .ftblok{margin:6px -2px 4px}.ftblok h3{margin:0 2px 2px;padding:10px 0 4px;border-top:2px solid var(--brand);font-size:calc(19px*var(--fs));color:var(--text)}
 .ftk{margin:10px 2px 6px;font-size:calc(15px*var(--fs));font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
 .ftg{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -3px}
-#kzf .ftg .chip.ft{box-sizing:border-box;width:calc(33.333% - 6px);margin:0 3px 6px;min-height:58px;padding:6px 4px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;text-align:center;white-space:normal;line-height:1.2;border:1px solid transparent;border-radius:14px;background:var(--soft);color:var(--text);position:relative}
-#kzf .ftg.twee .chip.ft{width:calc(50% - 6px)}@media (max-width:340px){#kzf .ftg .chip.ft{width:calc(50% - 6px)}}
-#kzf .ft b{font-weight:600;font-size:calc(14px*var(--fs));max-width:100%;word-wrap:break-word;overflow-wrap:break-word}
-#kzf .ft small{font-size:calc(13px*var(--fs));color:var(--muted);margin-top:2px}.ft small i{display:none}
-#kzf .ftg .chip.ft.on{background:var(--brand);border-color:var(--brand);color:#fff}#kzf .ft.on small{color:#fff}
-#kzf .ft.on:after{content:'\2713';position:absolute;top:3px;right:7px;font-size:13px;font-weight:700}
+#kzf .ftg .chip.ft,#v_vs .ftg .chip.ft{box-sizing:border-box;width:calc(33.333% - 6px);margin:0 3px 6px;min-height:58px;padding:6px 4px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;text-align:center;white-space:normal;line-height:1.2;border:1px solid transparent;border-radius:14px;background:var(--soft);color:var(--text);position:relative}
+#kzf .ftg.twee .chip.ft,#v_vs .ftg.twee .chip.ft{width:calc(50% - 6px)}@media (max-width:340px){#kzf .ftg .chip.ft,#v_vs .ftg .chip.ft{width:calc(50% - 6px)}}
+#kzf .ft b,#v_vs .ft b{font-weight:600;font-size:calc(14px*var(--fs));max-width:100%;word-wrap:break-word;overflow-wrap:break-word}
+#kzf .ft small,#v_vs .ft small{font-size:calc(13px*var(--fs));color:var(--muted);margin-top:2px}.ft small i{display:none}
+#kzf .ftg .chip.ft.on,#v_vs .ftg .chip.ft.on{background:var(--brand);border-color:var(--brand);color:#fff}#kzf .ft.on small,#v_vs .ft.on small{color:#fff}
+#kzf .ft.on:after,#v_vs .ft.on:after{content:'\2713';position:absolute;top:3px;right:7px;font-size:13px;font-weight:700}
 .ft .stip{display:block;width:14px;height:14px;border-radius:7px;margin-bottom:4px;border:1px solid rgba(128,128,128,.5)}
 .ftm>summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:calc(15px*var(--fs));padding:8px 2px 10px;outline:0}
 #kzf .ftd .chip.dvk{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;box-sizing:border-box;width:100%;margin:0 0 6px;padding:8px 12px;min-height:58px;text-align:left;white-space:normal;border:1px solid transparent;border-left:6px solid var(--muted);border-radius:12px;background:var(--soft);color:var(--text)}
@@ -608,6 +608,13 @@ html[data-t=dark] .lseg button.on{background:#523f44;color:#fff}
 #etJaar{margin:0 0 10px}.etk2{cursor:pointer}.etq{color:var(--warn);font-weight:700}.ett{width:100%;border-collapse:collapse;margin-top:8px;table-layout:fixed}.ett th,.ett td{text-align:left;vertical-align:top;padding:4px 6px 4px 0;border-top:1px solid var(--line);word-wrap:break-word;font-size:calc(15px*var(--fs))}.ett th{color:var(--muted);font-size:calc(13px*var(--fs))}.ett td:first-child{width:42%}
 .etkw .chip{margin:8px 8px 0 0}.etdw{border-top:1px solid var(--line);padding:8px 0;margin-top:8px}.etdw small{display:block;color:var(--muted)}.etdw .chip{display:block;margin-top:6px}
 .etrij{text-align:left}
+.vdtempo summary{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;list-style:none;min-height:44px;cursor:pointer}.vdtempo summary::-webkit-details-marker{display:none}
+.vdtempo summary .tpt{-webkit-flex:1;flex:1;min-width:0}.vdtempo .tpt b{display:block;font-size:calc(17px*var(--fs))}.vdtempo .tpt small{display:block;color:var(--muted);font-size:calc(14px*var(--fs))}.vdtempo summary i{font-style:normal;font-size:22px;color:var(--muted);padding-left:8px}.vdtempo[open] summary i{-webkit-transform:rotate(90deg);transform:rotate(90deg)}
+.hk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:2px 0 10px}
+.hkg b{font-size:calc(40px*var(--fs));line-height:1;color:var(--accent);margin-right:8px}.hkg span{color:var(--muted);font-size:calc(16px*var(--fs))}
+.hkbar{display:-webkit-flex;display:flex;height:14px;border-radius:7px;overflow:hidden;margin:12px 0 8px}.hkbar i{display:block;min-width:3px}
+.hkleg{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;font-size:calc(15px*var(--fs))}.hkleg span{margin:0 14px 2px 0;white-space:nowrap}.hkleg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px}
+.hkv{display:block;width:100%;margin-top:12px;min-height:48px;border:0;border-radius:12px;background:var(--brand);color:#fff;font-size:calc(17px*var(--fs));font-weight:600}
 /* BEGIN-OUD */
 .nogap .top>*+*{margin-left:10px}
 .nogap .top>i:first-child,.nogap .top>svg:first-child{margin-right:10px}
@@ -739,13 +746,12 @@ html[data-t=dark] .lseg button.on{background:#523f44;color:#fff}
       <div class="top"><div><h1>Kelder</h1><div class="sub" id="sub"></div></div><button class="ib" id="bRef" aria-label="Verversen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"></path><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"></path></svg></button></div>
       <div class="zbar" id="zbar">
         <div class="zoek"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M21 21l-6 -6"></path></svg><input id="zoek" type="search" placeholder="Zoek wijn, gerecht, vak of functie …" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="zx" id="zClear" type="button" aria-label="Zoekopdracht wissen" hidden>×</button></div>
-        <div class="zrec" id="zrec" hidden></div>
         <div class="zhint" id="zhint" hidden></div>
         <div class="chips" id="chips"></div>
       </div>
       <div id="fpan" hidden></div>
       <div id="home">
-      <div class="stats" id="stats"></div>
+      <div id="stats"></div>
       <div id="vandaag"></div>
       <div class="kbtns" hidden><button class="gk-knop" id="gKnop" data-go="grab"><svg class="glogo" viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-14 17 16)"><rect x="14.5" y="3" width="5" height="9" rx="1.5" fill="#c9a24a"/><path d="M13 12h8v6H13z" fill="#6e1f2f"/></g><g transform="rotate(12 31 16)"><rect x="28.5" y="2" width="5" height="10" rx="1.5" fill="#8a2236"/><path d="M27 12h8v6h-8z" fill="#8a2236"/></g><rect x="22" y="5" width="4.5" height="12" rx="1.5" fill="#e8929f"/><path d="M8 20h32l-3 22a3 3 0 0 1-3 2.6H14a3 3 0 0 1-3-2.6z" fill="#b5793d"/><path d="M9 26h30M10 35h28" stroke="#6b4423" stroke-width="2.2" fill="none"/><path d="M17 20l1.5 24M24 20v24.6M31 20l-1.5 24" stroke="#8d5a2b" stroke-width="1.2" fill="none"/><ellipse cx="24" cy="20" rx="16" ry="3.2" fill="#d19a5a"/><path d="M40 6l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1zM6 10l.8 1.8 1.8.8-1.8.8L6 15.2l-.8-1.8-1.8-.8 1.8-.8z" fill="#f2c14e"/></svg><span>Grabbelton</span><b>0</b></button><button class="gk-knop" id="pKnop"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><path d="M13.5 17.2h7.5M17.2 13.5V21"/></svg><span>Opslag</span></button></div>
       </div>
@@ -857,7 +863,7 @@ html[data-t=dark] .lseg button.on{background:#523f44;color:#fff}
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
       <p class="klein" id="s_md" style="margin-top:16px"></p>
-      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 13-12 16:35</p>
+      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 13-12 17:05</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -3530,7 +3536,8 @@ function fnZoek(t) {
     return FUNCTIES.map(function (f, i) { return [f, i]; }).filter(function (x) { var h = ' ' + zNorm(x[0][0] + ' ' + x[0][1]); return w.every(function (k) { return h.indexOf(' ' + k) >= 0; }); }).slice(0, 4);
 }
 // ===================== VOORSTEL (vanuit Kelder) EN TEMPO (in Kelder) =====================
-var vsG = '', vsF = { type: '', land: '', druif: '' };
+var vsG = '', vsF = vsLeeg(), vsOpen = false, vsMeer = { druif: false, groep: false };
+function vsLeeg() { return { type: [], druif: [], land: [], body: [], zoet: [], tan: [], groep: [], prijs: [] }; }
 var VS_G = {
     over: ['Over de top', 'venster voorbij: proef eerst', function (w) { return venster(w).st === 'over'; }],
     nu: ['Nu drinken', 'venster eindigt in ' + NU + ' of ' + (NU + 1), function (w) { return venster(w).st === 'laatste'; }],
@@ -3550,23 +3557,39 @@ function tekenVs() {
         return;
     }
     var basis = vsGroep(vsG);
-    var waarden = function (w, k) { return k === 'type' ? [w.type] : k === 'land' ? [String(w.land || '').trim()] : druivenVan(w); };
-    var past = function (w, behalve) { return Object.keys(vsF).every(function (k) { return k === behalve || !vsF[k] || waarden(w, k).indexOf(vsF[k]) >= 0; }); };
-    h += "<p class=\"klein vsu\">".concat(esc(VS_G[vsG][0]), ": ").concat(esc(VS_G[vsG][1]), ".</p>");
-    [['type', 'Soort'], ['land', 'Land'], ['druif', 'Druif']].forEach(function (_a) {
-        var _b = __read(_a, 2), k = _b[0], t = _b[1];
-        var n = {};
-        basis.filter(function (w) { return past(w, k); }).forEach(function (w) { return waarden(w, k).forEach(function (v) { if (v)
-            n[v] = (n[v] || 0) + 1; }); });
-        if (vsF[k] && !n[vsF[k]])
-            n[vsF[k]] = 0;
-        var l = Object.keys(n).sort(function (a, b) { return n[b] - n[a] || a.localeCompare(b, 'nl'); });
-        if (l.length < 2 && !vsF[k])
-            return;
-        h += "<div class=\"kzl\">".concat(t, "</div><div class=\"chips w vsf\">") + l.map(function (v) { return "<button type=\"button\" class=\"chip".concat(vsF[k] === v ? ' on' : '', "\" data-vsk=\"").concat(k, "\" data-v=\"").concat(esc(v), "\">").concat(esc(v), " (").concat(n[v], ")</button>"); }).join('') + '</div>';
-    });
+    // zelfde regels als Extra filters bij Kiezen: binnen een groep 'of', tussen groepen 'en'
+    var past = function (w, behalve) { return Object.keys(vsF).every(function (g) { return g === behalve || !vsF[g].length || vsF[g].some(function (v) { return kzWaar(w, g, v); }); }); };
+    var telling = function (g, waarden) { var l = basis.filter(function (w) { return past(w, g); }); return waarden.map(function (_a) {
+        var _b = __read(_a, 2), v = _b[0], lb = _b[1];
+        return ({ v: v, lb: lb || v, n: l.filter(function (w) { return kzWaar(w, g, v); }).length });
+    }).filter(function (x) { return x.n || vsF[g].indexOf(x.v) >= 0; }); };
+    var ftegel = function (g, x, voor) { return "<button type=\"button\" class=\"chip ft".concat(vsF[g].indexOf(x.v) >= 0 ? ' on' : '', "\" data-vsk=\"").concat(g, "\" data-v=\"").concat(esc(x.v), "\">").concat(voor || '', "<b>").concat(esc(x.lb), "</b> <small><i>(</i>").concat(x.n, "<i>)</i></small></button>"); };
+    var rooster = function (g, r, voor) { return "<div class=\"ftg".concat(g === 'druif' ? ' twee' : '', "\">").concat(r.map(function (x) { return ftegel(g, x, voor ? voor(x) : ''); }).join(''), "</div>"); };
+    var groep = function (t, g, r, voor) { return r.length ? "<div class=\"ftk\">".concat(t, "</div>") + rooster(g, r, voor) : ''; };
+    var meer = function (t, g, r, vooraan) {
+        if (!r.length)
+            return '';
+        var eerst = r.filter(function (x, i) { return vooraan(x, i) || vsF[g].indexOf(x.v) >= 0; }), rest = r.filter(function (x) { return eerst.indexOf(x) < 0; });
+        if (!eerst.length)
+            return "<div class=\"ftk\">".concat(t, "</div>") + rooster(g, rest);
+        return "<div class=\"ftk\">".concat(t, "</div>") + rooster(g, eerst) + (rest.length ? "<details class=\"ftm\" data-vsm=\"".concat(g, "\"").concat(vsMeer[g] ? ' open' : '', "><summary>").concat(g === 'druif' ? 'Meer druiven' : 'Meer aroma’s', " (").concat(rest.length, ")</summary>").concat(rooster(g, rest), "</details>") : '');
+    };
+    var uniek = function (a) { return a.filter(function (v, i) { return v && a.indexOf(v) === i; }); };
+    var opAantal = function (x, y) { return y.n - x.n || String(x.lb).localeCompare(String(y.lb), 'nl'); };
+    var STIP = { Rood: '#8b1e33', Wit: '#e3cf62', 'Rosé': '#e8949c', Bubbels: '#f3e7b0', Dessert: '#b87a22', Oranje: '#dc7f2c' };
+    var blok = function (t, inh) { return inh ? "<div class=\"ftblok\"><h3>".concat(t, "</h3>").concat(inh, "</div>") : ''; };
+    var filters = blok('Wijn', groep('Kleur', 'type', telling('type', ['Rood', 'Wit', 'Rosé', 'Bubbels', 'Dessert', 'Oranje'].map(function (x) { return [x]; })), function (x) { return "<span class=\"stip\" style=\"background:".concat(STIP[x.v], "\"></span>"); }) +
+        meer('Druif', 'druif', telling('druif', uniek([].concat.apply([], basis.map(druivenVan))).map(function (x) { return [x]; })).sort(opAantal), function (x) { return x.n >= 3; }) +
+        groep('Land', 'land', telling('land', uniek(basis.map(function (w) { return String(w.land || '').trim(); })).sort(function (a, b) { return a.localeCompare(b, 'nl'); }).map(function (x) { return [x]; })))) +
+        blok('Smaak', groep('Body', 'body', telling('body', [['Licht'], ['Middel'], ['Vol']])) +
+            groep('Zoetheid', 'zoet', telling('zoet', ['Droog', 'Halfdroog', 'Zoet', 'Zeer zoet'].map(function (x) { return [x]; }))) +
+            groep('Tannine', 'tan', telling('tan', [['Laag'], ['Midden'], ['Hoog']])) +
+            meer('Aroma', 'groep', telling('groep', SMAKEN.map(function (g) { return [g[1]]; })).sort(opAantal), function (x, i) { return i < 8; })) +
+        blok('Praktisch', groep('Prijs per fles', 'prijs', telling('prijs', KZ_PRIJS)));
+    var gekozen = [].concat.apply([], Object.keys(vsF).map(function (g) { return vsF[g].map(function (v) { return g === 'prijs' ? (KZ_PRIJS.filter(function (p) { return p[0] === v; })[0] || [v, v])[1] : v; }); }));
     var l = basis.filter(function (w) { return past(w); }).sort(SORT.drink);
-    h += "<div class=\"gk\">".concat(wijnTxt(l.length), " \u00B7 ").concat(flesTxt(somAant(l)), "</div>") + (l.length ? l.map(function (w) { return cardHTML(w); }).join('') : '<div class="leeg">Geen wijnen.</div>');
+    h += "<details class=\"gvk vsfil\"".concat(vsOpen ? ' open' : '', "><summary><span class=\"gvt\"><b>Filters").concat(gekozen.length ? ' (' + gekozen.length + ')' : '', "</b><small>").concat(esc(gekozen.length ? gekozen.join(' · ') : 'Kleur, druif, land, smaak, prijs'), "</small></span></summary>").concat(filters, "</details>");
+    h += "<div class=\"kzbar\"><b>".concat(wijnTxt(l.length), " \u00B7 ").concat(flesTxt(somAant(l)), "</b><span>").concat(gekozen.length ? '<button class="kzw" id="vsWis" type="button">Wis</button>' : '', "</span></div>") + (l.length ? l.map(function (w) { return cardHTML(w); }).join('') : '<div class="leeg">Geen wijn voldoet aan al deze filters.</div>');
     el.innerHTML = h;
 }
 function tekenTempo() {
@@ -3580,7 +3603,7 @@ function tekenTempo() {
         var sinds_1 = dagStr(365 * 864e5), pace = logAlle().filter(function (x) { return !/^e_/.test(x.id) && String(x.datum) >= sinds_1; }).length;
         var vk = moet.filter(function (w) { return venster(w).st === 'over'; }).reduce(function (s2, w) { return s2 + w.aantal; }, 0), dit = moet.filter(function (w) { return venster(w).st === 'laatste' && venster(w).t <= NU; }).reduce(function (s2, w) { return s2 + w.aantal; }, 0);
         var reg = pace >= 5 ? "In je logboek staan <b>".concat(pace, "</b> afboekingen over de afgelopen 12 maanden.") : 'Je logboek heeft te weinig regels over het afgelopen jaar voor een vergelijking.';
-        h += "<details class=\"vd vdtempo\"".concat(open ? ' open' : '', "><summary><h2>Tempo</h2><span class=\"vdn\"><b>").concat(nMoet, "</b> fl. met venster t/m eind ").concat(NU + 1, " of eerder</span></summary><p>").concat(reg, "</p>") +
+        h += "<details class=\"vd vdtempo\"".concat(open ? ' open' : '', "><summary><span class=\"tpt\"><b>Tempo</b><small>").concat(nMoet, " flessen t/m eind ").concat(NU + 1, "</small></span><i>\u203A</i></summary><p>").concat(reg, "</p>") +
             "<div class=\"vdr2\"><span>Al over de datum</span><b>".concat(vk, " fl.</b></div><div class=\"vdr2\"><span>Venster eindigt in ").concat(NU, "</span><b>").concat(dit, " fl.</b></div><div class=\"vdr2\"><span>Venster eindigt in ").concat(NU + 1, "</span><b>").concat(nMoet - vk - dit, " fl.</b></div>") +
             "<p class=\"klein\">Alleen cijfers, geen haast. De vensters zijn schattingen en de afboekingen komen uit je logboek. Wil je de voorraad verlagen, dan kun je wijnen uit deze lijst op de Grabbelton zetten, weggeven of verkopen en afboeken.</p><button type=\"button\" class=\"knop sec\" id=\"vdToon\">Toon bij Kiezen: wijnen die dit of volgend jaar op moeten</button></details>";
     }
@@ -3698,6 +3721,8 @@ document.addEventListener('click', function (e) {
     var t = function (s) { return e.target.closest(s); };
     if (t('[data-vs]')) {
         vsG = '';
+        vsF = vsLeeg();
+        vsOpen = false;
         setTab('vs');
         return;
     }
@@ -3709,14 +3734,34 @@ document.addEventListener('click', function (e) {
     if (g) {
         var k = g.getAttribute('data-vsg');
         vsG = vsG === k ? '' : k;
-        vsF = { type: '', land: '', druif: '' };
+        vsF = vsLeeg();
+        vsOpen = false;
         tekenVs();
+        return;
+    }
+    if (t('#vsWis')) {
+        vsF = vsLeeg();
+        tekenVs();
+        return;
+    }
+    var vf = t('.vsfil > summary');
+    if (vf) {
+        vsOpen = !vf.parentNode.open;
+        return;
+    }
+    var vm = t('#v_vs [data-vsm] > summary');
+    if (vm) {
+        vsMeer[vm.parentNode.getAttribute('data-vsm')] = !vm.parentNode.open;
         return;
     }
     var f = t('#v_vs [data-vsk]');
     if (f) {
         var k = f.getAttribute('data-vsk'), v = f.getAttribute('data-v');
-        vsF[k] = vsF[k] === v ? '' : v;
+        var i = vsF[k].indexOf(v);
+        if (i >= 0)
+            vsF[k].splice(i, 1);
+        else
+            vsF[k].push(v);
         tekenVs();
         return;
     }
@@ -3846,16 +3891,21 @@ function tekenKelder() {
         tekenVs();
     if (tab === 'et')
         tekenEt();
-    $('#stats').innerHTML = act().length ? "\n    <div class=\"tile\"><svg class=\"ti\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 2h4v5c0 1.5 2 2 2 4v10a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1V11c0 -2 2 -2.500 2 -4zM8 14h8M8 18h8\"/></svg><b>".concat(fl, "</b><small>flessen</small></div>\n    <div class=\"tile vsk\" data-vs=\"1\" role=\"button\" tabindex=\"0\"><svg class=\"ti\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 3h8l1 6a5 5 0 0 1 -10 0zM12 14v7M8 21h8\"/></svg><b>").concat(aand + nPiek, "</b><small>voorstel \u203A</small></div>") : '';
+    // kaart: aantal flessen, verdeling per soort en de knop Voorstel
+    var soorten = [['Rood', '#8b1e33'], ['Wit', '#d9b91f'], ['Bubbels', '#c9a46a'], ['Rosé', '#e8949c'], ['Dessert', '#b87a22'], ['Oranje', '#dc7f2c']].map(function (x) { return [x[0], x[1], somAant(op.filter(function (w) { return w.type === x[0]; }))]; });
+    var rest = fl - soorten.reduce(function (n, x) { return n + x[2]; }, 0);
+    if (rest > 0)
+        soorten.push(['Overig', '#8b9095', rest]);
+    var metFl = soorten.filter(function (x) { return x[2] > 0; });
+    $('#stats').innerHTML = act().length ? "<div class=\"hk\"><div class=\"hkg\"><b>".concat(fl, "</b><span>").concat(fl === 1 ? 'fles' : 'flessen', " \u00B7 ").concat(wijnTxt(op.length), "</span></div>") +
+        "<div class=\"hkbar\">".concat(metFl.map(function (x) { return "<i style=\"-webkit-flex:".concat(x[2], " 1 0;flex:").concat(x[2], " 1 0;background:").concat(x[1], "\"></i>"); }).join(''), "</div>") +
+        "<div class=\"hkleg\">".concat(metFl.map(function (x) { return "<span><i style=\"background:".concat(x[1], "\"></i>").concat(x[0], " ").concat(x[2], "</span>"); }).join(''), "</div>") +
+        "<button type=\"button\" class=\"hkv\" data-vs=\"1\">Voorstel: ".concat(wijnTxt(aand + nPiek), " \u203A</button></div>") : '';
     var nf = kf.zoet.size + kf.body.size + kf.smaak.size + kf.mom.size + kf.eten.size + kf.des.size + (snel ? 1 : 0) + (alleenVoorraad ? 1 : 0) + ((kf.type.size && Array.from(kf.type).some(function (t) { return ['Rood', 'Wit', 'Bubbels'].indexOf(t) < 0; })) ? 1 : 0);
     var actief = !!(qq || vanavond || lf || kf.type.size || nf);
     $('#chips').innerHTML = "<button class=\"chip q ".concat(vanavond ? 'on' : '', "\" data-qv=\"1\">Vanavond</button>") + ['Rood', 'Wit', 'Bubbels'].map(function (t) { return "<button class=\"chip ".concat(kf.type.has(t) ? 'on' : '', "\" data-f=\"").concat(t, "\">").concat(t, "</button>"); }).join('') + "<button class=\"chip ".concat(lf === 'licht' ? 'on' : '', "\" data-ql=\"licht\">Licht &amp; fris</button><button class=\"chip ").concat(lf === 'vol' ? 'on' : '', "\" data-ql=\"vol\">Vol &amp; krachtig</button><button class=\"chip ").concat(kfOpen || nf ? 'on' : '', "\" data-fp=\"1\">Filters").concat(nf ? ' (' + nf + ')' : '', "</button><button class=\"chip ").concat(kf.des.size ? 'on' : '', "\" data-kz=\"x\">Dessertwijn</button><button class=\"chip\" data-gb=\"1\">Grabbelton (").concat(grabLijst().length, ")</button>");
     $('#home').hidden = actief;
     $('#zClear').hidden = !q;
-    var rec = recentGet(), zr = $('#zrec');
-    zr.hidden = !!q || !rec.length;
-    if (!zr.hidden)
-        zr.innerHTML = 'Recent: ' + rec.map(function (t) { return "<button type=\"button\" data-rc=\"".concat(esc(t), "\">").concat(esc(t), "</button>"); }).join('');
     var nfl = l.reduce(function (s2, w) { return s2 + (w.aantal || 0); }, 0);
     $('#kres').innerHTML = "<span>".concat(l.length, " ").concat(l.length === 1 ? 'wijn' : 'wijnen', " \u00B7 ").concat(nfl, " fl.").concat((grp.length || vanavond) && sorteer === 'naam' ? ' · eerst drinken' : '', "</span><span>").concat(actief ? '<button class="kw" id="kelWis" type="button">Wis alles</button>' : '').concat(l.some(function (w) { return w.aantal > 0; }) ? '<button class="kk" id="kelKies" type="button">Kies voor mij</button>' : '', "</span>");
     var fp = $('#fpan');
@@ -4300,13 +4350,6 @@ document.addEventListener('click', function (e) {
         $('#zoek').value = '';
         tekenKelder();
         $('#zoek').focus();
-        return;
-    }
-    var rc = e.target.closest('#zrec [data-rc]');
-    if (rc) {
-        q = rc.getAttribute('data-rc');
-        $('#zoek').value = q;
-        tekenKelder();
         return;
     }
     var qv = e.target.closest('#chips [data-qv]');
