@@ -726,6 +726,7 @@ html[data-t=dark] .lseg button.on{background:#523f44;color:#fff}
       <button class="btile" id="bCtl" type="button"><span class="bi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path><path d="M9 12l2 2l4 -4"></path></svg></span><span class="bt"><b>Controle</b><small id="bCtlS">Opzoeken en aanvullen</small></span><span class="bc">›</span></button>
       <button class="btile" id="bHi" type="button"><span class="bi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2"></path><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10"></path><path d="M10 12l4 0"></path></svg></span><span class="bt"><b>Historie</b><small id="bHiS">Alles wat je had</small></span><span class="bc">›</span></button>
       <button class="btile" id="bCijf" type="button"><span class="bi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6"></path><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10"></path><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14"></path><path d="M4 20h14"></path></svg></span><span class="bt"><b>Cijfers</b><small>Waarde en verdeling</small></span><span class="bc">›</span></button>
+      <button class="btile" id="bAss" type="button"><span class="bi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6"></path><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10"></path><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14"></path><path d="M4 20h14"></path></svg></span><span class="bt"><b>Assortiment</b><small>Is je kelder in balans?</small></span><span class="bc">›</span></button>
       </div>
       <div class="bgrp">Buiten je kelder</div>
       <div class="bgrid">
@@ -770,7 +771,7 @@ html[data-t=dark] .lseg button.on{background:#523f44;color:#fff}
     <section class="view" id="v_plat"><div class="wrap">
       <div class="top"><div><button class="tb l" id="pTerug">‹ Beheer</button><h1>Opslag</h1><div class="sub" id="psub"></div></div></div>
       <div id="ptot" class="ptot"></div>
-      <div class="seg s3 s4"><button class="chip" data-pv="plat">Plattegrond</button><button class="chip" data-pv="inv">Inventaris</button><button class="chip" data-pv="aanv">Aanvullen</button><button class="chip" data-pv="cijf">Cijfers</button></div>
+      <div class="seg s3 s4"><button class="chip" data-pv="plat">Plattegrond</button><button class="chip" data-pv="inv">Inventaris</button><button class="chip" data-pv="aanv">Aanvullen</button><button class="chip" data-pv="cijf">Cijfers</button><button class="chip" data-pv="ass">Assortiment</button></div>
       <div id="platBody"></div>
     </div></section>
     <section class="view" id="v_instel"><div class="wrap">
@@ -807,7 +808,7 @@ html[data-t=dark] .lseg button.on{background:#523f44;color:#fff}
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
       <p class="klein" id="s_md" style="margin-top:16px"></p>
-      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 13-12 10:00</p>
+      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 13-12 14:00</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -1662,6 +1663,8 @@ function teken() { vAdjBouw(); tekenExtra(); tekenKelder(); tekenDrink(); tekenB
     tekenPlat(); }
 // ---- Vanavond-mandje ----
 var dagStr = function (off) { var d = new Date(Date.now() - (off || 0)); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+// de dag voor logboek en etentjes loopt, net als het mandje, tot 05:00 's nachts
+var dagLog = function () { return dagStr(5 * 3600000); };
 function mandGet() {
     var vd = dagStr(5 * 3600000);
     try {
@@ -1696,10 +1699,13 @@ function mandTekst(g) {
 var mdTimer = null;
 var mdOff = 0, mdInfo = '';
 function mandSet(m) { m.t = Date.now() + mdOff; LS.set('wijn_mand', JSON.stringify(m)); clearTimeout(mdTimer); mdTimer = setTimeout(mdPush, 800); }
+var mdFout = '';
 function mdPush() { try {
-    api({ action: 'mdSet', md: JSON.parse(LS.get('wijn_mand') || 'null') || { ids: [], t: Date.now() } }).catch(function () { });
+    api({ action: 'mdSet', md: JSON.parse(LS.get('wijn_mand') || 'null') || { ids: [], t: Date.now() } }).then(function (j) { mdFout = j && j.ok === false ? String(j.error || 'mislukt') : ''; }).catch(function (e) { mdFout = String(e && e.message || e); });
 }
-catch (e) { } }
+catch (e) {
+    mdFout = String(e && e.message || e);
+} }
 // mandje delen tussen toestellen: de nieuwste wijziging wint
 // teksten/gangen van een fles die aan de nieuwere kant nog ontbreken (fles net toegevoegd), uit de oudere kant overnemen
 function mdVul(nw, oud) {
@@ -1708,15 +1714,26 @@ function mdVul(nw, oud) {
         return false;
     nw.g = nw.g || {};
     nw.dt = nw.dt || {};
-    nw.ids.forEach(function (id) { if (!nw.g[id] && oud.g[id]) {
-        nw.g[id] = oud.g[id];
-        ch = true;
-    } });
+    // per fles: ontbreekt de tekst of het gangetje aan de nieuwe kant (ook als er een leeg vakje staat), dan uit de oude kant overnemen
+    nw.ids.forEach(function (id) {
+        var o = oud.g[id];
+        if (!o)
+            return;
+        var n = nw.g[id] || (nw.g[id] = { k: [], t: '' });
+        if (!n.t && o.t) {
+            n.t = o.t;
+            ch = true;
+        }
+        if ((!n.k || !n.k.length) && o.k && o.k.length) {
+            n.k = o.k.slice();
+            ch = true;
+        }
+    });
     return ch;
 }
 function mdSync() {
     return __awaiter(this, void 0, void 0, function () {
-        var af, j, r, lok, rOk, lOk, wat, ch, e_5;
+        var af, j, r, lok, rOk, lOk, wat, ch, nT, lok2, e_5;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -1752,7 +1769,8 @@ function mdSync() {
                             mdPush();
                         wat = 'naar de Sheet gestuurd';
                     }
-                    mdInfo = new Date().toTimeString().slice(0, 5) + ' ' + wat + ' (lokaal ' + (lOk ? lok.ids.length : 0) + ' fl., Sheet ' + (rOk ? r.ids.length : 0) + ' fl.)';
+                    nT = function (o) { return o && o.g ? Object.keys(o.g).filter(function (k) { return o.g[k] && o.g[k].t; }).length : 0; }, lok2 = JSON.parse(LS.get('wijn_mand') || 'null');
+                    mdInfo = new Date().toTimeString().slice(0, 5) + ' ' + wat + ' (lokaal ' + (lOk ? lok.ids.length : 0) + ' fl. en ' + nT(lok2) + ' teksten, Sheet ' + (rOk ? r.ids.length : 0) + ' fl. en ' + nT(r) + ' teksten)' + (mdFout ? ' · verzenden mislukt: ' + mdFout : '');
                     return [3 /*break*/, 3];
                 case 2:
                     e_5 = _a.sent();
@@ -1917,7 +1935,7 @@ function boekAf(w) {
                         if (logVraag())
                             openLog(w, { undo: terug, gerecht: gerecht, et: et ? et.id : '' });
                         else if (gerecht) {
-                            var l = { id: 'l_' + Date.now() + Math.floor(Math.random() * 1000), datum: dagStr(), wijnId: w.id, naam: w.naam, jaar: w.jaar || '', sterren: '', gerecht: gerecht, metwie: '', notitie: '' };
+                            var l = { id: 'l_' + Date.now() + Math.floor(Math.random() * 1000), datum: dagLog(), wijnId: w.id, naam: w.naam, jaar: w.jaar || '', sterren: '', gerecht: gerecht, metwie: '', notitie: '' };
                             logBewaar(l).then(function (id) { if (id && et)
                                 etKoppel(et.id, w.id, id); toast('Fles afgeboekt, gerecht in het logboek', 5000, { label: 'Ongedaan', fn: function () { if (id)
                                     logWis(id); return terug(); } }); });
@@ -2551,7 +2569,7 @@ function logHTML(w) {
     var lijst = e.map(function (et) { return ({ d: et.datum, h: kaart(et.datum, 0, 'Etentje', vak('Met', namenZin(et.namen || [])) + vak('Gelegenheid', et.gelegenheid) + vak('Gerecht', etWijn(et, w.id).gerecht)) }); })
         .concat(l.map(function (x) {
         var wie = logWie(x);
-        return { d: x.datum, h: kaart(x.datum, parseInt(x.sterren) || 0, /^e_/.test(x.id) ? 'Elders' : '', vak('Met', [namenZin(wie.namen), wie.oud].filter(Boolean).join(' · ')) + vak('Gelegenheid', wie.gel) + vak('Gerecht', x.gerecht) + vak('Geproefd', x.proef) + vak('Notitie', x.notitie) + vak('Opnieuw kopen', x.kopen === 'ja' ? 'Ja' : x.kopen === 'nee' ? 'Nee' : '')) };
+        return { d: x.datum, h: kaart(x.datum, parseInt(x.sterren) || 0, /^e_/.test(x.id) ? 'Elders' : wie.et ? 'Etentje' : '', vak('Met', [namenZin(wie.namen), wie.oud].filter(Boolean).join(' · ')) + vak('Gelegenheid', wie.gel) + vak('Gerecht', x.gerecht) + vak('Geproefd', x.proef) + vak('Notitie', x.notitie) + vak('Opnieuw kopen', x.kopen === 'ja' ? 'Ja' : x.kopen === 'nee' ? 'Nee' : '')) };
     }))
         .sort(function (p, q) { return String(q.d).localeCompare(String(p.d)); });
     return '<div class="gt">Logboek</div>' + lijst.map(function (x) { return x.h; }).join('');
@@ -2586,7 +2604,7 @@ function logPast(x) {
         return false;
     if (f.sterren && x.sterren < f.sterren)
         return false;
-    if (f.periode === 'maand' && d.slice(0, 7) !== dagStr().slice(0, 7))
+    if (f.periode === 'maand' && d.slice(0, 7) !== dagLog().slice(0, 7))
         return false;
     if (f.periode === '12m' && d < dagStr(365 * 864e5))
         return false;
@@ -2625,7 +2643,7 @@ function logLabels() {
 function logRij(x) {
     var open = !!logOpen[x.id], w = lWijn(x.wijnId), wie = x.namen.length ? namenZin(x.namen) : x.gel || x.oud;
     var knop = function (c, t) { return "<button type=\"button\" class=\"".concat(c, "\">").concat(t, "</button>"); };
-    return "<div class=\"lg2".concat(open ? ' open' : '', "\" data-wid=\"").concat(esc(x.wijnId), "\" data-lid=\"").concat(esc(x.id), "\" data-et=\"").concat(esc(x.et), "\">\n    <button type=\"button\" class=\"lgkop\" aria-expanded=\"").concat(open, "\"><i style=\"background:").concat(lKleur(x.wijnId), "\"></i><span class=\"lt\"><b>").concat(lNaam(x), "</b><small>").concat(esc([lDag(x.datum), wie, x.gerecht].filter(Boolean).join(' · ')), "</small></span><span class=\"lrv\">").concat(x.sterren ? x.sterren + ' ★' : '–', "</span></button>\n    ").concat(!open ? '' : "<div class=\"lguit\"><p>".concat(esc([lDag(x.datum, true), x.elders ? 'elders' : '', w.producent, w.land].filter(Boolean).join(' · ')), "</p>\n      ").concat(x.namen.length || x.gel || x.oud ? '<p>' + esc([x.namen.length ? 'Met ' + namenZin(x.namen) : '', x.gel, x.oud].filter(Boolean).join(' · ')) + '</p>' : '').concat(x.gerecht ? '<p>bij ' + esc(x.gerecht) + '</p>' : '').concat(x.sterren ? '<p>' + lSter(x.sterren) + '</p>' : '').concat(x.proef ? '<p>' + esc(x.proef) + '</p>' : '').concat(x.notitie ? '<p><i>' + esc(x.notitie) + '</i></p>' : '', "\n      <div class=\"lknp\">").concat(w.id ? knop('lgo', 'Open wijn') : '').concat(x.alleenEt ? (w.id ? knop('lgb', 'Beoordelen') : '') + knop('lget', 'Etentje') : knop('lge', 'Aanpassen') + knop('lgx', 'Wissen'), "</div></div>"), "</div>");
+    return "<div class=\"lg2".concat(open ? ' open' : '', "\" data-wid=\"").concat(esc(x.wijnId), "\" data-lid=\"").concat(esc(x.id), "\" data-et=\"").concat(esc(x.et), "\">\n    <button type=\"button\" class=\"lgkop\" aria-expanded=\"").concat(open, "\"><i style=\"background:").concat(lKleur(x.wijnId), "\"></i><span class=\"lt\"><b>").concat(lNaam(x), "</b><small>").concat(esc([lDag(x.datum), wie, x.gerecht].filter(Boolean).join(' · ')), "</small></span><span class=\"lrv\">").concat(x.sterren ? x.sterren + ' ★' : '–', "</span></button>\n    ").concat(!open ? '' : "<div class=\"lguit\"><p>".concat(esc([lDag(x.datum, true), x.elders ? 'elders' : '', x.et ? 'etentje' : '', w.producent, w.land].filter(Boolean).join(' · ')), "</p>\n      ").concat(x.namen.length || x.gel || x.oud ? '<p>' + esc([x.namen.length ? 'Met ' + namenZin(x.namen) : '', x.gel, x.oud].filter(Boolean).join(' · ')) + '</p>' : '').concat(x.gerecht ? '<p>bij ' + esc(x.gerecht) + '</p>' : '').concat(x.sterren ? '<p>' + lSter(x.sterren) + '</p>' : '').concat(x.proef ? '<p>' + esc(x.proef) + '</p>' : '').concat(x.notitie ? '<p><i>' + esc(x.notitie) + '</i></p>' : '', "\n      <div class=\"lknp\">").concat(w.id ? knop('lgo', 'Open wijn') : '').concat(x.alleenEt ? (w.id ? knop('lgb', 'Beoordelen') : '') + knop('lget', 'Etentje') : knop('lge', 'Aanpassen') + knop('lgx', 'Wissen'), "</div></div>"), "</div>");
 }
 function logPerDatum(f) {
     if (logF.sort !== 'nieuw')
@@ -2750,7 +2768,7 @@ function logStat() {
     var alle = logItems();
     if (!alle.length)
         return '<div class="leeg">Nog niets genoteerd.</div>';
-    var nu = dagStr(), jaar = nu.slice(0, 4), vanaf = dagStr(365 * 864e5);
+    var nu = dagLog(), jaar = nu.slice(0, 4), vanaf = dagStr(365 * 864e5);
     var l = alle.filter(function (x) { return statP === 'jaar' ? String(x.datum).slice(0, 4) === jaar : statP === '12m' ? String(x.datum) >= vanaf : true; });
     var seg = function (k, huidig, opts) { return "<div class=\"lseg\">".concat(opts.map(function (_a) {
         var _b = __read(_a, 2), v = _b[0], t = _b[1];
@@ -3180,7 +3198,7 @@ function openLog(w, opt) {
                 case 0:
                     if (nv && !nv.klaar())
                         return [2 /*return*/];
-                    l = { id: 'l_' + Date.now() + Math.floor(Math.random() * 1000), datum: opt.datum || dagStr(), wijnId: w.id, naam: w.naam, jaar: w.jaar || '', sterren: st || '', gerecht: $('#lsGer').value.trim(), metwie: nv ? maakMetwie(nv.lijst(), $('#lsGel').value) : '', notitie: $('#lsNot').value.trim(), namen: nv ? nv.lijst().join('; ') : '', gelegenheid: nv ? $('#lsGel').value.trim() : '' };
+                    l = { id: 'l_' + Date.now() + Math.floor(Math.random() * 1000), datum: opt.datum || dagLog(), wijnId: w.id, naam: w.naam, jaar: w.jaar || '', sterren: st || '', gerecht: $('#lsGer').value.trim(), metwie: nv ? maakMetwie(nv.lijst(), $('#lsGel').value) : '', notitie: $('#lsNot').value.trim(), namen: nv ? nv.lijst().join('; ') : '', gelegenheid: nv ? $('#lsGel').value.trim() : '' };
                     Object.assign(l, proefLees(el));
                     if (oo)
                         l.oordeel = oo;
@@ -3359,6 +3377,7 @@ var FUNCTIES = [
     ['Logboek', 'logboek gedronken proefnotitie notities historie geproefd', function () { return setTab('log'); }],
     ['Nieuwe wijn of afboeken', 'nieuw toevoegen afboeken fles drinken invoeren plus', function () { return openPlus(); }],
     ['Plattegrond', 'plattegrond kelder vak vakken locatie plaats', function () { platSv = 'plat'; setTab('plat'); }],
+    ['Assortiment: is mijn kelder in balans?', 'assortiment balans breedte gebalanceerd kelder mist ontbreekt soorten landen druiven jaargangen bewaarwijnen', function () { platSv = 'ass'; setTab('plat'); }],
     ['Cijfers', 'cijfers statistiek overzicht kosten waarde aantallen', function () { platSv = 'cijf'; setTab('plat'); }],
     ['Controle / aanvullen', 'controle aanvullen ontbrekend gegevens ontbreken vak druif', function () { return ovOpen({ ov: 'controle' }); }],
     ['Historie', 'historie eerder gedronken oude wijnen', function () { return openExtra('hist'); }],
@@ -3409,7 +3428,7 @@ function tekenVandaag() {
         var reg = pace >= 5 ? "In je logboek staan <b>".concat(pace, "</b> afboekingen over de afgelopen 12 maanden.") : 'Je logboek heeft te weinig regels over het afgelopen jaar voor een vergelijking.';
         h += "<details class=\"vd vdtempo\"><summary><h2>Tempo</h2><span class=\"vdn\"><b>".concat(nMoet, "</b> fl. met venster tot ").concat(NU + 1, " of eerder</span></summary><p>").concat(reg, "</p>") +
             "<div class=\"vdr2\"><span>Al over de datum</span><b>".concat(vk, " fl.</b></div><div class=\"vdr2\"><span>Venster eindigt in ").concat(NU, "</span><b>").concat(dit, " fl.</b></div><div class=\"vdr2\"><span>Venster eindigt in ").concat(NU + 1, "</span><b>").concat(nMoet - vk - dit, " fl.</b></div>") +
-            "<p class=\"klein\">Alleen cijfers, geen haast. De vensters zijn schattingen en de afboekingen komen uit je logboek.</p><button type=\"button\" class=\"knop sec\" id=\"vdToon\">Toon bij Kiezen: wijnen die dit of volgend jaar op moeten</button></details>";
+            "<p class=\"klein\">Alleen cijfers, geen haast. De vensters zijn schattingen en de afboekingen komen uit je logboek. Wil je de voorraad verlagen, dan kun je wijnen uit deze lijst op de Grabbelton zetten, weggeven of verkopen en afboeken.</p><button type=\"button\" class=\"knop sec\" id=\"vdToon\">Toon bij Kiezen: wijnen die dit of volgend jaar op moeten</button></details>";
     }
     el.innerHTML = h;
 }
@@ -3573,6 +3592,11 @@ document.addEventListener('click', function (e) {
     }
     if (e.target.closest('#bCijf')) {
         platSv = 'cijf';
+        setTab('plat');
+        return;
+    }
+    if (e.target.closest('#bAss')) {
+        platSv = 'ass';
         setTab('plat');
         return;
     }
@@ -5323,7 +5347,7 @@ function tekenPlat() {
     var tw = totaalWaarde();
     $('#ptot').innerHTML = "<b>".concat(euro(tw.tot), "</b><small>waarde nu van ").concat(tw.fl, " flessen \u00B7 inkoop ").concat(euro(inkoopTot()), "<br>").concat(tw.zonder ? tw.zonder + (tw.zonder === 1 ? ' wijn' : ' wijnen') + ' zonder prijs of waarde · ' : '', "zonder grabbelton</small>");
     document.querySelectorAll('[data-pv]').forEach(function (b) { return b.classList.toggle('on', b.dataset.pv === platSv); });
-    el.innerHTML = platSv === 'plat' ? platHTML() : platSv === 'inv' ? invHTML() : platSv === 'cijf' ? cijfHTML() : aanvHTML();
+    el.innerHTML = platSv === 'plat' ? platHTML() : platSv === 'inv' ? invHTML() : platSv === 'cijf' ? cijfHTML() : platSv === 'ass' ? assHTML() : aanvHTML();
 }
 function platHTML() {
     var ix = vakIndex();
@@ -7271,7 +7295,7 @@ function bindExtra(root, w) {
 function elderLogVan(w) {
     if (w.status !== 'elders')
         return null;
-    var l = { id: 'l_' + Date.now() + Math.floor(Math.random() * 1000), datum: w.proefdatum || dagStr(), wijnId: w.id, naam: w.naam, jaar: w.jaar || '', sterren: w.sterren || '', gerecht: '', metwie: w.metwie || '', namen: w.namen || '', gelegenheid: w.gelegenheid || '', notitie: ['Elders' + (w.waar ? ': ' + w.waar : ''), w.notitie].filter(Boolean).join(' · '), proef: w.proef || '', kopen: w.kopen || '' };
+    var l = { id: 'l_' + Date.now() + Math.floor(Math.random() * 1000), datum: w.proefdatum || dagLog(), wijnId: w.id, naam: w.naam, jaar: w.jaar || '', sterren: w.sterren || '', gerecht: '', metwie: w.metwie || '', namen: w.namen || '', gelegenheid: w.gelegenheid || '', notitie: ['Elders' + (w.waar ? ': ' + w.waar : ''), w.notitie].filter(Boolean).join(' · '), proef: w.proef || '', kopen: w.kopen || '' };
     return l;
 }
 function bewaarLog(l) {
@@ -7560,7 +7584,7 @@ function showForm(w, md) {
     var gst = [1, 2, 3, 4, 5].map(function (i) { return "<button type=\"button\" data-s=\"".concat(i, "\" class=\"").concat(i <= (parseInt(w.sterren) || 0) ? 'on' : '', "\" aria-label=\"").concat(i, " ").concat(i === 1 ? 'ster' : 'sterren', "\">\u2605</button>"); }).join('');
     var chkS = 'font-weight:400;font-size:calc(18px*var(--fs));margin:12px 0 0;text-transform:none;letter-spacing:0';
     var elNv = null;
-    var geprHTML = mode === 'elders' ? "<details class=\"sec\" open><summary>Geproefd</summary><div class=\"in\">\n      <div><label for=\"f_waar\">Waar (restaurant, bij wie)</label><input id=\"f_waar\" value=\"".concat(esc(w.waar || ''), "\" autocomplete=\"off\"></div>\n      <div class=\"rij\"><div><label for=\"f_proefdatum\">Wanneer</label><input id=\"f_proefdatum\" type=\"date\" value=\"").concat(esc(w.proefdatum || dagStr()), "\"></div></div>").concat(eigenTekst(w) ? '<div class="klein">Oude tekst: “' + esc(w.metwie) + '” (blijft bewaard)</div>' : '', "<label>Met wie</label><div id=\"elNamen\"></div><label for=\"f_gelegenheid\">Gelegenheid (mag leeg)</label><input id=\"f_gelegenheid\" value=\"").concat(esc(w.gelegenheid || ''), "\" autocomplete=\"off\">\n      <label>Sterren</label><div class=\"stars\" id=\"elStars\">").concat(gst, "</div>\n      <div id=\"elProef\">").concat(proefHTML(w, w.type), "</div>\n      <label for=\"f_notitie\">Proefnotitie</label><textarea id=\"f_notitie\">").concat(esc(w.notitie || ''), "</textarea>\n      <label class=\"chk\" style=\"").concat(chkS, "\"><input type=\"checkbox\" id=\"f_wens\" ").concat(w.wens === 'ja' ? 'checked' : '', "><span class=\"box\"></span> Ook op de wenslijst zetten</label>\n    </div></details>") : mode === 'wens' ? "<details class=\"sec\" open><summary>Wenslijst</summary><div class=\"in\">\n      <div><label for=\"f_waar\">Waar geproefd of gezien (optioneel)</label><input id=\"f_waar\" value=\"".concat(esc(w.waar || ''), "\" autocomplete=\"off\"></div>\n      <div class=\"rij\"><div><label for=\"f_prijs\">Richtprijs (\u20AC)</label><input id=\"f_prijs\" inputmode=\"decimal\" value=\"").concat(esc(w.prijs || ''), "\" autocomplete=\"off\"></div><div><label for=\"f_gekochtbij\">Waar te koop</label><input id=\"f_gekochtbij\" value=\"").concat(esc(w.gekochtbij || ''), "\" autocomplete=\"off\"></div></div>\n      <label for=\"f_notitie\">Waarom op de lijst</label><textarea id=\"f_notitie\">").concat(esc(w.notitie || ''), "</textarea>\n    </div></details>") : '';
+    var geprHTML = mode === 'elders' ? "<details class=\"sec\" open><summary>Geproefd</summary><div class=\"in\">\n      <div><label for=\"f_waar\">Waar (restaurant, bij wie)</label><input id=\"f_waar\" value=\"".concat(esc(w.waar || ''), "\" autocomplete=\"off\"></div>\n      <div class=\"rij\"><div><label for=\"f_proefdatum\">Wanneer</label><input id=\"f_proefdatum\" type=\"date\" value=\"").concat(esc(w.proefdatum || dagLog()), "\"></div></div>").concat(eigenTekst(w) ? '<div class="klein">Oude tekst: “' + esc(w.metwie) + '” (blijft bewaard)</div>' : '', "<label>Met wie</label><div id=\"elNamen\"></div><label for=\"f_gelegenheid\">Gelegenheid (mag leeg)</label><input id=\"f_gelegenheid\" value=\"").concat(esc(w.gelegenheid || ''), "\" autocomplete=\"off\">\n      <label>Sterren</label><div class=\"stars\" id=\"elStars\">").concat(gst, "</div>\n      <div id=\"elProef\">").concat(proefHTML(w, w.type), "</div>\n      <label for=\"f_notitie\">Proefnotitie</label><textarea id=\"f_notitie\">").concat(esc(w.notitie || ''), "</textarea>\n      <label class=\"chk\" style=\"").concat(chkS, "\"><input type=\"checkbox\" id=\"f_wens\" ").concat(w.wens === 'ja' ? 'checked' : '', "><span class=\"box\"></span> Ook op de wenslijst zetten</label>\n    </div></details>") : mode === 'wens' ? "<details class=\"sec\" open><summary>Wenslijst</summary><div class=\"in\">\n      <div><label for=\"f_waar\">Waar geproefd of gezien (optioneel)</label><input id=\"f_waar\" value=\"".concat(esc(w.waar || ''), "\" autocomplete=\"off\"></div>\n      <div class=\"rij\"><div><label for=\"f_prijs\">Richtprijs (\u20AC)</label><input id=\"f_prijs\" inputmode=\"decimal\" value=\"").concat(esc(w.prijs || ''), "\" autocomplete=\"off\"></div><div><label for=\"f_gekochtbij\">Waar te koop</label><input id=\"f_gekochtbij\" value=\"").concat(esc(w.gekochtbij || ''), "\" autocomplete=\"off\"></div></div>\n      <label for=\"f_notitie\">Waarom op de lijst</label><textarea id=\"f_notitie\">").concat(esc(w.notitie || ''), "</textarea>\n    </div></details>") : '';
     GROEPEN.forEach(function (_a, gi) {
         var _b = __read(_a, 3), titel = _b[0], keys = _b[1], open = _b[2];
         if (mode && titel === 'Voorraad')
@@ -7992,7 +8016,7 @@ function showForm(w, md) {
                         if (mode === 'elders') {
                             if (elNv && !elNv.klaar())
                                 return [2 /*return*/];
-                            x.proefdatum = $('#f_proefdatum').value || dagStr();
+                            x.proefdatum = $('#f_proefdatum').value || dagLog();
                             x.namen = elNv.lijst().join('; ');
                             x.gelegenheid = $('#f_gelegenheid').value.trim();
                             x.metwie = eigenTekst(w) ? w.metwie : maakMetwie(elNv.lijst(), x.gelegenheid);
@@ -8415,10 +8439,8 @@ function cijfData() {
     sec.push({ titel: 'Drinkvenster over de jaren', noot: nu + ' flessen kun je nu openen (nu opdrinken, op dronk of jong)' + (geen ? ' · ' + geen + ' met venster onbekend' : '') + '. Elk jaar: hoeveel flessen hun einde bereiken.', rijen: dv });
     return sec;
 }
-function cijfHTML() {
-    var d = cijfData();
-    $('#psub').textContent = flesTxt(somAant(inVoorraad()));
-    return '<div class="rij2" style="margin:0 0 6px"><button class="knop sec" id="cPrint" type="button" style="margin:0">Overzicht printen (A4)</button><button class="knop sec" id="cDeel" type="button" style="margin:0">Delen als tekst</button></div>' + d.map(function (x) {
+function secHTML(d) {
+    return d.map(function (x) {
         var h = "<div class=\"gk\">".concat(esc(x.titel), "</div>");
         if (x.kop)
             h += '<div class="stg">' + x.kop.map(function (k) { return "<div class=\"stt\"><b>".concat(esc(k[0]), "</b><small>").concat(esc(k[1]), "</small></div>"); }).join('') + '</div>';
@@ -8427,9 +8449,83 @@ function cijfHTML() {
         if (x.rijen)
             h += x.rijen.length ? x.rijen.map(function (r) { return "<div class=\"sb2\"><div class=\"sbl\"><span>".concat(esc(r.k), "</span><small>").concat(esc(r.txt), "</small></div><div class=\"sbt2\"><i style=\"width:").concat(Math.max(r.v ? 3 : 0, Math.round(r.bar * 100)), "%\"></i></div></div>"); }).join('') : '<p class="klein">Geen gegevens.</p>';
         if (x.lijst)
-            h += x.lijst.length ? x.lijst.map(function (r) { return "<div class=\"sr\" data-sw=\"".concat(esc(r.id), "\"><b>").concat(esc(r.k), "</b><span>").concat(esc(r.txt), "</span></div>"); }).join('') : '<p class="klein">Geen prijzen ingevuld.</p>';
+            h += x.lijst.length ? x.lijst.map(function (r) { return "<div class=\"sr\"".concat(r.id ? ' data-sw="' + esc(r.id) + '"' : '', "><b>").concat(esc(r.k), "</b><span>").concat(esc(r.txt), "</span></div>"); }).join('') : '<p class="klein">Geen prijzen ingevuld.</p>';
         return h;
     }).join('');
+}
+function cijfHTML() {
+    var d = cijfData();
+    $('#psub').textContent = flesTxt(somAant(inVoorraad()));
+    return '<div class="rij2" style="margin:0 0 6px"><button class="knop sec" id="cPrint" type="button" style="margin:0">Overzicht printen (A4)</button><button class="knop sec" id="cDeel" type="button" style="margin:0">Delen als tekst</button></div>' + secHTML(d);
+}
+// ===================== ASSORTIMENT (BALANS VAN DE KELDER) =====================
+// Richtlijnen zijn een schatting van een sommelier voor een gemengde huiskelder, geen norm
+var ASS_TYPE = [['Rood', 40, 50], ['Wit', 30, 40], ['Bubbels', 8, 12], ['Rosé', 3, 8], ['Dessert', 3, 8]];
+function assData() {
+    var l = inVoorraad(), fl = somAant(l), pc = function (n) { return fl ? Math.round(n / fl * 100) : 0; }, sec = [], noten = [];
+    var tel = function (f, multi) { var m = {}; l.forEach(function (w) { var ks = multi ? multi(w) : [f(w)]; ks.forEach(function (k) { if (!k)
+        return; var o = m[k] || (m[k] = { k: k, n: 0, w: 0 }); o.n += w.aantal || 0; o.w++; }); }); return Object.keys(m).map(function (k) { return m[k]; }); };
+    var bars = function (a, n) { a = a.sort(function (x, y) { return y.n - x.n || String(x.k).localeCompare(y.k, 'nl'); }); var mx = Math.max.apply(null, a.map(function (x) { return x.n; }).concat([1])); return (n ? a.slice(0, n) : a).map(function (x) { return ({ k: x.k, v: x.n, bar: x.n / mx, txt: x.n + ' fl. · ' + x.w + (x.w === 1 ? ' wijn' : ' wijnen') + ' · ' + pc(x.n) + '%' }); }); };
+    var landen = tel(function (w) { return w.land; }), regios = tel(function (w) { return w.regio; }), druiven = tel(null, function (w) { return String(w.druiven || '').split(/[,;\/&]| en /).map(function (x) { return x.replace(/\s*\([^)]*\)/g, '').replace(/\d+\s*%/g, '').trim(); }).filter(function (x) { return x.length > 2; }); });
+    sec.push({ titel: 'In één oogopslag', kop: [[fl, 'flessen'], [l.length, 'wijnen'], [landen.length, 'landen'], [regios.length, 'regio’s'], [druiven.length, 'druiven']] });
+    // type
+    var ty = tel(function (w) { return w.type || 'Onbekend'; }), tyN = {};
+    ty.forEach(function (x) { tyN[x.k] = x; });
+    sec.push({ titel: 'Kleur en soort', noot: 'Richtlijn voor een gemengde huiskelder (schatting): rood 40 tot 50%, wit 30 tot 40%, bubbels 8 tot 12%, rosé 3 tot 8%, dessert of versterkt 3 tot 8%.',
+        rijen: ASS_TYPE.map(function (r) { var o = tyN[r[0]] || { n: 0, w: 0 }, p = pc(o.n); return { k: r[0], v: o.n, bar: Math.min(1, p / 60), txt: o.n + ' fl. · ' + p + '% (richtlijn ' + r[1] + ' tot ' + r[2] + '%)' }; }) });
+    ASS_TYPE.forEach(function (r) { var o = tyN[r[0]] || { n: 0 }, p = pc(o.n); if (fl >= 10) {
+        if (p < r[1] - 6 && r[1] >= 8)
+            noten.push((r[0] === 'Bubbels' ? 'Bubbels' : r[0]) + ' is ruim onder de richtlijn (' + p + '% tegen ' + r[1] + ' tot ' + r[2] + '%).');
+        else if (!o.n)
+            noten.push('Je hebt geen ' + r[0].toLowerCase() + '.');
+        else if (p > r[2] + 12)
+            noten.push(r[0] + ' is ruim boven de richtlijn (' + p + '%).');
+    } });
+    // stijl
+    var bd = tel(function (w) { return bodyVan(w) || 'Onbekend'; }), zt = tel(function (w) { return w.zoetheid || 'Droog'; });
+    sec.push({ titel: 'Body: licht, medium en vol', rijen: bars(bd) });
+    sec.push({ titel: 'Zoetheid', rijen: bars(zt) });
+    [['Licht', 'een lichte wijn'], ['Vol', 'een volle wijn']].forEach(function (r) { if (fl >= 10 && !bd.some(function (x) { return x.k === r[0]; }))
+        noten.push('Je hebt geen ' + r[1] + '.'); });
+    // herkomst
+    sec.push({ titel: 'Landen', rijen: bars(landen.slice(), 8) });
+    sec.push({ titel: 'Regio’s', rijen: bars(regios.slice(), 8) });
+    var topL = landen.slice().sort(function (x, y) { return y.n - x.n; })[0];
+    if (topL && fl >= 10 && pc(topL.n) > 50)
+        noten.push(topL.k + ' is ' + pc(topL.n) + '% van je kelder; een tweede en derde land geeft meer keus.');
+    if (fl >= 10 && landen.length < 4)
+        noten.push('Je kelder komt uit ' + landen.length + (landen.length === 1 ? ' land.' : ' landen.'));
+    sec.push({ titel: 'Druiven', noot: 'Elke wijn telt mee voor elke druif die erbij staat.', rijen: bars(druiven.slice(), 8) });
+    // jaargangen
+    var jr = tel(function (w) { var y = parseInt(w.jaar, 10); if (!y)
+        return 'Zonder jaar'; return y < 2000 ? 'Voor 2000' : y < 2010 ? '2000 tot 2009' : y < 2020 ? '2010 tot 2019' : '2020 en later'; });
+    var jv = ['Voor 2000', '2000 tot 2009', '2010 tot 2019', '2020 en later', 'Zonder jaar'], jrB = bars(jr.slice()).sort(function (x, y) { return jv.indexOf(x.k) - jv.indexOf(y.k); });
+    sec.push({ titel: 'Jaargangen', rijen: jrB });
+    // bewaren
+    var st = tel(function (w) { return venster(w).st || 'onbekend'; }), naam = { over: 'Voorbij zijn venster', laatste: 'Laatste jaar of twee', piek: 'Op dronk', beter: 'Lekker, wordt nog beter', jong: 'Nog te jong', bewaren: 'Bewaren', onbekend: 'Venster onbekend' };
+    sec.push({ titel: 'Drinkstatus', noot: 'De vensters zijn schattingen.', rijen: bars(st.map(function (x) { return ({ k: (naam[x.k] || (typeof DV_NAAM !== 'undefined' && DV_NAAM[x.k]) || x.k), n: x.n, w: x.w }); })) });
+    var lang = st.filter(function (x) { return ['jong', 'bewaren', 'beter'].indexOf(x.k) >= 0; }).reduce(function (t, x) { return t + x.n; }, 0);
+    if (fl >= 10 && pc(lang) < 15)
+        noten.push('Maar ' + pc(lang) + '% heeft nog tijd (jong of bewaren). Een paar wijnen die je 5 tot 10 jaar kunt bewaren houden je kelder in balans.');
+    // bij eten
+    var et = KZ_ETEN.map(function (g) { var h = l.filter(function (w) { return kzHit(String(w.eten || '').toLowerCase(), g[1]); }); return { k: g[0], n: somAant(h), w: h.length }; });
+    sec.push({ titel: 'Bij welk eten (volgens het veld Past bij)', noot: 'Alleen wijnen waarbij dat veld is ingevuld tellen mee.', rijen: bars(et.slice()) });
+    et.filter(function (x) { return x.w === 0; }).forEach(function (x) { return noten.push('Er staat geen wijn bij die past bij: ' + x.k.toLowerCase() + '.'); });
+    var metEten = l.filter(function (w) { return String(w.eten || '').trim(); }).length;
+    if (l.length && metEten < l.length)
+        noten.push('Bij ' + (l.length - metEten) + (l.length - metEten === 1 ? ' wijn' : ' wijnen') + ' is Past bij niet ingevuld; dat maakt de eetdekking onbetrouwbaar.');
+    // prijs
+    var pr = tel(function (w) { var p = prijsNum(w.prijs); if (isNaN(p))
+        return 'Zonder prijs'; return p < 10 ? 'Tot € 10' : p < 20 ? '€ 10 tot 20' : p < 40 ? '€ 20 tot 40' : 'Vanaf € 40'; });
+    var pv = ['Tot € 10', '€ 10 tot 20', '€ 20 tot 40', 'Vanaf € 40', 'Zonder prijs'];
+    sec.push({ titel: 'Prijs per fles (inkoop)', rijen: bars(pr.slice()).sort(function (x, y) { return pv.indexOf(x.k) - pv.indexOf(y.k); }) });
+    sec.unshift({ titel: 'Wat een sommelier opvalt', noot: noten.length ? 'Richtlijnen, geen regels: het zijn aandachtspunten, geen tekorten.' : 'Geen opvallende gaten volgens deze richtlijnen.', lijst: noten.map(function (t, i) { return ({ id: '', k: t, txt: '' }); }) });
+    return sec;
+}
+function assHTML() {
+    $('#psub').textContent = flesTxt(somAant(inVoorraad()));
+    var h = secHTML(assData());
+    return '<div class="klein" style="margin:0 0 8px">Hoe breed en gebalanceerd is je kelder? De richtlijnen zijn een inschatting van een sommelier voor een gemengde huiskelder en passen niet bij elk smaakprofiel.</div>' + h;
 }
 function cijfTekst() {
     return 'Mijn wijnkelder: cijfers (' + dagStr() + ')\n\n' + cijfData().map(function (x) { return x.titel.toUpperCase() + '\n' + (x.kop ? x.kop.map(function (k) { return k[1] + ': ' + k[0]; }).join('\n') : '') + (x.noot ? x.noot + '\n' : '') + (x.rijen ? x.rijen.map(function (r) { return r.k + ': ' + r.txt; }).join('\n') : '') + (x.lijst ? x.lijst.map(function (r) { return r.k + ': ' + r.txt; }).join('\n') : ''); }).join('\n\n');
@@ -8478,7 +8574,7 @@ function wbGroepen(ids) {
     var l = ids.map(function (id) { return wines.find(function (w) { return w.id === id; }); }).filter(Boolean), g = {};
     l.forEach(function (w) { var t = w.type || 'Overig'; (g[t] = g[t] || []).push(w); });
     return Object.keys(g).sort(function (a, b) { var ia = KAART_VOLG.indexOf(a), ib = KAART_VOLG.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); })
-        .map(function (k) { return ({ t: k, w: g[k].sort(function (a, b) { return rang(a) - rang(b) || SORT.naam(a, b); }) }); });
+        .map(function (k) { return ({ t: k, w: g[k].sort(function (a, b) { return (venster(a).t || 9999) - (venster(b).t || 9999) || rang(a) - rang(b) || SORT.naam(a, b); }) }); });
 }
 // kaart uit het mandje: volgorde van de gangen, kleurkopjes volgen die volgorde
 function wbGang(m, id) { var k = (m.g[id] || {}).k || []; for (var i = 0; i < GANGEN.length; i++)
