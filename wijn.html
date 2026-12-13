@@ -615,6 +615,7 @@ html[data-t=dark] .lseg button.on{background:#523f44;color:#fff}
 .hkbar{display:-webkit-flex;display:flex;height:14px;border-radius:7px;overflow:hidden;margin:12px 0 8px}.hkbar i{display:block;min-width:3px}
 .hkleg{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;font-size:calc(15px*var(--fs))}.hkleg span{margin:0 14px 2px 0;white-space:nowrap}.hkleg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px}
 .hkv{display:block;width:100%;margin-top:12px;min-height:48px;border:0;border-radius:12px;background:var(--brand);color:#fff;font-size:calc(17px*var(--fs));font-weight:600}
+@media print{#printArea.pp .pet{margin:0 0 14px;page-break-inside:avoid;break-inside:avoid}#printArea.pp .pet h2{font-size:13pt;margin:0 0 2px}#printArea.pp .petl{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:4px}#printArea.pp .petl th,#printArea.pp .petl td{text-align:left;vertical-align:top;border-top:1px solid #bbb;padding:3px 6px 3px 0;word-wrap:break-word}#printArea.pp .petl small{display:block;color:#555}}
 /* BEGIN-OUD */
 .nogap .top>*+*{margin-left:10px}
 .nogap .top>i:first-child,.nogap .top>svg:first-child{margin-right:10px}
@@ -804,6 +805,8 @@ html[data-t=dark] .lseg button.on{background:#523f44;color:#fff}
       <div id="etFil"></div>
       <div id="etLijst"></div>
       <button class="knop" id="etPlus" type="button">Etentje toevoegen</button>
+      <button class="knop sec" id="etPr" type="button">Printen / PDF (wat je nu ziet)</button>
+      <button class="knop sec" id="etDl" type="button">Downloaden voor Excel</button>
     </div></section>
     <section class="view" id="v_drink"><div class="wrap">
       <div class="top"><div><h1>Kiezen</h1></div></div>
@@ -863,7 +866,7 @@ html[data-t=dark] .lseg button.on{background:#523f44;color:#fff}
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
       <p class="klein" id="s_md" style="margin-top:16px"></p>
-      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 13-12 17:05</p>
+      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 13-12 17:30</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -1286,7 +1289,7 @@ function jsonp(params) {
     });
 }
 // ---- Wachtrij voor wijzigingen zonder verbinding ----
-var GS_MIN = 6;
+var GS_MIN = 7;
 var QK = 'wijn_queue';
 function qGet() { try {
     return JSON.parse(LS.get(QK) || '[]');
@@ -3669,6 +3672,38 @@ function etKaart(m) {
     var regels = m.wijnen.map(function (w) { return "<tr><td>".concat(esc([etGang(w), w.gerecht].filter(Boolean).join(': ') || '–'), "</td><td>").concat(esc(w.naam)).concat(w.jaar ? ' ' + esc(w.jaar) : '', "</td></tr>"); }).join('');
     return "<div class=\"wiem etk2\" data-etd=\"".concat(esc(m.et), "\" role=\"button\" tabindex=\"0\"><div class=\"wiek\"><b>").concat(esc(nlDat(m.datum)), "</b> \u00B7 <span class=\"").concat(m.waar ? '' : 'etq', "\">").concat(esc(etWaar(m)), "</span>").concat(m.gel ? ' · ' + esc(m.gel) : '', "</div>\n    ").concat(m.namen.length ? '<div class="wiew">met ' + esc(namenZin(m.namen)) + '</div>' : '', "<table class=\"ett\"><tr><th>Gerecht</th><th>Wijn</th></tr>").concat(regels, "</table>\n    ").concat(m.waar ? '' : "<div class=\"etkw\"><button type=\"button\" class=\"chip\" data-etw=\"thuis\" data-id=\"".concat(esc(m.et), "\">Bij ons thuis</button><button type=\"button\" class=\"chip\" data-etw=\"anderen\" data-id=\"").concat(esc(m.et), "\">Bij anderen</button></div>"), "</div>");
 }
+function etGefilterd() {
+    return etMomenten().filter(function (m) { return (!etF.waar || (etF.waar === 'leeg' ? !m.waar : m.waar === etF.waar)) && (!etF.wie || m.namen.indexOf(etF.wie) >= 0) && (!etF.jaar || String(m.datum).slice(0, 4) === etF.jaar) &&
+        (!etF.q.trim() || zoekHit({ t: [nlDat(m.datum), m.datum, etWaar(m), m.gel, m.namen.join(' '), m.wijnen.map(function (w) { return [w.naam, w.jaar, w.gerecht, etGang(w), w.notitie].join(' '); }).join(' ')].join(' ') }, etF.q, ['t'])); });
+}
+var etProducent = function (id) { return (wines.filter(function (w) { return w.id === id; })[0] || {}).producent || ''; };
+function etPrint(l) {
+    if (!l.length) {
+        toast('Geen etentjes om te printen');
+        return;
+    }
+    var blok = function (m) { return "<div class=\"pet\"><h2>".concat(esc(nlDat(m.datum)), " \u00B7 ").concat(esc(etWaar(m))).concat(m.gel ? ' · ' + esc(m.gel) : '', "</h2>").concat(m.namen.length ? '<div>Met ' + esc(namenZin(m.namen)) + '</div>' : '', "\n    <table class=\"plst petl\"><tr><th>Gang en gerecht</th><th>Wijn</th><th>Beoordeling</th></tr>").concat(m.wijnen.map(function (w) { return "<tr><td>".concat(esc([etGang(w), w.gerecht].filter(Boolean).join(': ') || '–'), "</td><td class=\"pnm\">").concat(esc(w.naam)).concat(w.jaar ? ' ' + esc(w.jaar) : '').concat(etProducent(w.wijnId) ? '<small>' + esc(etProducent(w.wijnId)) + '</small>' : '', "</td><td>").concat(w.sterren ? esc(sterTxt(w.sterren)) : '').concat(w.notitie ? '<small>' + esc(w.notitie) + '</small>' : '', "</td></tr>"); }).join(''), "</table></div>"); };
+    var pa = $('#printArea');
+    pa.className = 'pp';
+    pa.innerHTML = "<section class=\"ppg\">".concat(prKop('Etentjes', l.length === 1 ? '1 etentje' : l.length + ' etentjes')).concat(l.map(blok).join(''), "</section>");
+    var ps = $('#pgStyle');
+    if (!ps) {
+        ps = document.createElement('style');
+        ps.id = 'pgStyle';
+        document.head.appendChild(ps);
+    }
+    ps.textContent = '@page{size:A4 portrait;margin:12mm}';
+    printNu();
+}
+function etDownload(l) {
+    if (!l.length) {
+        toast('Geen etentjes om te downloaden');
+        return;
+    }
+    var rijen = [];
+    l.forEach(function (m) { return m.wijnen.forEach(function (w) { return rijen.push([nlDat(m.datum), m.waar === 'thuis' ? 'Bij ons thuis' : m.waar === 'anderen' ? 'Bij anderen' : '', m.bij || '', namenZin(m.namen), m.gel, etGang(w), w.gerecht, w.naam, w.jaar || '', etProducent(w.wijnId), w.sterren || '', w.notitie || '']); }); });
+    deelBestand('etentjes-' + dagStr() + '.csv', csvBouw(['Datum', 'Waar', 'Bij wie', 'Met wie', 'Gelegenheid', 'Gang', 'Gerecht', 'Wijn', 'Jaar', 'Producent', 'Sterren', 'Notitie'], rijen));
+}
 function tekenEt() {
     var el = $('#etLijst');
     if (!el)
@@ -3679,8 +3714,7 @@ function tekenEt() {
         etF.wie = '';
     if (etF.waar === 'leeg' && !open)
         etF.waar = '';
-    var l = alle.filter(function (m) { return (!etF.waar || (etF.waar === 'leeg' ? !m.waar : m.waar === etF.waar)) && (!etF.wie || m.namen.indexOf(etF.wie) >= 0) && (!etF.jaar || String(m.datum).slice(0, 4) === etF.jaar) &&
-        (!etF.q.trim() || zoekHit({ t: [nlDat(m.datum), m.datum, etWaar(m), m.gel, m.namen.join(' '), m.wijnen.map(function (w) { return [w.naam, w.jaar, w.gerecht, etGang(w), w.notitie].join(' '); }).join(' ')].join(' ') }, etF.q, ['t'])); });
+    var l = etGefilterd();
     $('#etFil').innerHTML = "<div class=\"lseg\">".concat([['', 'Alle'], ['thuis', 'Bij ons thuis'], ['anderen', 'Bij anderen']].map(function (_a) {
         var _b = __read(_a, 2), v = _b[0], t = _b[1];
         return "<button type=\"button\" class=\"".concat(etF.waar === v ? 'on' : '', "\" data-etf=\"").concat(v, "\">").concat(t, "</button>");
@@ -3695,7 +3729,7 @@ function etDetail(id) {
     if (!m)
         return;
     var el = $('#ls');
-    el.innerHTML = "<div class=\"lsb etd\"><div class=\"lst\">".concat(esc(nlDat(m.datum)), " \u00B7 ").concat(esc(etWaar(m)), "</div>\n    ").concat(m.namen.length ? '<div>Met ' + esc(namenZin(m.namen)) + '</div>' : '').concat(m.gel ? '<div class="klein">' + esc(m.gel) + '</div>' : '', "\n    ").concat(m.wijnen.map(function (w) { return "<div class=\"etdw\"><small>".concat(esc([etGang(w), w.gerecht].filter(Boolean).join(': ') || 'geen gerecht ingevuld'), "</small><b>").concat(esc(w.naam)).concat(w.jaar ? ' ' + esc(w.jaar) : '', "</b>").concat(w.sterren ? ' <span class="lgs">' + sterTxt(w.sterren) + '</span>' : '').concat(w.notitie ? '<div class="klein">' + esc(w.notitie) + '</div>' : '').concat(wines.some(function (x) { return x.id === w.wijnId; }) ? "<button type=\"button\" class=\"chip\" data-etopen=\"".concat(esc(w.wijnId), "\">Open wijn</button>") : '', "</div>"); }).join(''), "\n    <div class=\"lsk\"><button class=\"knop\" type=\"button\" id=\"etdPas\">Aanpassen</button><button class=\"knop sec\" type=\"button\" id=\"etdNee\">Sluiten</button></div></div>");
+    el.innerHTML = "<div class=\"lsb etd\"><div class=\"lst\">".concat(esc(nlDat(m.datum)), " \u00B7 ").concat(esc(etWaar(m)), "</div>\n    ").concat(m.namen.length ? '<div>Met ' + esc(namenZin(m.namen)) + '</div>' : '').concat(m.gel ? '<div class="klein">' + esc(m.gel) + '</div>' : '', "\n    ").concat(m.wijnen.map(function (w) { return "<div class=\"etdw\"><small>".concat(esc([etGang(w), w.gerecht].filter(Boolean).join(': ') || 'geen gerecht ingevuld'), "</small><b>").concat(esc(w.naam)).concat(w.jaar ? ' ' + esc(w.jaar) : '', "</b>").concat(w.sterren ? ' <span class="lgs">' + sterTxt(w.sterren) + '</span>' : '').concat(w.notitie ? '<div class="klein">' + esc(w.notitie) + '</div>' : '').concat(wines.some(function (x) { return x.id === w.wijnId; }) ? "<button type=\"button\" class=\"chip\" data-etopen=\"".concat(esc(w.wijnId), "\">Open wijn</button>") : '', "</div>"); }).join(''), "\n    <div class=\"lsk\"><button class=\"knop\" type=\"button\" id=\"etdPas\">Aanpassen</button><button class=\"knop sec\" type=\"button\" id=\"etdPr\">Printen / PDF</button><button class=\"knop sec\" type=\"button\" id=\"etdNee\">Sluiten</button></div></div>");
     el.classList.add('open');
     el.oninput = null;
     el.onchange = null;
@@ -3708,6 +3742,11 @@ function etDetail(id) {
         if (w) {
             sluitLog();
             toonDetail(w.dataset.etopen);
+            return;
+        }
+        if (e.target.closest('#etdPr')) {
+            sluitLog();
+            etPrint([m]);
             return;
         }
         if (e.target.closest('#etdPas')) {
@@ -3786,6 +3825,14 @@ document.addEventListener('click', function (e) {
     }
     if (t('#etPlus')) {
         etForm(etNieuw(null));
+        return;
+    }
+    if (t('#etPr')) {
+        etPrint(etGefilterd());
+        return;
+    }
+    if (t('#etDl')) {
+        etDownload(etGefilterd());
         return;
     }
     var w = t('[data-etw]');
@@ -8831,8 +8878,13 @@ function prefAlle() {
         Object.keys(n_2).forEach(function (k) { o['norm:' + k] = { v: n_2[k], t: 1 }; });
         Object.keys(s_1).forEach(function (k) { (s_1[k] || []).forEach(function (v) { o['smaak:' + k + ':' + v] = { v: 1, t: 1 }; }); });
     }
+    // welkomsttekst en likeurregels die nog alleen op dit toestel staan: als oudste meesturen
+    var wb = lsObj('wijn_wb');
+    ['welkom', 'likeur'].forEach(function (k) { if (!o['kaart:' + k] && wb[k])
+        o['kaart:' + k] = { v: wb[k], t: 1 }; });
     return o;
 }
+var kaartTekst = function (k) { var x = prefAlle()['kaart:' + k]; return x ? String(x.v || '') : ''; };
 function prefZet(paren) {
     var o = prefAlle();
     paren.forEach(function (p) { o[p[0]] = { v: p[1], t: Math.max(Date.now() + mdOff, ((o[p[0]] || {}).t || 0) + 1) }; });
@@ -8860,7 +8912,7 @@ function prefSync() {
                         mdOff = j_2.nu - Date.now();
                     o_1 = prefAlle();
                     nieuw_2 = false;
-                    Object.keys(j_2.pref).forEach(function (k) { var r = j_2.pref[k]; if (!o_1[k] || r.t > o_1[k].t) {
+                    Object.keys(j_2.pref).forEach(function (k) { var r = j_2.pref[k]; if (!o_1[k] || r.t > o_1[k].t || (r.t === o_1[k].t && /^kaart:/.test(k))) {
                         o_1[k] = r;
                         nieuw_2 = true;
                     } });
@@ -9208,7 +9260,7 @@ var wbFrame = function () { return "<div style=\"position:absolute;left:22px;top
 var wbHead = function (t, fs) { return "<div style=\"text-align:center;margin:0 0 20px\"><div style=\"font-size:".concat(fs || 32, "px;color:").concat(WB_A, ";letter-spacing:1px;margin-bottom:8px\">").concat(t, "</div><div style=\"display:flex;justify-content:center\">").concat(wbOrn(), "</div></div>"); };
 function wbArm(k, t, h, w, fs) { return "<div style=\"width:".concat(w, "px;text-align:center\"><img src=\"").concat(WB_IMG[k], "\" alt=\"\" style=\"height:").concat(h, "px;width:auto;display:inline-block\"/><div style=\"font-size:").concat(fs, "px;color:#3a2a22;line-height:1.15;margin-top:8px\">").concat(t, "</div></div>"); }
 function wbBlad1(o) {
-    var fam = [['walbeek', 'Van Walbeek'], ['hoeken', 'Van Hoeken'], ['braat', 'Braat'], ['dinger', 'Dinger']].filter(function (x) { return o.hoeken || x[0] !== 'hoeken'; });
+    var fam = [['walbeek', 'Van Walbeek'], ['hoeken', 'Van Hoeken'], ['braat', 'Braat'], ['dinger', 'Dinger']];
     var links = "<div style=\"position:relative;width:561px;height:794px;box-sizing:border-box;padding:64px 56px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center\">".concat(wbFrame(), "\n    <div style=\"position:relative;display:flex;flex-direction:column;align-items:center;margin-top:20px\"><div style=\"font-size:19px;font-style:italic;color:#3a2a22;line-height:1.4;max-width:400px;margin-bottom:14px\">&#8220;Accepteer wat het leven je biedt en probeer uit elke beker te drinken. Alle wijnen moeten geproefd worden; sommige slechts met een slokje, maar van andere de hele fles.&#8221;</div>").concat(wbOrn(), "<div style=\"font-size:16px;letter-spacing:2px;color:#5c4a3f;margin-top:12px\">&#8212; Paulo Coelho</div></div>\n    <div style=\"position:relative;display:flex;flex-direction:column;align-items:center\"><div style=\"font-size:13px;letter-spacing:3px;color:#5c4a3f;margin-bottom:10px\">AMBACHTSHEREN VAN</div><div style=\"display:flex;justify-content:center\">").concat(wbArm('graven', "'s-Gravenpolder", 70, 130, 14), "<div style=\"width:22px\"></div>").concat(wbArm('kruin', 'Kruiningen', 70, 130, 14), "</div></div>\n    <div style=\"position:relative;display:flex;flex-direction:column;align-items:center\"><img src=\"").concat(WB_IMG.bunt, "\" alt=\"De Kleine Bunt\" style=\"height:70px;width:auto;border-radius:6px;border:2px solid ").concat(WB_G, ";box-sizing:border-box;display:block\"/><div style=\"font-size:14px;color:#5c4a3f;margin-top:8px\">Landgoed De Kleine Bunt &#183; Doorn</div></div></div>");
     var rechts = "<div style=\"position:relative;width:562px;height:794px;box-sizing:border-box;padding:64px 40px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center\">".concat(wbFrame(), "\n    <div style=\"position:relative;display:flex;justify-content:center;margin-top:20px\">").concat(fam.map(function (x, i) { return (i ? '<div style="width:8px"></div>' : '') + wbArm(x[0], x[1], 92, 108, 14); }).join(''), "</div>\n    <div style=\"position:relative;display:flex;flex-direction:column;align-items:center\"><div style=\"font-size:14px;letter-spacing:3px;color:#5c4a3f;margin-bottom:20px;white-space:nowrap\">VANUIT DE DUNGEON VAN DE FAMILIE</div><div style=\"font-size:54px;color:").concat(WB_A, ";line-height:1.12;letter-spacing:1px;margin-bottom:18px\">Een Ware<br>Wijnbeleving</div>").concat(wbOrn(), "<div style=\"font-size:23px;font-style:italic;color:#3a2a22;margin-top:18px\">").concat(esc(wbDatumTxt(o.datum)), "</div></div>\n    <div style=\"position:relative;display:flex;flex-direction:column;align-items:center;margin-bottom:12px\">").concat(wbSchedel(), "<div style=\"font-size:14px;letter-spacing:4px;color:#5c4a3f;margin-top:10px\">&#8212; A LA VOTRE SANT&#201; &#8212;</div></div></div>");
     return links + rechts;
@@ -9366,7 +9418,7 @@ function openWijnkaart(uitMand) {
     var sel = {};
     (mand ? volg : opsl.eigen || []).forEach(function (id) { sel[id] = true; });
     var zoek = '', typ = '';
-    var o = { datum: dagStr(), welkom: opsl.welkom || '', likeur: opsl.likeur || '', hoeken: opsl.hoeken !== false, ids: [], mand: mand };
+    var o = { datum: dagStr(), welkom: kaartTekst('welkom'), likeur: kaartTekst('likeur'), hoeken: true, ids: [], mand: mand };
     var lijst = function () { return inVoorraad().filter(function (w) { return !isGr(w); }).filter(function (w) { return (!typ || w.type === typ) && (!zoek || zoekHit(w, zoek, ['naam', 'producent', 'jaar', 'druiven', 'regio', 'land', 'type'])); }).sort(SORT.naam); };
     var rijen = function () { return lijst().slice(0, 150).map(function (w) { return "<div class=\"vr\"><label class=\"chk\" style=\"flex:none\"><input type=\"checkbox\" data-id=\"".concat(esc(w.id), "\" ").concat(sel[w.id] ? 'checked' : '', "><span class=\"box\"></span></label><div class=\"vt\"><b>").concat(esc(w.naam)).concat(w.jaar ? ' ' + esc(w.jaar) : '', "</b><small>").concat(esc([w.type, w.regio].filter(Boolean).join(' · ')), "</small></div></div>"); }).join('') || '<p class="klein">Geen wijnen.</p>'; };
     var gekozen = function () { return (mand ? volg : Object.keys(sel)).filter(function (k) { return sel[k] && wines.some(function (w) { return w.id === k; }); }); };
@@ -9387,10 +9439,14 @@ function openWijnkaart(uitMand) {
         $('#kdL').insertAdjacentHTML('afterend', '<button type="button" class="knop sec" id="kdGang">Terug naar volgorde van de gangen</button>'); b.scrollTop = y; };
     var upd = function () { var n = gekozen().length, lk = wbLikeur($('#wbL').value).length; $('#kdN').textContent = n + (n === 1 ? ' wijn' : ' wijnen') + ' gekozen' + (lk ? ' · ' + lk + (lk === 1 ? ' likeur of whisky' : ' likeuren of whisky') : ''); $('#kdPrint').disabled = !(n || lk); var leeg = $('#kdLeeg'); if (leeg)
         leeg.style.display = n ? '' : 'none'; };
-    el.innerHTML = "<div class=\"lsb\"><div class=\"lst\">Wijnbeleving: wijnkaart voor gasten</div><div class=\"klein\">".concat(mand ? 'De wijnen uit je mandje staan op volgorde van voorgerecht, hoofdgerecht en dessert. Verplaats ze met de pijltjes. Je ziet eerst een voorbeeld voordat je print.' : 'Kies de wijnen. Kopjes zonder wijnen verschijnen niet op de kaart. Je ziet eerst een voorbeeld voordat je print.', "</div>\n    <label>Datum op de voorkant</label><input id=\"wbD\" type=\"date\" value=\"").concat(esc(o.datum), "\">\n    <label>Welkomsttekst (linkerbinnenpagina, leeg laten = geen kopje)</label><textarea id=\"wbW\" rows=\"3\" placeholder=\"Een welkom, een suggestie van de dag of een speciale fles\">").concat(esc(o.welkom), "</textarea>\n    <label>Likeur en whisky (\u00E9\u00E9n per regel: naam | herkomst | smaak, leeg = geen kopje)</label><textarea id=\"wbL\" rows=\"3\" placeholder=\"Talisker 10 | Isle of Skye, Schotland | Rokerig en peperig\">").concat(esc(o.likeur), "</textarea>\n    <label class=\"chk\" style=\"font-weight:400;font-size:calc(17px*var(--fs));margin:10px 0 0;text-transform:none;letter-spacing:0\"><input type=\"checkbox\" id=\"wbH\" ").concat(o.hoeken ? 'checked' : '', "><span class=\"box\"></span> Wapen Van Hoeken meenemen</label>\n    ").concat(mand ? mandBlok() : "<div class=\"chips w\" style=\"margin-top:12px\" id=\"kdTy\"><button class=\"chip on\" data-ty=\"\">Alles</button>".concat(['Bubbels', 'Wit', 'Rosé', 'Rood', 'Dessert'].map(function (t) { return "<button class=\"chip\" data-ty=\"".concat(t, "\">").concat(KAART_NAAM[t] || t, "</button>"); }).join(''), "</div>\n    <div class=\"zoek\" style=\"margin-top:6px\"><input id=\"kdQ\" style=\"padding-left:14px;text-align:left\" type=\"search\" placeholder=\"Zoek wijn \u2026\" autocomplete=\"off\"></div>\n    <div id=\"kdL\" style=\"max-height:30vh;overflow:auto\">").concat(rijen(), "</div>"), "\n    <div class=\"klein\" id=\"kdN\" style=\"margin-top:6px\"></div>").concat(mand ? '' : '<button type="button" class="knop sec" id="kdLeeg">Alles uitvinken</button>', "\n    <div class=\"lsk\"><button class=\"knop\" id=\"kdPrint\" type=\"button\">Voorbeeld bekijken</button></div><button class=\"link-bad\" id=\"kdNee\" type=\"button\" style=\"color:var(--muted)\">Sluiten</button></div>");
+    el.innerHTML = "<div class=\"lsb\"><div class=\"lst\">Wijnbeleving: wijnkaart voor gasten</div><div class=\"klein\">".concat(mand ? 'De wijnen uit je mandje staan op volgorde van voorgerecht, hoofdgerecht en dessert. Verplaats ze met de pijltjes. Je ziet eerst een voorbeeld voordat je print.' : 'Kies de wijnen. Kopjes zonder wijnen verschijnen niet op de kaart. Je ziet eerst een voorbeeld voordat je print.', "</div>\n    <label>Datum op de voorkant</label><input id=\"wbD\" type=\"date\" value=\"").concat(esc(o.datum), "\">\n    <label>Welkomsttekst (linkerbinnenpagina, leeg laten = geen kopje)</label><textarea id=\"wbW\" rows=\"3\" placeholder=\"Een welkom, een suggestie van de dag of een speciale fles\">").concat(esc(o.welkom), "</textarea>\n    <label>Likeur en whisky (\u00E9\u00E9n per regel: naam | herkomst | smaak, leeg = geen kopje)</label><textarea id=\"wbL\" rows=\"3\" placeholder=\"Talisker 10 | Isle of Skye, Schotland | Rokerig en peperig\">").concat(esc(o.likeur), "</textarea>\n    ").concat(mand ? mandBlok() : "<div class=\"chips w\" style=\"margin-top:12px\" id=\"kdTy\"><button class=\"chip on\" data-ty=\"\">Alles</button>".concat(['Bubbels', 'Wit', 'Rosé', 'Rood', 'Dessert'].map(function (t) { return "<button class=\"chip\" data-ty=\"".concat(t, "\">").concat(KAART_NAAM[t] || t, "</button>"); }).join(''), "</div>\n    <div class=\"zoek\" style=\"margin-top:6px\"><input id=\"kdQ\" style=\"padding-left:14px;text-align:left\" type=\"search\" placeholder=\"Zoek wijn \u2026\" autocomplete=\"off\"></div>\n    <div id=\"kdL\" style=\"max-height:30vh;overflow:auto\">").concat(rijen(), "</div>"), "\n    <div class=\"klein\" id=\"kdN\" style=\"margin-top:6px\"></div>").concat(mand ? '' : '<button type="button" class="knop sec" id="kdLeeg">Alles uitvinken</button>', "\n    <div class=\"lsk\"><button class=\"knop\" id=\"kdPrint\" type=\"button\">Voorbeeld bekijken</button></div><button class=\"link-bad\" id=\"kdNee\" type=\"button\" style=\"color:var(--muted)\">Sluiten</button></div>");
     el.classList.add('open');
-    var lees = function () { o.datum = $('#wbD').value || dagStr(); o.welkom = $('#wbW').value; o.likeur = $('#wbL').value; o.hoeken = $('#wbH').checked; o.ids = gekozen(); LS.set('wijn_wb', JSON.stringify({ welkom: o.welkom, likeur: o.likeur, hoeken: o.hoeken, eigen: mand ? opsl.eigen || [] : o.ids, mand: mand ? (hand ? { sig: sig, ids: volg } : null) : opsl.mand || null })); };
-    el.onchange = function (e) { var c = e.target; if (c && c.dataset && c.dataset.id) {
+    var lees = function () { o.datum = $('#wbD').value || dagStr(); o.welkom = $('#wbW').value; o.likeur = $('#wbL').value; var gewijzigd = [['welkom', o.welkom], ['likeur', o.likeur]].filter(function (x) { return x[1] !== kaartTekst(x[0]); }).map(function (x) { return ['kaart:' + x[0], x[1]]; }); if (gewijzigd.length)
+        prefZet(gewijzigd); o.ids = gekozen(); LS.set('wijn_wb', JSON.stringify({ welkom: o.welkom, likeur: o.likeur, hoeken: o.hoeken, eigen: mand ? opsl.eigen || [] : o.ids, mand: mand ? (hand ? { sig: sig, ids: volg } : null) : opsl.mand || null })); };
+    el.onchange = function (e) { var c = e.target; if (c && (c.id === 'wbW' || c.id === 'wbL')) {
+        lees();
+        return;
+    } if (c && c.dataset && c.dataset.id) {
         sel[c.dataset.id] = c.checked;
         upd();
     } };
@@ -9446,6 +9502,11 @@ function openWijnkaart(uitMand) {
         }
     };
     upd();
+    // net gewijzigd op een ander toestel: ophalen en tonen, als hier nog niets is getypt
+    var start = { wbW: $('#wbW').value, wbL: $('#wbL').value };
+    prefSync().then(function () { [['wbW', 'welkom'], ['wbL', 'likeur']].forEach(function (x) { var t = $('#' + x[0]); if (t && t.value === start[x[0]] && document.activeElement !== t)
+        t.value = kaartTekst(x[1]); }); if ($('#wbL'))
+        upd(); });
 }
 document.addEventListener('click', function (e) {
     if (!$('#wbpv') || $('#wbpv').className !== 'open')
