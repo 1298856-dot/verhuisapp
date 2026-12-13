@@ -356,7 +356,7 @@ details.vb>summary{cursor:pointer;font-weight:600;color:var(--accent);padding:14
 .beoord.ctl{background:var(--card);color:var(--accent);border-color:var(--accent)}
 .aflijst{max-height:50vh;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
 .abar{display:flex;position:-webkit-sticky;position:sticky;bottom:0;z-index:3;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-top:14px;border-top:1px solid var(--line)}
-.abar .knop{flex:1;margin:0;padding:14px}
+.abar .knop{flex:1;min-width:0;margin:0;padding:14px 6px}@media(max-width:340px){.abar .knop.ik svg.i{display:none}.abar .abtn{width:58px}.dtabs button{min-width:0;padding-left:2px;padding-right:2px;font-size:calc(13.5px*var(--fs))}}
 .abar .abtn{flex:none;width:64px;margin-left:8px;border:1px solid var(--line);background:var(--card);color:var(--accent);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 0}
 .abar .abtn.on{background:var(--accent);color:#fff}
 .abar .abtn svg.i{width:24px;height:24px}.abar .abtn small{font-size:calc(11px*var(--fs));margin-top:1px}
@@ -528,7 +528,7 @@ button.gknop{float:right;min-height:34px;padding:0 16px;border:1px solid var(--b
 .ftm>summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:calc(15px*var(--fs));padding:8px 2px 10px;outline:0}
 #kzf .ftd .chip.dvk{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;box-sizing:border-box;width:100%;margin:0 0 6px;padding:8px 12px;min-height:58px;text-align:left;white-space:normal;border:1px solid transparent;border-left:6px solid var(--muted);border-radius:12px;background:var(--soft);color:var(--text)}
 #kzf .dvk>span{-webkit-flex:1;flex:1;min-width:0}.dvk b{display:block;font-size:calc(16px*var(--fs))}.dvk small{display:block;font-weight:400;font-size:calc(13px*var(--fs));line-height:1.25;color:var(--muted)}.dvk em{font-style:normal;font-weight:700;font-size:calc(18px*var(--fs));margin-left:10px}
-#kzf .ftd .chip.dvk.dv-over{border-left-color:var(--bad)}#kzf .ftd .chip.dvk.dv-opdrinken{border-left-color:var(--warn)}#kzf .ftd .chip.dvk.dv-piek{border-left-color:var(--ok)}#kzf .ftd .chip.dvk.dv-jong{border-left-color:var(--info)}#kzf .ftd .chip.dvk.dv-klaar{border-left-color:var(--brand);margin-top:8px}
+#kzf .ftd .chip.dvk.dv-over{border-left-color:var(--bad)}#kzf .ftd .chip.dvk.dv-opdrinken,#kzf .ftd .chip.dvk.dv-moet{border-left-color:var(--warn)}#kzf .ftd .chip.dvk.dv-piek{border-left-color:var(--ok)}#kzf .ftd .chip.dvk.dv-jong{border-left-color:var(--info)}#kzf .ftd .chip.dvk.dv-klaar{border-left-color:var(--brand);margin-top:8px}
 #kzf .ftd .chip.dvk.on{background:var(--brand);color:#fff}#kzf .dvk.on small{color:#fff}
 .ftblok h3 small{margin-left:8px;font-weight:400;font-size:calc(13px*var(--fs));color:var(--muted)}.gerecht .ftblok .ftg{margin-bottom:2px}
 @media (max-width:340px){#kzf .gerecht .ftg.twee .chip.ft{width:calc(100% - 6px);min-height:48px}}
@@ -905,7 +905,7 @@ h2.mnk{margin:2px 0 10px;font-size:calc(26px*var(--fs))}
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
       <p class="klein" id="s_md" style="margin-top:16px"></p>
-      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 13-12 19:30</p>
+      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 13-12 20:30</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -1329,6 +1329,7 @@ function jsonp(params) {
 }
 // ---- Wachtrij voor wijzigingen zonder verbinding ----
 var GS_MIN = 7;
+var gsVer = 0;
 var QK = 'wijn_queue';
 function qGet() { try {
     return JSON.parse(LS.get(QK) || '[]');
@@ -1632,6 +1633,7 @@ function laad() {
                     lastSync = new Date();
                     syncOk = true;
                     gsOud = (j.gs || 0) < GS_MIN;
+                    gsVer = j.gs || 1;
                     LS.set('wijn_cache', JSON.stringify(wines));
                     $('#banner').innerHTML = gsOud ? '<div class="banner">Het Apps Script is verouderd (versie ' + (j.gs || 1) + ', nodig ' + GS_MIN + '). Plak Code_wijn.gs opnieuw en kies Implementeren, Implementaties beheren, Nieuwe versie. Tot die tijd werken delen en de nieuwste functies mogelijk niet.</div>' : '';
                     logLaad();
@@ -1729,7 +1731,7 @@ var SORT = {
     vak: function (a, b) { return (a.vak ? 0 : 1) - (b.vak ? 0 : 1) || String(a.vak || '').localeCompare(String(b.vak || ''), 'nl', { numeric: true }) || SORT.naam(a, b); },
     prijs: function (a, b) { return (prijsVan(a) || 9999) - (prijsVan(b) || 9999) || SORT.naam(a, b); }
 };
-function prijsVan(w) { var p = parseFloat(String(w.prijs || '').replace(',', '.')); return isNaN(p) ? 0 : p; }
+function prijsVan(w) { var p = prijsNum(w.prijs); return isNaN(p) ? 0 : p; }
 var SNEL = [['nu', 'Alles wat nu kan'], ['aand', 'Drink snel'], ['goedkoop', 'Tot € 15']];
 function snelOk(w) {
     if (!snel)
@@ -1835,6 +1837,10 @@ function mdVul(nw, oud) {
         var n = nw.g[id] || (nw.g[id] = { k: [], t: '' });
         if (!n.t && o.t) {
             n.t = o.t;
+            if (o.td)
+                n.td = o.td;
+            if (o.mn)
+                n.mn = o.mn;
             ch = true;
         }
         if ((!n.k || !n.k.length) && o.k && o.k.length) {
@@ -3599,7 +3605,7 @@ function tekenVs() {
         return;
     }
     var basis = vsGroep(vsG);
-    // zelfde regels als Extra filters bij Kiezen: binnen een groep 'of', tussen groepen 'en'
+    // zelfde regels als de specificaties bij Kiezen: binnen een groep 'of', tussen groepen 'en'
     var past = function (w, behalve) { return Object.keys(vsF).every(function (g) { return g === behalve || !vsF[g].length || vsF[g].some(function (v) { return kzWaar(w, g, v); }); }); };
     var telling = function (g, waarden) { var l = basis.filter(function (w) { return past(w, g); }); return waarden.map(function (_a) {
         var _b = __read(_a, 2), v = _b[0], lb = _b[1];
@@ -3647,7 +3653,7 @@ function tekenTempo() {
         var reg = pace >= 5 ? "In je logboek staan <b>".concat(pace, "</b> afboekingen over de afgelopen 12 maanden.") : 'Je logboek heeft te weinig regels over het afgelopen jaar voor een vergelijking.';
         h += "<details class=\"vd vdtempo\"".concat(open ? ' open' : '', "><summary><span class=\"tpt\"><b>Tempo</b><small>").concat(nMoet, " flessen t/m eind ").concat(NU + 1, "</small></span><i>\u203A</i></summary><p>").concat(reg, "</p>") +
             "<div class=\"vdr2\"><span>Al over de datum</span><b>".concat(vk, " fl.</b></div><div class=\"vdr2\"><span>Venster eindigt in ").concat(NU, "</span><b>").concat(dit, " fl.</b></div><div class=\"vdr2\"><span>Venster eindigt in ").concat(NU + 1, "</span><b>").concat(nMoet - vk - dit, " fl.</b></div>") +
-            "<p class=\"klein\">Alleen cijfers, geen haast. De vensters zijn schattingen en de afboekingen komen uit je logboek. Wil je de voorraad verlagen, dan kun je wijnen uit deze lijst op de Grabbelton zetten, weggeven of verkopen en afboeken.</p><button type=\"button\" class=\"knop sec\" id=\"vdToon\">Toon bij Kiezen: wijnen die dit of volgend jaar op moeten</button></details>";
+            "<p class=\"klein\">Alleen cijfers, geen haast. De vensters zijn schattingen en de afboekingen komen uit je logboek. Wil je de voorraad verlagen, dan kun je wijnen uit deze lijst op de Grabbelton zetten, weggeven of verkopen en afboeken.</p><button type=\"button\" class=\"knop sec\" id=\"vdToon\">Toon bij Kiezen: wijnen die nu op moeten of over datum zijn</button></details>";
     }
     el.innerHTML = h;
     $('#stats').classList.toggle('metT', !!h);
@@ -3928,15 +3934,6 @@ document.addEventListener('change', function (e) { if (e.target.id === 'etJaar')
 var lastLijst = [];
 var vanOk = function (w) { return !vanavond || (w.aantal > 0 && ['over', 'laatste', 'piek'].indexOf(venster(w).st) >= 0); };
 var lfOk = function (w) { return !lf || (lf === 'licht' ? (bodyVan(w) === 'Licht' || /fris|licht|sprankel/.test(String(w.smaak || '').toLowerCase())) : (bodyVan(w) === 'Vol' || /krachtig|vol|stevig|rijk/.test(String(w.smaak || '').toLowerCase()))); };
-function recentGet() { try {
-    var r = JSON.parse(LS.get('wijn_recent') || '[]');
-    return Array.isArray(r) ? r.filter(function (x) { return typeof x === 'string'; }).slice(0, 6) : [];
-}
-catch (e) {
-    return [];
-} }
-function recentAdd(t) { t = String(t || '').trim(); if (t.length < 2)
-    return; var r = recentGet().filter(function (x) { return x.toLowerCase() !== t.toLowerCase(); }); r.unshift(t); LS.set('wijn_recent', JSON.stringify(r.slice(0, 6))); }
 function kelderKies() {
     var c = lastLijst.filter(function (w) { return w.aantal > 0; });
     if (!c.length)
@@ -4211,14 +4208,7 @@ document.addEventListener('click', function (e) {
     }
     var c = e.target.closest('.card');
     if (c) {
-        if (q && c.closest('#lijst'))
-            recentAdd(q);
         toonDetail(c.dataset.id);
-        return;
-    }
-    var sg = e.target.closest('.seg button');
-    if (sg && sg.dataset.sv) {
-        setTab(sg.dataset.sv);
         return;
     }
     var mw = e.target.closest('.mw');
@@ -4362,13 +4352,6 @@ document.addEventListener('click', function (e) {
         openInv(pi.dataset.inv);
         return;
     }
-    var t = e.target.closest('.tile[data-go]');
-    if (t) {
-        setTab(t.dataset.go);
-        if (t.dataset.sec)
-            setTimeout(function () { return naarSec(t.dataset.sec); }, 30);
-        return;
-    }
     var dc = e.target.closest('#dchips .chip');
     if (dc) {
         naarSec(dc.dataset.sec);
@@ -4413,7 +4396,7 @@ document.addEventListener('click', function (e) {
         return;
     }
     if (e.target.closest('#vdToon')) {
-        kz.stat = 'opdrinken';
+        kz.stat = 'moet';
         kzOpruimen('stat');
         setTab('drink');
         return;
@@ -4464,10 +4447,6 @@ document.addEventListener('click', function (e) {
         if (b.dataset.fp) {
             kfOpen = !kfOpen;
         }
-        else if (b.dataset.v)
-            alleenVoorraad = !alleenVoorraad;
-        else if (b.dataset.f === 'Alle')
-            kf.type.clear();
         else {
             var s = kf.type;
             if (s.has(b.dataset.f))
@@ -4484,16 +4463,15 @@ document.addEventListener('change', function (e) { if (e.target.id === 'sort') {
     tekenKelder();
 } });
 $('#zoek').addEventListener('input', function (e) { q = e.target.value; tekenKelder(); });
-$('#zoek').addEventListener('keydown', function (e) { if (e.keyCode === 13) {
-    recentAdd(q);
-    e.target.blur();
-} });
+$('#zoek').addEventListener('keydown', function (e) { if (e.keyCode === 13)
+    e.target.blur(); });
 $('#logq').addEventListener('input', function (e) { logQ = e.target.value; tekenLog(); });
 document.addEventListener('input', function (e) {
     if (!e.target.classList || !e.target.classList.contains('mGerecht'))
         return;
     var id = e.target.closest('.mw').getAttribute('data-id'), m = mandGet(), g = m.g[id] || (m.g[id] = { k: [], t: '' });
     g.t = e.target.value;
+    delete g.td;
     mandSet(m);
     document.querySelectorAll('.mw').forEach(function (x) { var inp = x.querySelector('.mGerecht'); if (x.getAttribute('data-id') === id && inp !== e.target)
         inp.value = g.t; });
@@ -4524,9 +4502,9 @@ var KZ_MOM = [
     ['Aperitief', ['aperitief', 'borrel']],
     ['Cadeau', ['cadeau']]
 ];
-var KZ_STAT = [['klaar', 'Alles wat nu kan', ['laatste', 'piek', 'beter']], ['over', DV_NAAM.over, ['over']], ['opdrinken', DV_NAAM.laatste, ['laatste']], ['piek', DV_NAAM.piek, ['piek']], ['jong', DV_NAAM.beter, ['beter']], ['bewaren', DV_NAAM.bewaren, ['bewaren']], ['onbekend', DV_NAAM.nu, ['nu', null]], ['alles', 'Alles', null]];
+var KZ_STAT = [['klaar', 'Alles wat nu kan', ['laatste', 'piek', 'beter']], ['over', DV_NAAM.over, ['over']], ['opdrinken', DV_NAAM.laatste, ['laatste']], ['moet', 'Over datum en nu opdrinken', ['over', 'laatste']], ['piek', DV_NAAM.piek, ['piek']], ['jong', DV_NAAM.beter, ['beter']], ['bewaren', DV_NAAM.bewaren, ['bewaren']], ['onbekend', DV_NAAM.nu, ['nu', null]], ['alles', 'Alles', null]];
 var KZ_RANG = { over: 0, laatste: 1, piek: 2, beter: 3, nu: 4, bewaren: 5 };
-var kzNieuw = function () { return ({ saus: new Set(), ber: new Set(), meer: {}, eten: new Set(), type: new Set(), land: new Set(), druif: new Set(), body: new Set(), zoet: new Set(), prijs: new Set(), groep: new Set(), tan: new Set(), stat: 'klaar', q: '', pick: null }); };
+var kzNieuw = function () { return ({ saus: new Set(), ber: new Set(), meer: {}, eten: new Set(), type: new Set(), land: new Set(), druif: new Set(), body: new Set(), zoet: new Set(), prijs: new Set(), groep: new Set(), tan: new Set(), stat: 'klaar', pick: null }); };
 var kzProefOpen = false;
 var kzMeer = { druif: false, groep: false };
 var kz = kzNieuw();
@@ -4603,7 +4581,7 @@ function druivenVan(w) {
 }
 var KZ_PRIJS = [['a', 'Onder € 10'], ['b', '€ 10 t/m 20'], ['c', 'Boven € 20']];
 function prijsKlasse(w) {
-    var p = parseFloat(String(w.waarde || w.prijs || '').replace(/[^0-9.,]/g, '').replace(',', '.'));
+    var p = waardeNum(w);
     return !p ? '' : p < 10 ? 'a' : p <= 20 ? 'b' : 'c';
 }
 var KZ_TEST = {
@@ -4620,8 +4598,6 @@ var KZ_FG = ['type', 'druif', 'land', 'body', 'zoet', 'tan', 'groep', 'prijs'];
 function kzWaar(w, g, v, p) { return g === 'groep' ? !!(p || pvVanWijn(w)).groep[v] : g === 'tan' ? (p || pvVanWijn(w)).tan === v : KZ_TEST[g](w, v); }
 function kzBasis(w, zonderStatus) {
     if (!(w.aantal > 0))
-        return false;
-    if (kz.q.trim() && !zoekHit(w, kz.q, ['naam', 'producent', 'eten', 'smaak', 'drinkmoment', 'druiven', 'regio', 'land']))
         return false;
     var stat = KZ_STAT.find(function (x) { return x[0] === kz.stat; })[2];
     return zonderStatus || !stat || stat.indexOf(venster(w).st) >= 0;
@@ -4676,7 +4652,7 @@ function kzToggle(g, v) {
     if (weg.length)
         toast('Uitgezet, past niet bij deze keuze: ' + weg.join(', '), 4500);
 }
-function kzWis() { var q = kz.q; kz = kzNieuw(); kz.q = q; tekenKies(); tekenKelder(); }
+function kzWis() { kz = kzNieuw(); tekenKies(); tekenKelder(); }
 function kzLijst(negeerStatus) {
     var sel = kzSel();
     return act().filter(function (w) {
@@ -5598,10 +5574,6 @@ function tekenKies() {
         return;
     }
     var chip = function (g, v, on, label) { return "<button class=\"chip ".concat(on ? 'on' : '', "\" data-g=\"").concat(g, "\" data-v=\"").concat(esc(v), "\">").concat(esc(label || v), "</button>"); };
-    var grp = function (t, g, items, extra, scroll) { return "<div class=\"kzl\">".concat(t, "</div><div class=\"chips ").concat(scroll ? '' : 'w', "\">").concat(items.map(function (_a) {
-        var _b = __read(_a, 2), v = _b[0], l = _b[1];
-        return chip(g, v, kz[g].has(v), l);
-    }).join(''), "</div>").concat(extra || ''); };
     var np = kz.groep.size + kz.tan.size;
     var meer = np + Object.keys(KZ_TEST).reduce(function (n, g) { return n + kz[g].size; }, 0) + (kz.stat !== 'klaar' ? 1 : 0);
     var actief = gerechtAan() || meer > 0;
@@ -5632,12 +5604,14 @@ function tekenKies() {
     var aromas = telling('groep', SMAKEN.map(function (g) { return [g[1]]; })).sort(opAantal);
     var STIP = { Rood: '#8b1e33', Wit: '#e3cf62', 'Rosé': '#e8949c', Bubbels: '#f3e7b0', Dessert: '#b87a22', Oranje: '#dc7f2c' };
     var DV = [['over', 'Proef eerst een glas'], ['opdrinken', 'Het venster eindigt in ' + NU + ' of ' + (NU + 1) + '. Niet langer bewaren'],
-        ['piek', 'Op zijn best, geen haast'], ['jong', 'Lekker, maar wordt nog beter'], ['bewaren', 'Nog niet openen'], ['onbekend', 'Begin- of eindjaar ontbreekt. Vul aan bij de wijn'],
+        ['moet', 'Alles uit Tempo samen'], ['piek', 'Op zijn best, geen haast'], ['jong', 'Lekker, maar wordt nog beter'], ['bewaren', 'Nog niet openen'], ['onbekend', 'Begin- of eindjaar ontbreekt. Vul aan bij de wijn'],
         ['klaar', 'Nu opdrinken, op dronk en jong. Zonder over datum'], ['alles', 'Alle wijnen op voorraad']];
     var dvBasis = act().filter(function (w) { return kzBasis(w, true) && kzOk(w, null, sel); });
     var drinkvenster = kop('Drinkvenster') + '<div class="ftd">' + DV.map(function (_a) {
         var _b = __read(_a, 2), k = _b[0], uitleg = _b[1];
         var _c = __read(KZ_STAT.find(function (x) { return x[0] === k; }), 3), lb = _c[1], st = _c[2], n = dvBasis.filter(function (w) { return !st || st.indexOf(venster(w).st) >= 0; }).length;
+        if (k === 'moet' && kz.stat !== k)
+            return '';
         if (!n && k !== 'klaar' && k !== 'alles' && kz.stat !== k)
             return '';
         return "<button type=\"button\" class=\"chip dvk dv-".concat(k).concat(kz.stat === k ? ' on' : '', "\" data-g=\"stat\" data-v=\"").concat(k, "\"><span><b>").concat(lb, "</b><small>").concat(uitleg, "</small></span><em>").concat(n, "</em></button>");
@@ -5719,7 +5693,7 @@ function mnHaal(m, gang) {
             delete g.td[gang];
             g.t = Object.keys(g.td).map(function (k) { return g.td[k]; }).filter(Boolean).join(', ');
         }
-        if (!g.k.length) {
+        if (!g.k.length && g.mn) {
             m.ids = m.ids.filter(function (x) { return x !== id; });
             delete m.g[id];
         }
@@ -5733,6 +5707,8 @@ function mnKies(gang, id, gerecht) {
         m.ids.push(id);
     m.dt[id] = m.d;
     var g = m.g[id] || (m.g[id] = { k: [], t: '' });
+    if (nieuw)
+        g.mn = true;
     if (!g.td) {
         g.td = {};
         (g.k || []).forEach(function (k) { g.td[k] = g.t || ''; });
@@ -6000,7 +5976,9 @@ function vakIndex() {
 }
 function prijsNum(v) { var t = String(v == null ? '' : v).replace(/[^0-9,.\-]/g, ''); if (!t)
     return NaN; if (t.indexOf(',') >= 0)
-    t = t.replace(/\./g, '').replace(',', '.'); return parseFloat(t); }
+    t = t.replace(/\./g, '').replace(',', '.');
+else if (/^\d{1,3}(\.\d{3})+$/.test(t))
+    t = t.replace(/\./g, ''); return parseFloat(t); }
 var euro = function (n) { return '€ ' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
 function waardeTag(w) { if (!w.waardedatum)
     return ''; var t = Date.parse(w.waardedatum); return ' · ' + nlDat(w.waardedatum) + (t && (Date.now() - t) / 864e5 > 365 ? ' (verouderd)' : ''); }
@@ -6584,11 +6562,11 @@ function exportKelder(modus) {
         toast(extra ? 'Nog niets elders geproefd of op de wenslijst' : 'De kelder is nog leeg');
         return;
     }
-    var kop = F.map(function (f) { return f.l.replace(/ \(.*\)$/, ''); }).concat(['Drinkvenster (status)', 'Historie', 'Grabbelton', 'Waarde nu totaal (€)', 'Foto-ID', 'ID', 'Status', 'Waar', 'Met wie', 'Wanneer', 'Sterren', 'Notitie', 'Op wenslijst', 'Waarde datum']);
+    var kop = F.map(function (f) { return f.l.replace(/ \(.*\)$/, ''); }).concat(['Drinkvenster (status)', 'Historie', 'Grabbelton', 'Waarde nu totaal (€)', 'Foto-ID', 'ID', 'Status', 'Waar', 'Met wie', 'Wanneer', 'Sterren', 'Notitie', 'Op wenslijst', 'Waarde datum', 'Smaakprofiel (verwacht)', 'Wijnstijl bij eten']);
     var rijen = l.map(function (w) { return F.map(function (f) { return f.k === 'vak' ? (vakLabel(w) || w.vak || '') : w[f.k]; }).concat([
         (w.aantal > 0 && venster(w).txt) || '', isHist(w) ? 'ja' : '', isGr(w) ? 'ja' : '',
         (function () { var p = waardeNum(w); return isNaN(p) ? '' : String(Math.round(p * (w.aantal || 0) * 100) / 100).replace('.', ','); })(),
-        w.fotoId || '', w.id, isHist(w) ? 'Historie' : w.status === 'elders' ? 'Elders geproefd' : w.status === 'wens' ? 'Wenslijst' : 'Kelder', w.waar || '', w.metwie || '', nlDat(w.proefdatum), w.sterren || '', w.notitie || '', isWens(w) ? 'ja' : '', nlDat(w.waardedatum)
+        w.fotoId || '', w.id, isHist(w) ? 'Historie' : w.status === 'elders' ? 'Elders geproefd' : w.status === 'wens' ? 'Wenslijst' : 'Kelder', w.waar || '', w.metwie || '', nlDat(w.proefdatum), w.sterren || '', w.notitie || '', isWens(w) ? 'ja' : '', nlDat(w.waardedatum), w.profiel || '', w.wijnstijl || ''
     ]); });
     deelBestand((extra ? 'wijn-elders-wenslijst-' : 'wijnkelder-') + dagStr() + '.csv', csvBouw(kop, rijen));
 }
@@ -6761,23 +6739,17 @@ $('#s_bk').onclick = function () { return __awaiter(void 0, void 0, void 0, func
     }
 })();
 // ===================== TABS =====================
-{
-    var SEGI_1 = { drink: ['drink', 'Drinken'], log: ['log', 'Logboek'] };
-    document.querySelectorAll('.seg button[data-sv]').forEach(function (b) { var d = SEGI_1[b.dataset.sv]; if (d) {
-        b.classList.add('ic');
-        b.innerHTML = ico(d[0]) + '<span>' + d[1] + '</span>';
-    } });
-}
 $('#tabs').innerHTML = [['kelder', 'Kelder'], ['drink', 'Kiezen'], ['add', 'Nieuw'], ['log', 'Logboek'], ['beheer', 'Beheer']].map(function (_a) {
     var _b = __read(_a, 2), k = _b[0], l = _b[1];
     return k === 'add' ? "<button class=\"add\" id=\"t_add\" aria-label=\"Nieuwe wijn of afboeken\"><span class=\"plus\">".concat(ico('plus'), "</span><span>").concat(l, "</span></button>")
         : "<button id=\"t_".concat(k, "\" class=\"").concat(k === 'kelder' ? 'on' : '', "\">").concat(ico(k === 'drink' ? 'kiezen' : k), "<span>").concat(l, "</span></button>");
 }).join('');
 function setTab(t) {
+    if (t === 'drink' && tab !== 'drink' && mn)
+        mn = null;
     tab = t;
     ['kelder', 'drink', 'log', 'beheer', 'instel', 'grab', 'plat', 'extra', 'vs', 'et'].forEach(function (n) { $('#v_' + n).classList.toggle('on', n === t); var tb = $('#t_' + n); if (tb)
         tb.classList.toggle('on', n === t || ((t === 'grab' || t === 'vs') && n === 'kelder') || (t === 'et' && n === (etTerug === 'kelder' ? 'kelder' : 'log')) || ((t === 'plat' || t === 'instel' || t === 'extra') && n === 'beheer')); });
-    document.querySelectorAll('.seg button').forEach(function (b) { return b.classList.toggle('on', b.dataset.sv === t); });
     if (wide()) {
         var mm = $('.master');
         if (mm.scrollTo)
@@ -6805,7 +6777,7 @@ function setTab(t) {
         }
         var er = LS.get('wijn_err');
         $('#s_err').textContent = er ? 'Laatste fout: ' + er + ' (tik om te wissen)' : '';
-        $('#s_md').textContent = 'Mandje gedeeld: ' + (mdInfo || 'nog niet gecontroleerd');
+        $('#s_md').textContent = 'Apps Script: ' + (gsVer ? 'versie ' + gsVer : 'nog niet bereikt') + ' · Mandje gedeeld: ' + (mdInfo || 'nog niet gecontroleerd');
         $('#s_err').onclick = function () { LS.set('wijn_err', ''); $('#s_err').textContent = ''; };
         document.querySelector('details.vb').open = !cfg.url;
         bkInfo();
@@ -8756,7 +8728,8 @@ function showForm(w, md) {
                         x.aantal = Number(x.aantal) || 0;
                     if (x.waarde !== undefined && String(x.waarde) !== String(w.waarde || ''))
                         x.waardedatum = x.waarde ? dagStr() : '';
-                    x.drinkvenster = x.drinkvanaf && x.drinktot ? x.drinkvanaf + ' - ' + x.drinktot : x.drinkvanaf ? 'vanaf ' + x.drinkvanaf : x.drinktot ? 'tot ' + x.drinktot : '';
+                    if ($('#f_drinkvanaf') && (x.drinkvanaf || x.drinktot || w.drinkvanaf || w.drinktot || !w.drinkvenster))
+                        x.drinkvenster = x.drinkvanaf && x.drinktot ? x.drinkvanaf + ' - ' + x.drinktot : x.drinkvanaf ? 'vanaf ' + x.drinkvanaf : x.drinktot ? 'tot ' + x.drinktot : '';
                     if (!nieuw)
                         x.id = w.id;
                     btn = $('#bSave');
@@ -9287,8 +9260,6 @@ function smaakGeleerd() {
 var topVan = function (o, n) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a] || a.localeCompare(b, 'nl'); }).slice(0, n); };
 function smaakGekozen() { var o = prefAlle(), r = { druif: [], land: [], body: [], aroma: [] }; Object.keys(o).forEach(function (k) { var m = /^smaak:(druif|land|body|aroma):(.*)$/.exec(k); if (m && o[k].v)
     r[m[1]].push(m[2]); }); Object.keys(r).forEach(function (k) { return r[k].sort(function (a, b) { return a.localeCompare(b, 'nl'); }); }); return r; }
-// eerst wat je zelf koos, daarna wat uit je beoordelingen blijkt
-var voorkeur = function (zelf, geleerd, n) { return zelf.concat(geleerd.filter(function (x) { return zelf.indexOf(x) < 0; })).slice(0, n); };
 function assData() {
     var l = inVoorraad(), fl = somAant(l), pc = function (n) { return fl ? Math.round(n / fl * 100) : 0; }, gen = fl >= 10;
     var koop = [], drink = [], niet = [];
