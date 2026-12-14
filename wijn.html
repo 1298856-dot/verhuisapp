@@ -669,6 +669,7 @@ h2.mnk{margin:2px 0 10px;font-size:calc(26px*var(--fs))}
 .bal .balknop{margin:10px 0 0}
 .bal .bi2>.balknop:first-child{margin:0}
 .bal .bwo{margin:10px 0 0;font-size:calc(14px*var(--fs));font-weight:700}
+.wbcorr span{display:block;margin:0 0 6px}.wbcorr button{min-height:40px;margin:0 4px;padding:0 14px;border-radius:10px;border:1px solid #e8dcd4;background:none;color:#e8dcd4;font:inherit}
 /* BEGIN-OUD */
 .nogap .top>*+*{margin-left:10px}
 .nogap .top>i:first-child,.nogap .top>svg:first-child{margin-right:10px}
@@ -922,7 +923,7 @@ h2.mnk{margin:2px 0 10px;font-size:calc(26px*var(--fs))}
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
       <p class="klein" id="s_md" style="margin-top:16px"></p>
-      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 13-12 21:15</p>
+      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 14-12 17:30</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -1745,9 +1746,14 @@ var SORT = {
     drink: function (a, b) { return (venster(a).t || 9999) - (venster(b).t || 9999) || SORT.naam(a, b); },
     jaar: function (a, b) { return (parseInt(b.jaar) || 0) - (parseInt(a.jaar) || 0) || SORT.naam(a, b); },
     voorraad: function (a, b) { return (b.aantal || 0) - (a.aantal || 0) || SORT.naam(a, b); },
+    nieuw: function (a, b) { return nieuwNr(b) - nieuwNr(a) || SORT.naam(a, b); },
+    gewijzigd: function (a, b) { return wijzTxt(b).localeCompare(wijzTxt(a)) || SORT.naam(a, b); },
     vak: function (a, b) { return (a.vak ? 0 : 1) - (b.vak ? 0 : 1) || String(a.vak || '').localeCompare(String(b.vak || ''), 'nl', { numeric: true }) || SORT.naam(a, b); },
     prijs: function (a, b) { return (prijsVan(a) || 9999) - (prijsVan(b) || 9999) || SORT.naam(a, b); }
 };
+function nieuwNr(w) { var id = String(w.id || ''), n = parseInt(id.replace(/\D/g, ''), 10) || 0; return /^tmp_/.test(id) ? 1e15 + n : n; }
+// jjjj-mm-dd uu:mm, uit beide schrijfwijzen
+function wijzTxt(w) { var s = String(w.gewijzigd || ''), m = /^(\d{2})-(\d{2})-(\d{4})(.*)$/.exec(s); return m ? m[3] + '-' + m[2] + '-' + m[1] + m[4] : s.replace('T', ' '); }
 function prijsVan(w) { var p = prijsNum(w.prijs); return isNaN(p) ? 0 : p; }
 var SNEL = [['nu', 'Alles wat nu kan'], ['aand', 'Drink snel'], ['goedkoop', 'Tot € 15']];
 function snelOk(w) {
@@ -2755,7 +2761,7 @@ function logAlle() {
         delete m[it.id];
     else if ((it.action === 'logAdd' || it.action === 'logUpdate') && it.log)
         m[it.log.id] = Object.assign({}, m[it.log.id] || {}, it.log); });
-    wines.filter(function (w) { return w.status === 'elders'; }).forEach(function (w) { m['e_' + w.id] = { id: 'e_' + w.id, datum: w.proefdatum || (w.gewijzigd ? String(w.gewijzigd).slice(0, 10) : ''), wijnId: w.id, naam: w.naam, jaar: w.jaar || '', sterren: w.sterren || '', gerecht: '', metwie: w.metwie || '', namen: w.namen || '', gelegenheid: w.gelegenheid || '', notitie: ['Elders' + (w.waar ? ': ' + w.waar : ''), w.notitie].filter(Boolean).join(' · '), proef: w.proef || '', kopen: w.kopen || '' }; });
+    wines.filter(function (w) { return w.status === 'elders'; }).forEach(function (w) { m['e_' + w.id] = { id: 'e_' + w.id, datum: w.proefdatum || wijzTxt(w).slice(0, 10), wijnId: w.id, naam: w.naam, jaar: w.jaar || '', sterren: w.sterren || '', gerecht: '', metwie: w.metwie || '', namen: w.namen || '', gelegenheid: w.gelegenheid || '', notitie: ['Elders' + (w.waar ? ': ' + w.waar : ''), w.notitie].filter(Boolean).join(' · '), proef: w.proef || '', kopen: w.kopen || '' }; });
     return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return String(b.datum).localeCompare(String(a.datum)) || String(b.id).localeCompare(String(a.id)); });
 }
 function logHTML(w) {
@@ -4004,13 +4010,13 @@ function tekenKelder() {
         "<div class=\"hkbar\">".concat(metFl.map(function (x) { return "<i style=\"-webkit-flex:".concat(x[2], " 1 0;flex:").concat(x[2], " 1 0;background:").concat(x[1], "\"></i>"); }).join(''), "</div>") +
         "<div class=\"hkleg\">".concat(metFl.map(function (x) { return "<span><i style=\"background:".concat(x[1], "\"></i>").concat(x[0], " ").concat(x[2], "</span>"); }).join(''), "</div>") +
         "<button type=\"button\" class=\"hkv\" data-vs=\"1\">".concat(wijnTxt(aand + nPiek), " om te drinken \u203A</button></div>") : '';
-    var nf = kf.zoet.size + kf.body.size + kf.smaak.size + kf.mom.size + kf.eten.size + kf.des.size + (snel ? 1 : 0) + (alleenVoorraad ? 1 : 0) + ((kf.type.size && Array.from(kf.type).some(function (t) { return ['Rood', 'Wit', 'Bubbels'].indexOf(t) < 0; })) ? 1 : 0);
+    var nf = kf.zoet.size + kf.body.size + kf.smaak.size + kf.mom.size + kf.eten.size + kf.des.size + kf.fl.size + (snel ? 1 : 0) + (alleenVoorraad ? 1 : 0) + ((kf.type.size && Array.from(kf.type).some(function (t) { return ['Rood', 'Wit', 'Bubbels'].indexOf(t) < 0; })) ? 1 : 0);
     var actief = !!(qq || vanavond || lf || kf.type.size || nf);
     $('#chips').innerHTML = "<button class=\"chip q ".concat(vanavond ? 'on' : '', "\" data-qv=\"1\">Vanavond</button>") + ['Rood', 'Wit', 'Bubbels'].map(function (t) { return "<button class=\"chip ".concat(kf.type.has(t) ? 'on' : '', "\" data-f=\"").concat(t, "\">").concat(t, "</button>"); }).join('') + "<button class=\"chip ".concat(lf === 'licht' ? 'on' : '', "\" data-ql=\"licht\">Licht &amp; fris</button><button class=\"chip ").concat(lf === 'vol' ? 'on' : '', "\" data-ql=\"vol\">Vol &amp; krachtig</button><button class=\"chip ").concat(kfOpen || nf ? 'on' : '', "\" data-fp=\"1\">Filters").concat(nf ? ' (' + nf + ')' : '', "</button><button class=\"chip ").concat(kf.des.size ? 'on' : '', "\" data-kz=\"x\">Dessertwijn</button><button class=\"chip\" data-gb=\"1\">Grabbelton (").concat(grabLijst().length, ")</button>");
     $('#home').hidden = actief;
     $('#zClear').hidden = !q;
     var nfl = l.reduce(function (s2, w) { return s2 + (w.aantal || 0); }, 0);
-    $('#kres').innerHTML = "<span>".concat(actief ? l.length + (l.length === 1 ? ' wijn' : ' wijnen') + ' · ' + nfl + ' fl.' : 'Alle wijnen').concat((grp.length || vanavond) && sorteer === 'naam' ? ' · eerst drinken' : '', "</span><span>").concat(actief ? '<button class="kw" id="kelWis" type="button">Wis alles</button>' : '').concat(l.some(function (w) { return w.aantal > 0; }) ? '<button class="kk" id="kelKies" type="button">Kies voor mij</button>' : '', "</span>");
+    $('#kres').innerHTML = "<span>".concat(actief ? l.length + (l.length === 1 ? ' wijn' : ' wijnen') + ' · ' + nfl + ' fl.' : 'Alle wijnen').concat((grp.length || vanavond) && sorteer === 'naam' ? ' · eerst drinken' : sorteer === 'nieuw' ? ' · laatst toegevoegd eerst' : sorteer === 'gewijzigd' ? ' · laatst gewijzigd eerst' : '', "</span><span>").concat(actief ? '<button class="kw" id="kelWis" type="button">Wis alles</button>' : '').concat(l.some(function (w) { return w.aantal > 0; }) ? '<button class="kk" id="kelKies" type="button">Kies voor mij</button>' : '', "</span>");
     var fp = $('#fpan');
     fp.hidden = !kfOpen;
     if (kfOpen) {
@@ -4526,7 +4532,8 @@ var kzProefOpen = false;
 var kzMeer = { druif: false, groep: false };
 var kz = kzNieuw();
 // Kleur, Body en Zoetheid zijn dezelfde keuzes als bij Kiezen (één gedeeld filter)
-var kf = { get type() { return kz.type; }, get body() { return kz.body; }, get zoet() { return kz.zoet; }, smaak: new Set(), mom: new Set(), eten: new Set(), des: new Set() };
+var kf = { get type() { return kz.type; }, get body() { return kz.body; }, get zoet() { return kz.zoet; }, smaak: new Set(), mom: new Set(), eten: new Set(), des: new Set(), fl: new Set() };
+var KF_FL = [['1', '1 fles'], ['2', '2 flessen'], ['3', '3 flessen'], ['4', '4 of 5'], ['6', '6 of meer']];
 var kfOpen = false;
 function smaakOpties() {
     var c = {};
@@ -4538,6 +4545,7 @@ var smaakHit = function (w, t) { return zNorm(w.smaak || '').indexOf(zNorm(t)) >
 var isDessert = function (w) { return w.type === 'Dessert' || w.zoetheid === 'Zoet' || w.zoetheid === 'Zeer zoet'; };
 var KF_HOOFD = ['Rood', 'Wit', 'Rosé', 'Bubbels'];
 var kfTest = {
+    fl: function (w, v) { var n = +w.aantal || 0; return v === '6' ? n >= 6 : v === '4' ? n === 4 || n === 5 : n === +v; },
     type: function (w, v) { return v === 'Overig' ? KF_HOOFD.indexOf(w.type) < 0 : w.type === v; },
     body: function (w, v) { return bodyVan(w) === v; },
     zoet: function (w, v) { return v === 'Dessertwijn' ? isDessert(w) : w.zoetheid === v; },
@@ -4547,7 +4555,7 @@ var kfTest = {
     eten: function (w, v) { return kzHit(String(w.eten || '').toLowerCase(), KZ_ETEN.find(function (x) { return x[0] === v; })[1]); }
 };
 function kfOk(w, negeer) { return Object.keys(kf).every(function (g) { return g === negeer || !kf[g].size || Array.from(kf[g]).some(function (v) { return kfTest[g](w, v); }); }); }
-var kfAantal = function () { return kf.zoet.size + kf.body.size + kf.smaak.size + kf.mom.size + kf.eten.size + kf.type.size + kf.des.size; };
+var kfAantal = function () { return kf.zoet.size + kf.body.size + kf.smaak.size + kf.mom.size + kf.eten.size + kf.type.size + kf.des.size + kf.fl.size; };
 function kfPaneel() {
     var base = act(), grp = function (t, g, items) { var ch = items.map(function (_a) {
         var _b = __read(_a, 2), v = _b[0], l = _b[1];
@@ -4558,8 +4566,9 @@ function kfPaneel() {
         var _b = __read(_a, 2), k = _b[0], t = _b[1];
         return "<button class=\"chip ".concat(snel === k ? 'on' : '', "\" data-s=\"").concat(k, "\">").concat(t, "</button>");
     }).join(''), "<button class=\"chip ").concat(alleenVoorraad ? 'on' : '', "\" data-vv=\"1\">Op voorraad</button></div>");
-    var sortH = "<div class=\"kzl\">Sorteren</div><select id=\"sort\" aria-label=\"Sorteren\"><option value=\"naam\">Naam</option><option value=\"nu\">Beste nu (drinkstatus)</option><option value=\"drink\">Drink eerst</option><option value=\"jaar\">Jaargang</option><option value=\"voorraad\">Voorraad</option><option value=\"vak\">Vak</option><option value=\"prijs\">Prijs</option></select>";
+    var sortH = "<div class=\"kzl\">Sorteren</div><select id=\"sort\" aria-label=\"Sorteren\"><option value=\"naam\">Naam</option><option value=\"nieuw\">Laatst toegevoegd</option><option value=\"gewijzigd\">Laatst gewijzigd</option><option value=\"nu\">Beste nu (drinkstatus)</option><option value=\"drink\">Drink eerst</option><option value=\"jaar\">Jaargang</option><option value=\"voorraad\">Voorraad</option><option value=\"vak\">Vak</option><option value=\"prijs\">Prijs</option></select>";
     return '<p class="klein" style="margin:8px 2px 0">Kleur, body en zoetheid zijn dezelfde keuzes als bij Kiezen. Meer filters (druif, land, prijs) staan bij Kiezen.</p>' + snelH +
+        grp('Aantal flessen', 'fl', KF_FL) +
         grp('Kleur', 'type', [['Rood'], ['Wit'], ['Rosé'], ['Bubbels'], ['Dessert'], ['Oranje']]) +
         grp('Body', 'body', [['Licht'], ['Middel'], ['Vol']]) +
         grp('Zoetheid', 'zoet', [['Droog'], ['Halfdroog'], ['Zoet'], ['Zeer zoet']]) +
@@ -7832,7 +7841,7 @@ function tekenExtra() {
     var l = all.filter(function (w) { return !t || zNorm([w.naam, w.producent, w.waar, w.metwie, w.notitie, w.druiven, w.regio, w.land].join(' ')).indexOf(t) >= 0; })
         .sort(function (x, y) { return xMode === 'elders' ? String(y.proefdatum || '').localeCompare(String(x.proefdatum || '')) || SORT.naam(x, y)
         : xMode === 'wens' && xSort === 'prijs' ? ((prijsNum(x.prijs) || 1e9) - (prijsNum(y.prijs) || 1e9)) || SORT.naam(x, y)
-            : xMode === 'wens' && xSort === 'nieuw' ? String(y.gewijzigd || '').localeCompare(String(x.gewijzigd || '')) || SORT.naam(x, y) : SORT.naam(x, y); });
+            : xMode === 'wens' && xSort === 'nieuw' ? wijzTxt(y).localeCompare(wijzTxt(x)) || SORT.naam(x, y) : SORT.naam(x, y); });
     var xs = $('#xsort');
     if (xs) {
         xs.hidden = xMode !== 'wens';
@@ -9673,11 +9682,16 @@ function wbFit(root) {
     });
     return te;
 }
+// Plus = naar rechts op het ongedraaide blad. 2 mm hoort bij de gemeten afwijking van de printer (foto 14-12).
+function wbCorr() { var s = LS.get('wijn_wbv'), n = s === null || s === '' ? 2 : +s; return n >= -8 && n <= 8 ? n : 2; }
+// Zoals de kaart gelezen wordt, is de richting omgekeerd (het blad is gedraaid)
+function wbCorrTxt() { var n = -wbCorr(); return !n ? 'niet verschoven' : Math.abs(n) + ' mm naar ' + (n < 0 ? 'links' : 'rechts'); }
+var wbDraai = function () { return 'transform:translateX(' + wbCorr() + 'mm) rotate(180deg);-webkit-transform:translateX(' + wbCorr() + 'mm) rotate(180deg)'; };
 function wbSheetStijl(extra) { return 'position:relative;width:1123px;height:793px;box-sizing:border-box;background:#f6efe2;display:flex;overflow:hidden;font-family:' + WB_F + ';color:#241b1c;' + (extra || ''); }
 function wbPreview(o) {
     var pv = $('#wbpv'), s = Math.min(1, (window.innerWidth - 20) / 1123);
     var bl = function (h, i) { return "<div style=\"width:".concat(Math.round(1123 * s), "px;height:").concat(Math.round(793 * s), "px;margin:0 auto 14px;box-shadow:0 2px 10px rgba(0,0,0,.5)\"><div class=\"wbs\" data-b=\"").concat(i, "\" style=\"").concat(wbSheetStijl('-webkit-transform-origin:0 0;transform-origin:0 0;-webkit-transform:scale(' + s + ');transform:scale(' + s + ')'), "\">").concat(h, "</div></div>"); };
-    pv.innerHTML = "<div class=\"wbbar\"><button type=\"button\" class=\"knop sec\" id=\"wbTerug\">\u2039 Aanpassen</button><button type=\"button\" class=\"knop\" id=\"wbPrint\">Printen</button><button type=\"button\" class=\"knop sec\" id=\"wbPdf\">PDF bewaren</button></div><div class=\"wbnoot\" id=\"wbNoot\"></div><div class=\"wbsh\">".concat(bl(wbBlad1(o), 1)).concat(bl(wbBlad2(o), 2), "</div><div class=\"wbnoot\">Blad 1 is de buitenkant (achterkant links, voorkant rechts), blad 2 de binnenkant. Print dubbelzijdig op A4 liggend en vouw tot A5. Staat de pagina in het printvenster rechtop? Kies dan bij Richting: Liggend, bij Papierformaat A4 en zet Druk achtergronden af aan.</div>");
+    pv.innerHTML = "<div class=\"wbbar\"><button type=\"button\" class=\"knop sec\" id=\"wbTerug\">\u2039 Aanpassen</button><button type=\"button\" class=\"knop\" id=\"wbPrint\">Printen</button><button type=\"button\" class=\"knop sec\" id=\"wbPdf\">PDF bewaren</button></div><div class=\"wbnoot\" id=\"wbNoot\"></div><div class=\"wbsh\">".concat(bl(wbBlad1(o), 1)).concat(bl(wbBlad2(o), 2), "</div><div class=\"wbnoot\">De binnenkant wordt 180\u00B0 gedraaid geprint, zodat hij na het vouwen rechtop staat. Kies dubbelzijdig met omslaan over de lange zijde.</div><div class=\"wbnoot wbcorr\"><span>Binnenkant ten opzichte van de vouw: <b id=\"wbCorrT\">").concat(wbCorrTxt(), "</b></span><span><button type=\"button\" data-wbv=\"1\">\u25C2 naar links</button><button type=\"button\" data-wbv=\"-1\">naar rechts \u25B8</button></span></div><div class=\"wbnoot\">Blad 1 is de buitenkant (achterkant links, voorkant rechts), blad 2 de binnenkant. Print dubbelzijdig op A4 liggend en vouw tot A5. Staat de pagina in het printvenster rechtop? Kies dan bij Richting: Liggend, bij Papierformaat A4 en zet Druk achtergronden af aan.</div>");
     pv.className = 'open';
     document.body.style.overflow = 'hidden';
     var te = wbFit(pv);
@@ -9713,7 +9727,7 @@ function wbPrintNu() {
         return;
     var pa = $('#printArea');
     pa.className = 'pw';
-    pa.innerHTML = [wbOut.s1, wbOut.s2].map(function (h) { return '<div class="wbp"><div class="wbs" style="' + wbSheetStijl() + '">' + h + '</div></div>'; }).join('');
+    pa.innerHTML = [wbOut.s1, wbOut.s2].map(function (h, i) { return '<div class="wbp"><div class="wbs" style="' + wbSheetStijl(i ? wbDraai() : '') + '">' + h + '</div></div>'; }).join('');
     document.documentElement.classList.add('wbprint');
     window.addEventListener('afterprint', function wbKlaar() { document.documentElement.classList.remove('wbprint'); window.removeEventListener('afterprint', wbKlaar); });
     var ps = $('#pgStyle');
@@ -9725,7 +9739,7 @@ function wbPrintNu() {
     ps.textContent = '@page{size:A4 landscape;margin:0}';
     printNu();
 }
-function wbRaster(html) {
+function wbRaster(html, draai) {
     return new Promise(function (res, rej) {
         var W = 1123, H = 793, S = 2;
         var x = html.replace(/<img([^>]*?)\/?>/g, '<img$1/>').replace(/<br>/g, '<br/>');
@@ -9740,6 +9754,10 @@ function wbRaster(html) {
                 g.fillStyle = '#f6efe2';
                 g.fillRect(0, 0, c.width, c.height);
                 g.scale(S, S);
+                if (draai) {
+                    g.translate(W + wbCorr() * 1123 / 297, H);
+                    g.rotate(Math.PI);
+                }
                 g.drawImage(img, 0, 0);
                 res(c.toDataURL('image/jpeg', 0.92).split(',')[1]);
             }
@@ -9771,7 +9789,7 @@ function wbPdfBewaar() {
                     return [4 /*yield*/, wbRaster(wbOut.s1)];
                 case 2:
                     p1 = _a.sent();
-                    return [4 /*yield*/, wbRaster(wbOut.s2)];
+                    return [4 /*yield*/, wbRaster(wbOut.s2, true)];
                 case 3:
                     p2 = _a.sent();
                     return [4 /*yield*/, api({ action: 'wbPdf', naam: 'Wijnbeleving ' + (wbOut.o.datum || dagStr()), paginas: [p1, p2] }, true)];
@@ -9901,6 +9919,11 @@ document.addEventListener('click', function (e) {
     }
     else if (e.target.closest('#wbPdf')) {
         wbPdfBewaar();
+    }
+    else if (e.target.closest('[data-wbv]')) {
+        var n = Math.max(-8, Math.min(8, wbCorr() + +e.target.closest('[data-wbv]').getAttribute('data-wbv')));
+        LS.set('wijn_wbv', String(n));
+        $('#wbCorrT').textContent = wbCorrTxt();
     }
 });
 // ===================== PRINTEN: A4-OVERZICHTEN =====================
