@@ -961,7 +961,7 @@ h2.mnk{margin:2px 0 10px;font-size:calc(26px*var(--fs))}
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
       <p class="klein" id="s_md" style="margin-top:16px"></p>
-      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 15-12 17:00</p>
+      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 15-12 17:30</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -4126,7 +4126,7 @@ function tekenKelder() {
     $('#stats').innerHTML = act().length ? "<div class=\"hk\"><div class=\"hkg\"><b>".concat(fl, "</b><span>").concat(fl === 1 ? 'fles' : 'flessen', " \u00B7 ").concat(wijnTxt(op.length), "</span></div>") +
         "<div class=\"hkbar\">".concat(metFl.map(function (x) { return "<i style=\"-webkit-flex:".concat(x[2], " 1 0;flex:").concat(x[2], " 1 0;background:").concat(x[1], "\"></i>"); }).join(''), "</div>") +
         "<div class=\"hkleg\">".concat(metFl.map(function (x) { return "<span><i style=\"background:".concat(x[1], "\"></i>").concat(x[0], " ").concat(x[2], "</span>"); }).join(''), "</div>") +
-        "<button type=\"button\" class=\"hkv\" data-vs=\"1\">".concat(wijnTxt(aand + nPiek), " om te drinken \u203A</button></div>") : '';
+        "<button type=\"button\" class=\"hkv\" data-vs=\"1\">".concat(wijnTxt(aand + nPiek), " op of voorbij hun top \u203A</button></div>") : '';
     var nf = kf.zoet.size + kf.body.size + kf.smaak.size + kf.eten.size + kf.fl.size + (snel ? 1 : 0) + (alleenVoorraad ? 1 : 0) + ((kf.type.size && Array.from(kf.type).some(function (t) { return KD_KLEUR.indexOf(t) < 0; })) ? 1 : 0);
     var actief = !!(qq || cadeau || kf.type.size || kf.mom.size || kf.wijze.size || kf.lf.size || kf.dv.size || kf.des.size || nf);
     $('#chips').innerHTML = kMenuHTML(op, fl, nf);
