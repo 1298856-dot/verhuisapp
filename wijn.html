@@ -718,6 +718,12 @@ h2.mnk{margin:2px 0 10px;font-size:calc(26px*var(--fs))}
 button.kzm2,button.gknop,.mnga button,.glink{border:1.5px solid var(--klik);border-radius:22px;background:transparent;color:var(--klik);font-weight:700;text-decoration:none;padding:0 16px;min-height:40px}
 button.gmeer{width:100%;min-height:46px;margin-top:8px;border:1px solid var(--klikrand);border-radius:12px;background:var(--klikbg);color:var(--klik);font-weight:700}
 .mnterug{display:inline-block;min-height:40px;margin:2px 0 8px;padding:0 16px 0 12px;border:1px solid var(--klikrand);border-radius:22px;background:var(--klikbg);color:var(--klik);font-weight:700}
+.kkg{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:6px -3px 4px}
+button.kkt{box-sizing:border-box;width:calc(50% - 6px);margin:0 3px 6px;min-height:calc(60px*var(--fs));padding:8px;text-align:left;border:1px solid var(--klikrand);border-radius:14px;background:var(--soft);color:var(--text);font:inherit;font-size:calc(12.5px*var(--fs));display:block;-webkit-appearance:none;appearance:none;line-height:1.25;white-space:normal;word-wrap:break-word;overflow-wrap:break-word;overflow:hidden}
+button.kkt b{display:block}button.kkt i{font-style:normal;color:var(--klik);margin-right:3px}
+button.kkt small{display:block;font-size:calc(11.5px*var(--fs));color:var(--muted);margin-top:2px}
+button.kkt.on{background:var(--brand);border-color:var(--brand);color:#fff}button.kkt.on i,button.kkt.on small{color:#fff}
+.gwhy summary small{display:block;font-weight:400;font-size:calc(12px*var(--fs));color:var(--muted)}
 /* BEGIN-OUD */
 .nogap .top>*+*{margin-left:10px}
 .nogap .top>i:first-child,.nogap .top>svg:first-child{margin-right:10px}
@@ -974,7 +980,7 @@ button.gmeer{width:100%;min-height:46px;margin-top:8px;border:1px solid var(--kl
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
       <p class="klein" id="s_md" style="margin-top:16px"></p>
-      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 16-12 12:00</p>
+      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 16-12 17:00</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -4198,6 +4204,13 @@ document.addEventListener('click', function (e) {
     if (km) {
         e.stopPropagation();
         var aan = mandWissel(km.dataset.kzm);
+        if (aan && km.dataset.kzk) {
+            var m = mandGet(), id = km.dataset.kzm;
+            m.g[id] = m.g[id] || { k: [], t: '' };
+            m.g[id].t = km.dataset.kzk;
+            mandSet(m);
+            tekenMand();
+        }
         tekenKies();
         toast(aan ? 'In het mandje. Boek hem af zodra je hem hebt geproefd.' : 'Uit het mandje', 3500);
         return;
@@ -4351,6 +4364,22 @@ document.addEventListener('click', function (e) {
     if (tg) {
         var dt = tg.parentNode;
         kz.meer[dt.getAttribute('data-tg')] = dt.open ? 0 : 1;
+    }
+    var tk = e.target.closest('#kzr details.gwhy[data-tg] > summary');
+    if (tk) {
+        var dk = tk.parentNode;
+        kz.meer[dk.getAttribute('data-tg')] = dk.open ? 0 : 1;
+    }
+    var kkb = e.target.closest('#kzr [data-kk]');
+    if (kkb) {
+        var v = kkb.getAttribute('data-kk');
+        if (kz.kaas.has(v))
+            kz.kaas.delete(v);
+        else
+            kz.kaas.add(v);
+        kz.pick = null;
+        tekenKies();
+        return;
     }
     if (e.target.closest('#v_drink [data-leer]')) {
         openLeer();
@@ -4678,7 +4707,7 @@ var KZ_MOM = [
 ];
 var KZ_STAT = [['klaar', 'Alles wat nu kan', ['laatste', 'piek', 'beter']], ['over', DV_NAAM.over, ['over']], ['opdrinken', DV_NAAM.laatste, ['laatste']], ['moet', 'Over datum en nu opdrinken', ['over', 'laatste']], ['piek', DV_NAAM.piek, ['piek']], ['wachten', 'Nog even wachten', ['beter', 'bewaren']], ['onbekend', DV_NAAM.nu, ['nu', null]], ['alles', 'Alles', null]];
 var KZ_RANG = { over: 0, laatste: 1, piek: 2, beter: 3, nu: 4, bewaren: 5 };
-var kzNieuw = function () { return ({ saus: new Set(), ber: new Set(), meer: {}, eten: new Set(), type: new Set(), land: new Set(), druif: new Set(), body: new Set(), zoet: new Set(), prijs: new Set(), groep: new Set(), tan: new Set(), mom: new Set(), wijze: new Set(), lf: new Set(), stat: 'klaar', pick: null }); };
+var kzNieuw = function () { return ({ kaas: new Set(), saus: new Set(), ber: new Set(), meer: {}, eten: new Set(), type: new Set(), land: new Set(), druif: new Set(), body: new Set(), zoet: new Set(), prijs: new Set(), groep: new Set(), tan: new Set(), mom: new Set(), wijze: new Set(), lf: new Set(), stat: 'klaar', pick: null }); };
 var kzProefOpen = false;
 var kzMeer = { druif: false, groep: false };
 var kzIng = '';
@@ -4828,7 +4857,7 @@ function kzToggle(g, v) {
         if (s.has(v))
             s.delete(v);
         else {
-            if (g === 'eten' || g === 'ber' || g === 'lf')
+            if (g === 'eten' || g === 'ber' || g === 'lf' || g === 'kaas')
                 s.clear();
             if (g === 'saus' && (v === 'Mild pittig' || v === 'Heet')) {
                 s.delete('Mild pittig');
@@ -4837,10 +4866,12 @@ function kzToggle(g, v) {
             s.add(v);
         }
         kz.meer = {};
-        if (g === 'eten' || g === 'saus' || g === 'ber') {
+        if (g === 'eten' || g === 'saus' || g === 'ber' || g === 'kaas') {
             kz.gerecht = '';
             kz.vervang = '';
         }
+        if (!kz.eten.has('Kaas'))
+            kz.kaas.clear();
     }
     var weg = g === 'stat' || KZ_FG.indexOf(g) >= 0 ? kzOpruimen(g) : [];
     kz.pick = null;
@@ -4873,7 +4904,7 @@ var STIJLEN = [
     ['Halfzoete rosé', 'rosé', 1, 1, 2, 0, 1, 1, 0, 'Rosé d’Anjou', '7–9 °C'],
     ['Licht fris rood', 'rood', 1, 0, 3, 1, 2, 1, 0, 'Gamay, Pinot Noir / Spätburgunder', '12–14 °C'],
     ['Sappig Italiaans rood', 'rood', 2, 0, 3, 1, 2, 1, 0, 'Barbera, Sangiovese', '14–16 °C'],
-    ['Zacht fruitig rood', 'rood', 2, 0, 2, 2, 3, 1, 0, 'Merlot, Grenache, Dornfelder', '15–17 °C'],
+    ['Zacht fruitig rood', 'rood', 2, 0, 2, 2, 3, 1, 0, 'Merlot, Tempranillo (Rioja crianza), Grenache, Dornfelder', '15–17 °C'],
     ['Kruidig vol rood', 'rood', 3, 0, 2, 2, 3, 1, 0, 'Syrah / Shiraz, Malbec, Regent', '16–18 °C'],
     ['Stevig tanninerijk rood', 'rood', 3, 0, 2, 3, 3, 0, 1, 'Cabernet Sauvignon, Barolo', '16–18 °C'],
     ['Gerijpt rood', 'rood', 3, 0, 2, 2, 2, 1, 1, 'Rioja reserva en gran reserva, rijpe Bordeaux, Barolo, Chianti riserva', '16–18 °C'],
@@ -5084,7 +5115,8 @@ function stijlAuto(w) {
         return half ? 'Halfzoete rosé' : 'Droge rosé';
     if (type === 'Wit' && half) {
         var g = druifVind(dr, 'w') || druifVind(naam, 'w', true);
-        return g && g.naam === 'Riesling' ? 'Lichtzoete Riesling' : g && /^(Gewürztraminer|Muscat|Torrontés|Muscaris)$/.test(g.naam) ? 'Aromatisch wit' : 'Halfdroge Chenin';
+        if (g)
+            return g.naam === 'Riesling' ? 'Lichtzoete Riesling' : /^(Gewürztraminer|Muscat|Torrontés|Muscaris)$/.test(g.naam) ? 'Aromatisch wit' : 'Halfdroge Chenin';
     }
     var rood = type === 'Rood', wit = type === 'Wit' || type === 'Oranje';
     var pas = function (txt, uitNaam) { var g = druifVind(txt, rood ? 'r' : 'w', uitNaam); return g ? [g.naam, DRUIF_STIJL[g.st]] : null; };
@@ -5112,6 +5144,8 @@ function stijlAuto(w) {
     var r = pas(eerst) || pas(dr) || pas(naam, true);
     if (r)
         return r[1];
+    if (druifVind(eerst, 'r') || druifVind(dr, 'r'))
+        return bd === 'Licht' ? 'Fris strak wit' : 'Rond fruitig wit';
     return hout && bd === 'Vol' ? 'Vol houtgerijpt wit' : bd === 'Licht' ? 'Fris strak wit' : 'Rond fruitig wit';
 }
 var stijlVan = function (w) { return STIJLEN.some(function (x) { return x[0] === w.wijnstijl; }) ? w.wijnstijl : stijlAuto(w); };
@@ -5551,6 +5585,8 @@ function gdKies(naam) {
     kz.bew = false;
     kz.meer = {};
     kz.pick = null;
+    if (g.n !== 'Kaasplankje')
+        kz.kaas = new Set();
     if (document.activeElement && document.activeElement.blur)
         document.activeElement.blur();
     tekenKies();
@@ -5636,7 +5672,7 @@ document.addEventListener('keydown', function (e) {
     }
 });
 var gerechtAan = function () { return kz.eten.size + kz.saus.size + kz.ber.size > 0; };
-var KP_GR = [["Licht fris rood", "Rond fruitig wit", "Stamppot met bittere groente en rook vraagt weinig tannine, want tannine maakt bitter harder. Frisheid houdt het vet in balans."], ["Lichtzoete Riesling", "Licht fris rood", "Zuurkool is zuur: de wijn heeft minstens evenveel frisheid nodig. Een klein beetje zoet verzacht de zuren."], ["Zacht fruitig rood", "Lichtzoete Riesling", "Gebraden varkensvlees past bij Merlot of bij een Riesling met een beetje zoet."], ["Grüner Veltliner", "Licht fris rood", "Gepaneerd en gebakken: frisse zuren snijden door het vet, en weinig tannine houdt het zacht."], ["Licht fris rood", "Chardonnay zonder eik", "Mager kalfsvlees past bij een elegante rode wijn of bij Chardonnay zonder veel eik."], ["Grüner Veltliner", "Rond fruitig wit", "Asperge is lastig: Grüner Veltliner of een zachte Pinot Gris of Pinot Blanc passen goed, zeker bij ei en ham."], ["Rond fruitig wit", "Grüner Veltliner", "Bitter witlof vraagt weinig tannine, en kaas en room vragen zachte frisheid."], ["Rond fruitig wit", "Licht fris rood", "Room en champignons: kies geen zware tannine."], ["Fris strak wit", "Licht fris rood", "De tonijnsaus met kappertjes en citroen is zuur: zuur past bij zuur."], ["Zacht fruitig rood", "Droge rosé", "Zoet BBQ-glazuur maakt een tanninerijke wijn hard. Kies fruit en weinig tannine."], ["Lichtzoete Riesling", "Licht fris rood", "Geglazuurde ham past bij een wijn met een beetje zoet, zoals Riesling, of bij fruitige Gamay."], ["Sappig Italiaans rood", "Zacht fruitig rood", "Tomaat is zuur: Sangiovese en Barbera hebben evenveel zuur en weinig tannine."], ["Sappig Italiaans rood", "Stevig tanninerijk rood", "Een lang gestoofde ragù vraagt structuur: Chianti riserva of Barolo."], ["Kruidig vol rood", "Zacht fruitig rood", "Vet, bonen en kruiden vragen body en wat tannine. Hier vond ik geen eigen bron, het is de algemene regel."], ["Zacht fruitig rood", "Kruidig vol rood", "Gestoofd rund vraagt een middelzware wijn met fruit. Jus en lang stoven maken veel tannine hard."], ["Licht fris rood", "Zacht fruitig rood", "De saus is gemaakt met rode bourgogne, dus Pinot Noir past erbij."], ["Stevig tanninerijk rood", "Kruidig vol rood", "Eiwit en vet in rood vlees maken tannine zachter, dus een stevige wijn past."], ["Zacht fruitig rood", "Droge rosé", "Vet en pittig: fruit, weinig tannine en matige alcohol."], ["Licht fris rood", "Sappig Italiaans rood", "Rauw vlees met zuur (citroen, mosterd): licht, fris en weinig tannine."], ["Gerijpt rood", "Kruidig vol rood", "Rioja is de klassieke partner van lam, net als Syrah of Malbec. Bij eenvoudig bereid lam komt een rijpe wijn het best tot zijn recht."], ["Zacht fruitig rood", "Kruidig vol rood", "Gekruid lam past bij jonge, fruitige rioja of een kruidige rode wijn met zachte tannine."], ["Gerijpt rood", "Stevig tanninerijk rood", "Wild heeft veel smaak: rijpe klassieke rode wijnen (rijpe Bordeaux, Barolo, Rioja gran reserva) passen goed."], ["Gerijpt rood", "Licht fris rood", "Hert is mager en fijn van structuur: een elegante rode wijn zoals rode bourgogne of een rijpe wijn past beter dan een zware."], ["Licht fris rood", "Gerijpt rood", "Gevederd wild past bij elegante rode bourgogne, of bij oudere rioja."], ["Chardonnay zonder eik", "Licht fris rood", "Gesmoord konijn met mosterd: een rijpere Chardonnay zonder veel eik, of een frisse rode wijn."], ["Chardonnay zonder eik", "Rond fruitig wit", "Kip met room of boter past bij Chardonnay zonder veel eik."], ["Fris strak wit", "Rond fruitig wit", "Citroen en olijf zijn zuur: de wijn heeft evenveel frisheid nodig."], ["Licht fris rood", "Zacht fruitig rood", "Eend en Pinot Noir is een klassieker. Fruit in de saus vraagt fruit in de wijn."], ["Licht fris rood", "Lichtzoete Riesling", "De zoete saus vraagt fruitige Pinot Noir of een wijn met een beetje zoet."], ["Licht fris rood", "Chardonnay zonder eik", "Kalkoen en gans met jus: een zachte rode wijn zonder veel tannine, of een rijpere witte."], ["Chardonnay zonder eik", "Lichtzoete Riesling", "Boter en room in de curry: Chardonnay zonder eik, of een beetje zoet tegen de hitte."], ["Lichtzoete Riesling", "Rond fruitig wit", "Heet met kokos: een beetje zoet verzacht de hitte, en off-dry Pinot Gris past bij kokos."], ["Lichtzoete Riesling", "Aromatisch wit", "Pittig vraagt een beetje zoet, weinig alcohol en weinig tannine."], ["Sappig Italiaans rood", "Droge rosé", "Tomaat vraagt zuur, pittig vraagt weinig tannine en alcohol: Barbera, licht gekoeld. Hier is geen eigen bron gevonden, het is de algemene regel."], ["Fris strak wit", "Droge rosé", "Pittige knoflookolie: een frisse, lichte wijn met weinig alcohol. Algemene regel."], ["Lichtzoete Riesling", "Aromatisch wit", "Zoet en pittig: een wijn met een beetje zoet en weinig tannine. Umami en zoet maken tannine hard."], ["Zacht fruitig rood", "Aromatisch wit", "Rendang is kruidig, zoet en vol: een fruitige rode wijn met weinig tannine."], ["Lichtzoete Riesling", "Rond fruitig wit", "Soja en zoet: umami maakt tannine hard. Een wijn met een beetje zoet en weinig tannine past."], ["Mousserend droog", "Lichtzoete Riesling", "Dim sum en Champagne is een klassieker: bubbels maken de mond schoon."], ["Fris strak wit", "Droge rosé", "Sushi past bij Albariño, Chablis, Sancerre of Provence-rosé."], ["Sappig Italiaans rood", "Fris strak wit", "Tomaat heeft zuur: Sangiovese of Barbera past, en een frisse Italiaanse witte kan ook."], ["Rond fruitig wit", "Grüner Veltliner", "Ei, spek en kaas: frisse zuren snijden door het vet."], ["Chardonnay zonder eik", "Mousserend droog", "Room en boter: Chardonnay zonder eik, of bubbels die het vet doorsnijden."], ["Chardonnay zonder eik", "Licht fris rood", "Truffel en room: geen zware tannine. Chardonnay of een zachte Pinot Noir."], ["Vol houtgerijpt wit", "Chardonnay zonder eik", "Pompoen en room passen bij een rijkere, licht gehoute Chardonnay."], ["Fris strak wit", "Mousserend droog", "Pesto en zeevruchten: frisse, mineralige wijn zoals Soave of Sauvignon Blanc."], ["Droge rosé", "Rond fruitig wit", "Saffraanrijst met vis en vlees: fris en soepel, niet te veel tannine. Hier vond ik geen directe bron, het is de algemene regel."], ["Chardonnay zonder eik", "Rond fruitig wit", "Ei en room in soep en hartige taart: Chardonnay zonder eik of een zachte Pinot Blanc."], ["Rond fruitig wit", "Mousserend droog", "Ei en room: Pinot Blanc of bubbels. Ook Droge rosé past."], ["Sappig Italiaans rood", "Droge rosé", "Gestoofde tomaat en groente: zuur bij zuur, weinig tannine."], ["Fris strak wit", "Droge rosé", "Tomatensoep is zuur: een frisse wijn met evenveel zuur."], ["Droge rosé", "Licht fris rood", "Pittige tomaat: Rosado of een lichte rode wijn."], ["Zacht fruitig rood", "Droge rosé", "Vegaburger met tomaat en vet: fruitig, weinig tannine."], ["Fris strak wit", "Droge rosé", "Azijn en geitenkaas vragen zuur: Sauvignon Blanc past bij vinaigrette en geitenkaas."], ["Droge rosé", "Fris strak wit", "Lichte, frisse gerechten: rosé of een frisse witte. Algemene regel."], ["Fino-sherry", "Mousserend droog", "Zoute hapjes (olijven, noten, ham): Fino of Manzanilla, of Cava. Dat staat zo in de gidsen van Spaanse sommeliers."], ["Mousserend droog", "Droge rosé", "Gefrituurd of gebakken: bubbels snijden door het vet."], ["Licht fris rood", "Rond fruitig wit", "Veel vet en zout met kaas en vlees: frisheid en weinig tannine. Hier vond ik geen eigen bron, het is de algemene regel."], ["Fris strak wit", "Licht fris rood", "Kaas met veel vet en zout: frisse wijn, of Gamay bij Comté of Gruyère."], ["Chardonnay zonder eik", "Mousserend droog", "Rauwe oesters: Chablis, Muscadet of Champagne."], ["Fris strak wit", "Mousserend droog", "Schelpdieren met zilte frisheid: Muscadet, Albariño, Picpoul of bubbels."], ["Fris strak wit", "Fino-sherry", "Gefrituurde inktvis: een droge witte of Fino."], ["Fris strak wit", "Chardonnay zonder eik", "Garnalen en coquilles: Sauvignon Blanc of Picpoul, of Chardonnay zonder eik bij boter."], ["Vol houtgerijpt wit", "Chardonnay zonder eik", "Kreeft en bisque hebben gewicht en boter: een rijkere Chardonnay past."], ["Fris strak wit", "Mousserend droog", "Zilte, vette vis: frisse zuren."], ["Mousserend droog", "Rond fruitig wit", "Gerookte zalm past bij blanc de blancs, Champagne of Pinot Gris."], ["Fris strak wit", "Rond fruitig wit", "Vette, gerookte vis: een frisse wijn met zuur. Algemene regel."], ["Licht fris rood", "Chardonnay zonder eik", "Gegrilde of gebakken zalm past bij Pinot Noir, Chablis of Chardonnay."], ["Licht fris rood", "Rond fruitig wit", "Tonijn is vlezig: lichte Pinot Noir of een Pinot Gris."], ["Chardonnay zonder eik", "Vol houtgerijpt wit", "Vis in boter of room past bij Chardonnay, licht gehout of zonder eik."], ["Fris strak wit", "Chardonnay zonder eik", "Zeebaars en dorade met citroen: frisse wijn."], ["Fris strak wit", "Mousserend droog", "Gebakken vis: frisheid en bubbels snijden door het vet."], ["Fris strak wit", "Fino-sherry", "Delicate rauwe vis met zuur: een frisse witte of een Fino."], ["Licht fris rood", "Droge rosé", "Vis in warme bouillon: Pinot Noir zonder eik, niet te koud."], ["Zacht fruitig rood", "Rond fruitig wit", "Gemengde kaas: halfharde kaas past bij fruitige rode wijn zoals Tempranillo, een rijpe rioja reserva is een betrouwbare keuze."], ["Mousserend droog", "Licht fris rood", "Brie past bij Champagne of Pinot Noir."], ["Fris strak wit", "Halfdroge Chenin", "Geitenkaas past bij Sauvignon Blanc (Sancerre) of Chenin."], ["Gerijpt rood", "Stevig tanninerijk rood", "Oude kaas past bij een rijpe wijn of een tanninerijke rode wijn zoals Cabernet."], ["Mousserend droog", "Stevig tanninerijk rood", "Parmezaan past bij Prosecco, of bij een stevige rode wijn."], ["Zoete witte wijn", "Port", "Blauwe kaas is zout: zoet vangt dat op. Roquefort met Sauternes, Stilton met Port."], ["Zoete witte wijn", "Lichtzoet mousserend", "De wijn moet zoeter zijn dan het gerecht, anders smaakt hij zuur. Fruit past bij een zoete witte wijn."], ["Zoete witte wijn", "Lichtzoet mousserend", "De wijn moet zoeter zijn dan het gerecht. Algemene regel."], ["Port", "Lichtzoet mousserend", "Koffie en cacao: Port, de wijn is zoeter dan het dessert."], ["Lichtzoet mousserend", "Zoete witte wijn", "Ijs en pannenkoeken zijn zoet: een zoete wijn is nodig. Algemene regel."], ["Port", "Zacht fruitig rood", "Chocolade past bij Port, Banyuls of Maury. Rode wijn kan alleen bij donkere chocolade met weinig suiker."]];
+var KP_GR = [["Licht fris rood", "Rond fruitig wit", "Stamppot met bittere groente en rook vraagt weinig tannine, want tannine maakt bitter harder. Frisheid houdt het vet in balans."], ["Lichtzoete Riesling", "Licht fris rood", "Zuurkool is zuur: de wijn heeft minstens evenveel frisheid nodig. Een klein beetje zoet verzacht de zuren."], ["Zacht fruitig rood", "Lichtzoete Riesling", "Gebraden varkensvlees past bij Merlot of bij een Riesling met een beetje zoet."], ["Grüner Veltliner", "Licht fris rood", "Gepaneerd en gebakken: frisse zuren snijden door het vet, en weinig tannine houdt het zacht."], ["Licht fris rood", "Chardonnay zonder eik", "Mager kalfsvlees past bij een elegante rode wijn of bij Chardonnay zonder veel eik."], ["Grüner Veltliner", "Rond fruitig wit", "Asperge is lastig: Grüner Veltliner of een zachte Pinot Gris of Pinot Blanc passen goed, zeker bij ei en ham."], ["Rond fruitig wit", "Grüner Veltliner", "Bitter witlof vraagt weinig tannine, en kaas en room vragen zachte frisheid."], ["Rond fruitig wit", "Licht fris rood", "Room en champignons: kies geen zware tannine."], ["Fris strak wit", "Licht fris rood", "De tonijnsaus met kappertjes en citroen is zuur: zuur past bij zuur."], ["Zacht fruitig rood", "Droge rosé", "Zoet BBQ-glazuur maakt een tanninerijke wijn hard. Kies fruit en weinig tannine."], ["Lichtzoete Riesling", "Licht fris rood", "Geglazuurde ham past bij een wijn met een beetje zoet, zoals Riesling, of bij fruitige Gamay."], ["Sappig Italiaans rood", "Zacht fruitig rood", "Tomaat is zuur: Sangiovese en Barbera hebben evenveel zuur en weinig tannine."], ["Sappig Italiaans rood", "Stevig tanninerijk rood", "Een lang gestoofde ragù vraagt structuur: Chianti riserva of Barolo."], ["Kruidig vol rood", "Zacht fruitig rood", "Vet, bonen en kruiden vragen body en wat tannine. Hier vond ik geen eigen bron, het is de algemene regel."], ["Zacht fruitig rood", "Kruidig vol rood", "Gestoofd rund vraagt een middelzware wijn met fruit. Jus en lang stoven maken veel tannine hard."], ["Licht fris rood", "Zacht fruitig rood", "De saus is gemaakt met rode bourgogne, dus Pinot Noir past erbij."], ["Stevig tanninerijk rood", "Kruidig vol rood", "Eiwit en vet in rood vlees maken tannine zachter, dus een stevige wijn past."], ["Zacht fruitig rood", "Droge rosé", "Vet en pittig: fruit, weinig tannine en matige alcohol."], ["Licht fris rood", "Sappig Italiaans rood", "Rauw vlees met zuur (citroen, mosterd): licht, fris en weinig tannine."], ["Gerijpt rood", "Kruidig vol rood", "Rioja is de klassieke partner van lam, net als Syrah of Malbec. Bij eenvoudig bereid lam komt een rijpe wijn het best tot zijn recht."], ["Zacht fruitig rood", "Kruidig vol rood", "Gekruid lam past bij jonge, fruitige rioja of een kruidige rode wijn met zachte tannine."], ["Gerijpt rood", "Stevig tanninerijk rood", "Wild heeft veel smaak: rijpe klassieke rode wijnen (rijpe Bordeaux, Barolo, Rioja gran reserva) passen goed."], ["Gerijpt rood", "Licht fris rood", "Hert is mager en fijn van structuur: een elegante rode wijn zoals rode bourgogne of een rijpe wijn past beter dan een zware."], ["Licht fris rood", "Gerijpt rood", "Gevederd wild past bij elegante rode bourgogne, of bij oudere rioja."], ["Chardonnay zonder eik", "Licht fris rood", "Gesmoord konijn met mosterd: een rijpere Chardonnay zonder veel eik, of een frisse rode wijn."], ["Chardonnay zonder eik", "Rond fruitig wit", "Kip met room of boter past bij Chardonnay zonder veel eik."], ["Fris strak wit", "Rond fruitig wit", "Citroen en olijf zijn zuur: de wijn heeft evenveel frisheid nodig."], ["Licht fris rood", "Zacht fruitig rood", "Eend en Pinot Noir is een klassieker. Fruit in de saus vraagt fruit in de wijn."], ["Licht fris rood", "Lichtzoete Riesling", "De zoete saus vraagt fruitige Pinot Noir of een wijn met een beetje zoet."], ["Licht fris rood", "Chardonnay zonder eik", "Kalkoen en gans met jus: een zachte rode wijn zonder veel tannine, of een rijpere witte."], ["Chardonnay zonder eik", "Lichtzoete Riesling", "Boter en room in de curry: Chardonnay zonder eik, of een beetje zoet tegen de hitte."], ["Lichtzoete Riesling", "Rond fruitig wit", "Heet met kokos: een beetje zoet verzacht de hitte, en off-dry Pinot Gris past bij kokos."], ["Lichtzoete Riesling", "Aromatisch wit", "Pittig vraagt een beetje zoet, weinig alcohol en weinig tannine."], ["Sappig Italiaans rood", "Droge rosé", "Tomaat vraagt zuur, pittig vraagt weinig tannine en alcohol: Barbera, licht gekoeld. Hier is geen eigen bron gevonden, het is de algemene regel."], ["Fris strak wit", "Droge rosé", "Pittige knoflookolie: een frisse, lichte wijn met weinig alcohol. Algemene regel."], ["Lichtzoete Riesling", "Aromatisch wit", "Zoet en pittig: een wijn met een beetje zoet en weinig tannine. Umami en zoet maken tannine hard."], ["Zacht fruitig rood", "Aromatisch wit", "Rendang is kruidig, zoet en vol: een fruitige rode wijn met weinig tannine."], ["Lichtzoete Riesling", "Rond fruitig wit", "Soja en zoet: umami maakt tannine hard. Een wijn met een beetje zoet en weinig tannine past."], ["Mousserend droog", "Lichtzoete Riesling", "Dim sum en Champagne is een klassieker: bubbels maken de mond schoon."], ["Fris strak wit", "Droge rosé", "Sushi past bij Albariño, Chablis, Sancerre of Provence-rosé."], ["Sappig Italiaans rood", "Fris strak wit", "Tomaat heeft zuur: Sangiovese of Barbera past, en een frisse Italiaanse witte kan ook."], ["Rond fruitig wit", "Grüner Veltliner", "Ei, spek en kaas: frisse zuren snijden door het vet."], ["Chardonnay zonder eik", "Mousserend droog", "Room en boter: Chardonnay zonder eik, of bubbels die het vet doorsnijden."], ["Chardonnay zonder eik", "Licht fris rood", "Truffel en room: geen zware tannine. Chardonnay of een zachte Pinot Noir."], ["Vol houtgerijpt wit", "Chardonnay zonder eik", "Pompoen en room passen bij een rijkere, licht gehoute Chardonnay."], ["Fris strak wit", "Mousserend droog", "Pesto en zeevruchten: frisse, mineralige wijn zoals Soave of Sauvignon Blanc."], ["Droge rosé", "Rond fruitig wit", "Saffraanrijst met vis en vlees: fris en soepel, niet te veel tannine. Hier vond ik geen directe bron, het is de algemene regel."], ["Chardonnay zonder eik", "Rond fruitig wit", "Ei en room in soep en hartige taart: Chardonnay zonder eik of een zachte Pinot Blanc."], ["Rond fruitig wit", "Mousserend droog", "Ei en room: Pinot Blanc of bubbels. Ook Droge rosé past."], ["Sappig Italiaans rood", "Droge rosé", "Gestoofde tomaat en groente: zuur bij zuur, weinig tannine."], ["Fris strak wit", "Droge rosé", "Tomatensoep is zuur: een frisse wijn met evenveel zuur."], ["Droge rosé", "Licht fris rood", "Pittige tomaat: Rosado of een lichte rode wijn."], ["Zacht fruitig rood", "Droge rosé", "Vegaburger met tomaat en vet: fruitig, weinig tannine."], ["Fris strak wit", "Droge rosé", "Azijn en geitenkaas vragen zuur: Sauvignon Blanc past bij vinaigrette en geitenkaas."], ["Droge rosé", "Fris strak wit", "Lichte, frisse gerechten: rosé of een frisse witte. Algemene regel."], ["Fino-sherry", "Mousserend droog", "Zoute hapjes (olijven, noten, ham): Fino of Manzanilla, of Cava. Dat staat zo in de gidsen van Spaanse sommeliers."], ["Mousserend droog", "Droge rosé", "Gefrituurd of gebakken: bubbels snijden door het vet."], ["Licht fris rood", "Rond fruitig wit", "Veel vet en zout met kaas en vlees: frisheid en weinig tannine. Hier vond ik geen eigen bron, het is de algemene regel."], ["Fris strak wit", "Licht fris rood", "Kaas met veel vet en zout: frisse wijn, of Gamay bij Comté of Gruyère."], ["Chardonnay zonder eik", "Mousserend droog", "Rauwe oesters: Chablis, Muscadet of Champagne."], ["Fris strak wit", "Mousserend droog", "Schelpdieren met zilte frisheid: Muscadet, Albariño, Picpoul of bubbels."], ["Fris strak wit", "Fino-sherry", "Gefrituurde inktvis: een droge witte of Fino."], ["Fris strak wit", "Chardonnay zonder eik", "Garnalen en coquilles: Sauvignon Blanc of Picpoul, of Chardonnay zonder eik bij boter."], ["Vol houtgerijpt wit", "Chardonnay zonder eik", "Kreeft en bisque hebben gewicht en boter: een rijkere Chardonnay past."], ["Fris strak wit", "Mousserend droog", "Zilte, vette vis: frisse zuren."], ["Mousserend droog", "Rond fruitig wit", "Gerookte zalm past bij blanc de blancs, Champagne of Pinot Gris."], ["Fris strak wit", "Rond fruitig wit", "Vette, gerookte vis: een frisse wijn met zuur. Algemene regel."], ["Licht fris rood", "Chardonnay zonder eik", "Gegrilde of gebakken zalm past bij Pinot Noir, Chablis of Chardonnay."], ["Licht fris rood", "Rond fruitig wit", "Tonijn is vlezig: lichte Pinot Noir of een Pinot Gris."], ["Chardonnay zonder eik", "Vol houtgerijpt wit", "Vis in boter of room past bij Chardonnay, licht gehout of zonder eik."], ["Fris strak wit", "Chardonnay zonder eik", "Zeebaars en dorade met citroen: frisse wijn."], ["Fris strak wit", "Mousserend droog", "Gebakken vis: frisheid en bubbels snijden door het vet."], ["Fris strak wit", "Fino-sherry", "Delicate rauwe vis met zuur: een frisse witte of een Fino."], ["Licht fris rood", "Droge rosé", "Vis in warme bouillon: Pinot Noir zonder eik, niet te koud."], ["Lichtzoete Riesling", "Zacht fruitig rood", "Kaasplank met zachte, stevige en soms blauwe kazen: kies een wijn die veel aankan. Een halfdroge Riesling werkt bij brie, geitenkaas en jong belegen. Wil je rood, kies dan een soepele wijn met zachte tannine, zoals Rioja Crianza: die past het best bij belegen en oude kaas. Ligt er blauwe kaas op, zet dan een klein glas dessertwijn naast, zoals Sauternes of Port. Haal de kaas minstens 30 minuten voor het serveren uit de koelkast. Gouden regel: combineer wijn en kaas van dezelfde intensiteit."], ["Chardonnay zonder eik", "Mousserend droog", "Witschimmelkaas (brie, camembert) is romig en mild: kies Chardonnay met lichte houtrijping, een droge bubbel zoals Champagne of crémant, of een elegante Pinot Noir. Rode wijn met veel tannine smaakt bitter naast zachte kazen. Haal de kaas minstens 30 minuten voor het serveren uit de koelkast. Gouden regel: combineer wijn en kaas van dezelfde intensiteit."], ["Fris strak wit", "Droge rosé", "Geitenkaas is fris en zurig met een minerale ondertoon: Sauvignon Blanc is de klassieker, ook droge Riesling of Muscadet werkt. Bij gerijpte geitenkaas past ook een lichte Pinot Noir of een rosé uit de Provence. Haal de kaas minstens 30 minuten voor het serveren uit de koelkast. Gouden regel: combineer wijn en kaas van dezelfde intensiteit."], ["Gerijpt rood", "Vol houtgerijpt wit", "Belegen tot oude en harde kaas heeft intense, nootachtige en zoute smaken: hier mag de wijn steviger en voller zijn en kan rood schitteren. Belegen Gouda past bij Rioja Crianza of Merlot, oude Gouda bij Rioja Reserva of Amarone, Comté ook bij een volle witte wijn uit de Jura. Haal de kaas minstens 30 minuten voor het serveren uit de koelkast. Gouden regel: combineer wijn en kaas van dezelfde intensiteit."], ["Gerijpt rood", "Vol houtgerijpt wit", "Parmezaan is hard, lang gerijpt en zout: Chianti of Barolo, of een volle Chardonnay (witte Bourgogne). Haal de kaas minstens 30 minuten voor het serveren uit de koelkast. Gouden regel: combineer wijn en kaas van dezelfde intensiteit."], ["Zoete witte wijn", "Port", "Blauwe kaas is intens, zout en pikant: zoete wijn is de beste tegenhanger, zoals Sauternes, late harvest Riesling, Port of zoete Gewürztraminer. Droge wijn wordt bitter en scherp. Haal de kaas minstens 30 minuten voor het serveren uit de koelkast. Gouden regel: combineer wijn en kaas van dezelfde intensiteit."], ["Zoete witte wijn", "Lichtzoet mousserend", "De wijn moet zoeter zijn dan het gerecht, anders smaakt hij zuur. Fruit past bij een zoete witte wijn."], ["Zoete witte wijn", "Lichtzoet mousserend", "De wijn moet zoeter zijn dan het gerecht. Algemene regel."], ["Port", "Lichtzoet mousserend", "Koffie en cacao: Port, de wijn is zoeter dan het dessert."], ["Lichtzoet mousserend", "Zoete witte wijn", "Ijs en pannenkoeken zijn zoet: een zoete wijn is nodig. Algemene regel."], ["Port", "Zacht fruitig rood", "Chocolade past bij Port, Banyuls of Maury. Rode wijn kan alleen bij donkere chocolade met weinig suiker."]];
 var KP_G = { "Boerenkool met rookworst": 0, "Erwtensoep met rookworst": 0, "Andijviestamppot met spekjes": 0, "Kapucijners met spek": 0, "Hutspot met klapstuk": 0, "Stevige soep (algemeen)": 0, "Zuurkool met worst": 1, "Porchetta": 2, "Speklapjes": 2, "Gehaktbal met jus": 2, "Gehaktbrood": 2, "Varkenswangetjes": 2, "Schnitzel": 3, "Kalfsentrecote": 4, "Asperges met ham en ei": 5, "Witlof met ham en kaas": 6, "Varkenshaas in champignonsaus": 7, "Vitello tonnato": 8, "Spareribs": 9, "Pulled pork": 9, "Kippendijen van de BBQ": 9, "Gemengde barbecue": 9, "Ham met honing en mosterd": 10, "Ossobuco": 11, "Italiaanse worstjes van de grill": 11, "Wildzwijnragù": 12, "Cassoulet": 13, "Gyros of souvlaki": 13, "Hachee": 14, "Draadjesvlees": 14, "Stoofvlees met bier": 14, "Stoofvlees (algemeen)": 14, "Rundvlees met rode wijnsaus": 14, "Boeuf bourguignon": 15, "Coq au vin": 15, "Biefstuk": 16, "Biefstuk met pepersaus": 16, "Entrecote of ribeye van de grill": 16, "Rosbief": 16, "Ossenhaas met jus": 16, "Bavette van de BBQ": 16, "Beef Wellington": 16, "Gegrild vlees (algemeen)": 16, "Hamburger": 17, "Chili con carne": 17, "Taco's of wraps": 17, "Burrito": 17, "Carpaccio": 18, "Steak tartare": 18, "Lamsbout of lamskotelet": 19, "Lamsrack": 19, "Lamsschenkel": 19, "Lamsstoof": 19, "Tajine of couscous met lam": 20, "Lamskofta": 20, "Wildstoof": 21, "Wildgerecht (algemeen)": 21, "Hertenbiefstuk": 22, "Parelhoen of fazant": 23, "Konijn in mosterdsaus": 24, "Kip uit de oven": 25, "Gevulde kip": 25, "Kip in roomsaus": 25, "Kip met citroen en olijven": 26, "Eendenconfit": 27, "Eendenborst met vruchtensaus": 27, "Peking eend": 28, "Gans of kalkoen (feestdagen)": 29, "Kalkoen met cranberry": 29, "Chicken tikka masala": 30, "Thaise curry": 31, "Roti met kip": 32, "Biryani": 32, "Dal of linzencurry": 32, "Bloemkoolcurry": 32, "Curry (algemeen)": 32, "Piri-piri kip": 32, "Pasta arrabbiata": 33, "Gamba's pil pil": 34, "Saté met pindasaus": 35, "Rundersaté": 35, "Kipsaté": 35, "Nasi of bami": 35, "Indonesische rijsttafel": 35, "Rendang": 36, "Roerbak (algemeen)": 37, "Roerbakschotel met sojasaus": 37, "Ramen of pho": 37, "Pad thai": 37, "Zalm teriyaki": 37, "Poke bowl": 37, "Dim sum": 38, "Sushi": 39, "Spaghetti bolognese": 40, "Lasagne": 40, "Pizza": 40, "Pasta puttanesca": 40, "Aubergine parmigiana": 40, "Pasta carbonara": 41, "Ravioli met roomsaus": 42, "Gnocchi met salie en boter": 42, "Pasta met truffel": 43, "Paddenstoelenrisotto": 43, "Risotto met pompoen": 44, "Pasta pesto": 45, "Pasta vongole": 45, "Pasta met zeevruchten": 45, "Pasta met garnalen": 45, "Paella": 46, "Frittata": 47, "Pompoensoep": 47, "Champignonsoep": 47, "Hartige taart (algemeen)": 47, "Quiche": 48, "Ratatouille": 49, "Tomatensoep": 50, "Lichte soep (algemeen)": 50, "Gevulde paprika": 51, "Shakshuka": 51, "Vegaburger": 52, "Salade met geitenkaas": 53, "Salade met noten en fruit": 53, "Salade als maaltijd": 53, "Falafel met hummus": 54, "Mezze": 54, "Gegrilde groenten": 54, "Borrelplank met worst en ham": 55, "Olijven en noten": 55, "Tapas": 55, "Chips en dips": 55, "Bruschetta of tapenade": 55, "Bitterballen en kaasblokjes": 56, "Hapjes van bladerdeeg": 56, "Gevulde champignons": 56, "Gourmet of steengrill": 57, "Vleesfondue": 57, "Uiensoep met kaas": 57, "Kaasfondue": 58, "Raclette": 58, "Oesters": 59, "Krab": 60, "Mosselen": 60, "Calamari": 61, "Garnalen in knoflookboter": 62, "Zeevruchtenschotel": 62, "Coquilles": 62, "Kreeft": 63, "Bisque of kreeftensoep": 63, "Hollandse nieuwe haring": 64, "Gerookte zalm": 65, "Gerookte makreel of paling": 66, "Zalm uit de oven": 67, "Tonijnsteak": 68, "Witvis in botersaus": 69, "Tong meunière": 69, "Zeebaars": 69, "Zeeduivel": 69, "Forel met amandelen": 69, "Vispannetje": 69, "Dorade": 70, "Fish & chips": 71, "Kibbeling met saus": 71, "Ceviche": 72, "Bouillabaisse of visstoofpot": 73, "Kaasplankje": 74, "Brie of camembert uit de oven": 75, "Geitenkaas": 76, "Oude kaas": 77, "Parmezaan": 78, "Blauwschimmelkaas": 79, "Appeltaart": 80, "Appelcrumble": 80, "Vruchtentaart": 80, "Verse fruitsalade": 80, "Cheesecake": 80, "Crème brûlée": 81, "Panna cotta": 81, "Tiramisu": 82, "Pannenkoeken": 83, "IJs of sorbet": 83, "Chocoladedessert": 84, "Chocolademousse": 84 };
 // rangschikking van flessen binnen een stijl: eigen veld 'eten', dan op of voorbij de top, dan eerdere etentjes met sterren, dan score
 var scoreVan = function (w) { var a = [dmGetal(w.score), dmGetal(w.parker), dmGetal(w.vivino) * 20].filter(function (x) { return !isNaN(x) && x > 0; }); return a.length ? Math.max.apply(null, a) : 0; };
@@ -5684,8 +5720,53 @@ var SAMEN_BASIS = {
         'Rauw of gestoomd': [['Chardonnay zonder eik', 'Mousserend droog'], 'Rauwe schelpdieren: Chablis, Muscadet of bubbels.'] },
     'Pasta & rijst': { s: ['Rond fruitig wit', 'Sappig Italiaans rood'], r: 'Pasta zonder saus is neutraal: de saus beslist. Algemene regel, geen eigen bron voor deze combinatie.' },
     'Vegetarisch': { s: ['Fris strak wit', 'Droge rosé'], r: 'Lichte, frisse gerechten: een frisse witte wijn of rosé. Algemene regel.' },
+    'Kaas': { s: ['Mousserend droog', 'Zacht fruitig rood'], r: '', vast: 2 },
     'Dessert': { s: ['Zoete witte wijn', 'Lichtzoet mousserend'], r: 'De wijn moet zoeter zijn dan het gerecht, anders smaakt hij zuur.', vast: 1 }
 };
+var KAAS6 = [
+    { id: 'vers', nm: 'Verse & jonge geiten-/\u200bschapenkaas', kort: 'Verse geiten-/schapenkaas', hint: 'fris, lichtzuur, zacht en neutraal', vb: 'Verse geitenkaas, Bettine Blanc, Chavroux', st: ['Fris strak wit', 'Droge rosé'], ruim: ['Licht fris rood', 'Mousserend droog', 'Lichtzoete Riesling'],
+        r: 'Verse geitenkaas is fris en zurig: een wijn met evenveel zuur past, zoals Sauvignon Blanc (de klassieker, vooral uit de Loire) of een droge Riesling. Een pale rosé uit de Provence past ook goed. Ook champagne, een lichte Gamay of een halfdroge Riesling worden genoemd.' },
+    { id: 'wit', nm: 'Witte korstkazen (witschimmel)', kort: 'Witte korstkazen', hint: 'romig, boterig en zacht', vb: 'Brie de Meaux, Camembert, Chaource', st: ['Chardonnay zonder eik', 'Mousserend droog'], ruim: ['Licht fris rood'],
+        r: 'Brie en camembert zijn romig en mild: Chardonnay met lichte houtrijping, een droge bubbel zoals Champagne (bij Chaource een klassieker), of een lichte Pinot Noir of Gamay passen. Rode wijn met veel tannine smaakt bitter naast zachte kaas.' },
+    { id: 'half', nm: 'Halfharde kazen', kort: 'Halfharde kazen', hint: 'mild tot vol, soepel en licht nootachtig', vb: 'Jong belegen Goudse, Gruyère, Emmentaler, Morbier', st: ['Zacht fruitig rood', 'Chardonnay zonder eik'], ruim: ['Lichtzoete Riesling', 'Licht fris rood'],
+        r: 'Halfharde, snijdbare kazen passen bij goed gestructureerde rode wijn zonder harde tannine. Wijn.com noemt bij belegen Gouda Rioja Crianza of een soepele Merlot, en bij jong belegen een frisse Chardonnay of een lichte rode wijn. Een halfdroge Riesling werkt ook bij jong belegen, en bij Gruyère wordt Pinot Noir genoemd.' },
+    { id: 'hard', nm: 'Harde & lang gerijpte kazen', kort: 'Harde kazen', hint: 'krachtig, zoutig, umami en vaak brokkelig', vb: 'Oude Goudse, Comté, Manchego, Parmezaan, oude schapenkaas', st: ['Gerijpt rood', 'Vol houtgerijpt wit'], ruim: ['Zacht fruitig rood', 'Port', 'Stevig tanninerijk rood'],
+        r: 'Oude, harde kaas is intens, nootachtig en zout: de wijn mag steviger en voller zijn. Wijn.com noemt Rioja Reserva, Barolo of Amarone bij oude kaas, Rioja Crianza of tawny Port bij Manchego en Comté, en een volle witte wijn (Jura of witte Bourgogne) bij Comté en Parmezaan. Liebherr adviseert bij harde kaas wijnen met weinig zuur.' },
+    { id: 'rood', nm: 'Roodflorakazen (gewassen korst)', kort: 'Roodflorakazen', hint: 'smeuïg, aards, hartig en sterk geurend', vb: 'Port Salut, Taleggio, Munster, Époisses', st: ['Aromatisch wit', 'Lichtzoete Riesling'], ruim: ['Halfdroge Chenin', 'Rond fruitig wit', 'Licht fris rood'],
+        r: 'Kazen met gewassen korst hebben veel geur en umami en vragen een wijn met evenveel aroma. Gewürztraminer is de klassieker, vooral bij Munster in de Elzas. Ook een halfdroge Riesling, Chenin Blanc of Pinot Gris wordt genoemd. Rode wijn alleen licht en zonder tannine, zoals Gamay. Jonge, milde kazen als Port Salut of Taleggio zijn gemakkelijker dan een rijpe Époisses.' },
+    { id: 'blauw', nm: 'Blauwaderkazen (blauwschimmel)', kort: 'Blauwaderkazen', hint: 'zeer intens, scherp, zout en pikant', vb: 'Gorgonzola, Roquefort, Stilton, Blue d’Auvergne', st: ['Zoete witte wijn', 'Port'], ruim: ['Aromatisch wit'],
+        r: 'Blauwe kaas is intens, zout en pikant: zoete wijn is de beste tegenhanger, zoals Sauternes, late harvest Riesling, Port of zoete Gewürztraminer. Droge wijn wordt bitter en scherp.' }
+];
+var KAAS_PLANK = 'Kaasplank met zachte, stevige en soms blauwe kazen: kies een wijn die veel aankan. Een halfdroge Riesling werkt bij brie, geitenkaas en jong belegen. Wil je rood, kies dan een soepele wijn met zachte tannine, zoals Rioja Crianza: die past het best bij belegen en oude kaas.';
+var kaasplankAan = function () { return kz.gerecht === 'Kaasplankje' || (!kz.gerecht && kz.eten.has('Kaas') && kz.eten.size === 1); };
+// hele plank: elke gekozen kaas geeft punten aan zijn stijlen (eerste keus 3, tweede 2, verwant 1);
+// bij drie kazen of meer (of nog niets gekozen) telt het Wijn.com-advies voor een plank mee: halfdroge Riesling en Rioja Crianza
+function plankAdvies(sel) {
+    var ids = sel.map(function (k) { return k.id; }), nb = sel.filter(function (k) { return k.id !== 'blauw'; }), blauw = ids.indexOf('blauw') >= 0, sc = {};
+    var plus = function (s, p) { sc[s] = (sc[s] || 0) + p; };
+    nb.forEach(function (k) { k.st.forEach(function (s, i) { return plus(s, 3 - i); }); k.ruim.forEach(function (s) { return plus(s, 1); }); });
+    if (nb.length >= 3 || !sel.length) {
+        plus('Lichtzoete Riesling', 2);
+        plus('Zacht fruitig rood', 2);
+    }
+    var best = function (ok) { var b = null; STIJLEN.forEach(function (x) { if (ok(x[0], x[1]) && sc[x[0]] && (!b || sc[x[0]] > sc[b]))
+        b = x[0]; }); return b; };
+    var wit = best(function (n, c) { return c === 'wit' && ['Mousserend droog', 'Zoete witte wijn', 'Lichtzoet mousserend', 'Fino-sherry'].indexOf(n) < 0; });
+    var rood = best(function (n, c) { return c === 'rood' && n !== 'Port'; });
+    var bubbel = ids.indexOf('wit') >= 0 || nb.length >= 3 ? 'Mousserend droog' : null;
+    var st = [wit, rood].filter(Boolean);
+    if (!st.length && blauw)
+        st = ['Zoete witte wijn', 'Port'];
+    var reden = KAAS_PLANK;
+    if (blauw)
+        reden += ' Ligt er blauwe kaas op, zet dan een klein glas dessertwijn naast, zoals Sauternes of Port.';
+    if (ids.indexOf('rood') >= 0)
+        reden += ' Ligt er roodflorakaas (Munster, Époisses) op, dan past een aromatische witte wijn zoals Gewürztraminer het best; tannine botst.';
+    if (bubbel)
+        reden += ' Een droge bubbel past bij brie (Wijn.com) en bij Chaource. Voor een plank met veel soorten noemt Google bubbels ook, maar dat is een mening.';
+    return { wit: wit, rood: rood, bubbel: bubbel, blauw: blauw, st: st, reden: reden + KAAS_TIP };
+}
+var KAAS_TIP = ' Haal de kaas minstens 30 minuten voor het serveren uit de koelkast. Gouden regel: combineer wijn en kaas van dezelfde intensiteit.';
 var SAUS_PRIO = ['Heet', 'Mild pittig', 'Zoet', 'Tomaat, citroen, mosterd', 'Room, boter, kokos', 'Gerookt', 'Soja, paddenstoel, kaas', 'Bittere groente', 'Jus'];
 var SAUS_REDEN = {
     'Heet': 'Hitte wordt heter door tannine en alcohol. Een beetje zoet verzacht en weinig tannine houdt het zacht.',
@@ -5708,6 +5789,10 @@ function samenVoor() {
         return null;
     var b = Array.from(kz.ber)[0] || '', bb = B[b];
     var st = bb ? bb[0] : B.s, rd = bb ? bb[1] : B.r;
+    if (h[0] === 'Kaas') {
+        var P = plankAdvies(KAAS6.filter(function (k) { return kz.kaas.has(k.id); }));
+        return { st: P.st, reden: P.reden };
+    }
     if (B.vast)
         return { st: st, reden: rd + ' Zelf samengesteld: de wijn is gekozen op het soort gerecht.' };
     var sauzen = SAUS_PRIO.filter(function (x) { return kz.saus.has(x); }), s = sauzen[0];
@@ -5886,7 +5971,75 @@ function flesWaarom(w, a, d) {
     return '<ul class="gul">' + u.map(function (x) { return "<li>".concat(esc(x), "</li>"); }).join('') + '</ul>';
 }
 var tegel = function (k, titel, sub, inhoud) { return "<details class=\"gtg\" data-tg=\"".concat(k, "\" ").concat(kz.meer[k] ? 'open' : '', "><summary><span class=\"mdt\"><b>").concat(titel, "</b><small>").concat(esc(sub), "</small></span><span class=\"mdp\" aria-hidden=\"true\">\u203A</span></summary><div class=\"gin\">").concat(inhoud, "</div></details>"); };
+// ---- kaasplank: zes kazen van licht naar pittig, per kaas twee wijnen, en een advies voor de hele plank ----
+var kpFles = function (l, nm) { return l.filter(function (w) { return stijlVan(w) === nm; }).sort(flesCmp(leerMap())); };
+function kpBlok(rol, nm, l, link, sl, max) {
+    var s = STIJLEN.filter(function (x) { return x[0] === nm; })[0];
+    if (!s)
+        return '';
+    var fl = kpFles(l, nm), alle = kz.meer['kw_' + sl], toon = alle ? fl : fl.slice(0, max || 2);
+    var h = "<div class=\"gstijl\"><small class=\"best\">".concat(esc(rol), "</small><h3>").concat(esc(nm), "</h3><div>").concat(esc(s[9]), " \u00B7 ").concat(s[10], "</div></div>");
+    if (!fl.length)
+        return h + "<div class=\"kzh\">Geen ".concat(esc(nm), " in je kelder bij je huidige filters.</div>");
+    h += toon.map(function (w) { return cardHTML(w, kzExtra(w, link)); }).join('');
+    if (fl.length > toon.length)
+        h += "<button type=\"button\" class=\"gmeer\" data-meer=\"kw_".concat(sl, "\">Nog ").concat(fl.length - toon.length, " ").concat(esc(nm), "</button>");
+    return h;
+}
+function kpNaast(titel, stijlen, l, link, sl, max) {
+    var leer = flesCmp(leerMap()), ex = {};
+    var fl = stijlen.reduce(function (r, s) { return r.concat(kpFles(l, s)); }, []).filter(function (w) { return ex[w.id] ? false : (ex[w.id] = 1); }).sort(leer);
+    if (!fl.length)
+        return '';
+    var alle = kz.meer['kw_' + sl], toon = alle ? fl : fl.slice(0, max || 2);
+    return "<div class=\"gk\">".concat(esc(titel), "</div>") + toon.map(function (w) { return cardHTML(w, "<div class=\"kzx\">".concat(esc(stijlVan(w)), "</div>") + kzExtra(w, link)); }).join('')
+        + (fl.length > toon.length ? "<button type=\"button\" class=\"gmeer\" data-meer=\"kw_".concat(sl, "\">Nog ").concat(fl.length - toon.length, " uit je kelder</button>") : '');
+}
+var tegelD = function (k, titel, sub, inhoud, open) { return "<details class=\"gtg\" data-tg=\"".concat(k, "\" ").concat((kz.meer[k] === undefined ? open : kz.meer[k]) ? 'open' : '', "><summary><span class=\"mdt\"><b>").concat(titel, "</b><small>").concat(esc(sub), "</small></span><span class=\"mdp\" aria-hidden=\"true\">\u203A</span></summary><div class=\"gin\">").concat(inhoud, "</div></details>"); };
+function kaasplankHTML(l) {
+    var sel = KAAS6.filter(function (k) { return kz.kaas.has(k.id); }), P = plankAdvies(sel), link = 'Kaasplank' + (sel.length ? ': ' + sel.map(function (k) { return k.kort; }).join(', ') : '');
+    var tegels = "<div class=\"kkg\">".concat(KAAS6.map(function (k, i) { return "<button type=\"button\" class=\"kkt".concat(kz.kaas.has(k.id) ? ' on' : '', "\" data-kk=\"").concat(k.id, "\" aria-pressed=\"").concat(kz.kaas.has(k.id), "\"><b><i>").concat(i + 1, "</i> ").concat(esc(k.nm), "</b><small>").concat(esc(k.hint), "</small></button>"); }).join(''), "</div><p class=\"klein\">Van licht (1) naar pittig (6). Kies er zoveel als op je plank liggen.</p><details class=\"gwhy\" data-tg=\"kpv\" ").concat(kz.meer.kpv ? 'open' : '', "><summary>Welke kazen horen erbij?</summary><div class=\"gw\">").concat(KAAS6.map(function (k, i) { return (i + 1) + '. <b>' + esc(k.kort) + '</b>: ' + esc(k.vb); }).join('<br>'), "</div></details>");
+    var h = "<div class=\"gadv\"><p>".concat(sel.length ? 'Advies voor ' + (sel.length === 1 ? 'deze kaas' : 'je plank met ' + sel.length + ' kazen') + '. Bij de hele plank staan twee flessen, bij elke kaas de beste twee wijnen.' : 'Kies je kazen voor een advies op maat. Hieronder staat het advies voor een gemengde plank.', "</p></div>");
+    h += tegelD('kp0', 'Kaasplank samenstellen', sel.length ? sel.map(function (k) { return k.kort; }).join(' · ') : 'Tik de kazen aan die erop liggen', tegels, 1);
+    var hp = '';
+    if (P.wit)
+        hp += kpBlok('Fles 1 · wit', P.wit, l, link, 'wit');
+    if (P.rood)
+        hp += kpBlok('Fles 2 · rood', P.rood, l, link, 'rood');
+    if (P.bubbel)
+        hp += kpBlok('Bubbel erbij (optioneel)', P.bubbel, l, link, 'bub');
+    var heeft = [P.wit, P.rood, P.bubbel].filter(Boolean).some(function (s) { return kpFles(l, s).length; });
+    if ((P.wit || P.rood) && !heeft) {
+        var near_1 = {};
+        (sel.length ? sel.filter(function (k) { return k.id !== 'blauw'; }) : []).forEach(function (k) { return k.st.concat(k.ruim).forEach(function (s) { near_1[s] = 1; }); });
+        if (!sel.length) {
+            near_1['Chardonnay zonder eik'] = 1;
+            near_1['Licht fris rood'] = 1;
+            near_1['Gerijpt rood'] = 1;
+        }
+        [P.wit, P.rood, P.bubbel].forEach(function (s) { delete near_1[s]; });
+        var eerst = Object.keys(near_1).filter(function (s) { return kpFles(l, s).length; })[0];
+        if (eerst)
+            hp += kpNaast('Dichtstbij uit je kelder', [eerst], l, link, 'naast', 3);
+    }
+    if (P.blauw)
+        hp += '<div class="gk">Blauwe kaas: klein glas apart</div>' + kpBlok('Glas 1 · zoet wit', 'Zoete witte wijn', l, link, 'b1') + kpBlok('Glas 2 · Port', 'Port', l, link, 'b2');
+    hp += "<details class=\"gwhy\" data-tg=\"kpw\" ".concat(kz.meer.kpw ? 'open' : '', "><summary>Waarom deze keuze?</summary><div class=\"gw\">").concat(esc(P.reden), "</div></details>");
+    h += tegelD('kp1', 'Hele plank', P.st.length ? P.st.join(' + ') : 'Kies een kaas', hp, 1);
+    if (sel.length) {
+        var pk = sel.map(function (k, i) {
+            var kl = 'Kaas: ' + k.kort, nr = KAAS6.indexOf(k) + 1;
+            return "<details class=\"gwhy\" data-tg=\"kk_".concat(k.id, "\" ").concat(kz.meer['kk_' + k.id] ? 'open' : '', "><summary>").concat(nr, ". ").concat(esc(k.nm), "<small>").concat(esc(k.st.join(' · ')), "</small></summary><div class=\"gw\"><b>Bijvoorbeeld:</b> ").concat(esc(k.vb), ".<br>").concat(esc(k.r), "</div>")
+                + kpBlok('Beste keus', k.st[0], l, kl, 'k' + k.id + '0') + kpBlok('Tweede keus', k.st[1], l, kl, 'k' + k.id + '1')
+                + kpNaast('Ook geschikt uit je kelder', k.ruim, l, kl, 'k' + k.id + 'n', 2) + '</details>';
+        }).join('');
+        h += tegelD('kp2', 'Per kaas (' + sel.length + ')', sel.map(function (k) { return k.nm; }).join(' · '), pk + "<p class=\"klein\">".concat(esc(KAAS_TIP.trim()), "</p>"), 0);
+    }
+    return h;
+}
 function gerechtHTML(l) {
+    if (kaasplankAan())
+        return kaasplankHTML(l);
     var a = gerechtAdvies(l), d = a.d, letop = gerechtLetop(d);
     if (!a.keuze.length)
         return '<div class="leeg">Hier past geen stijl uit de lijst goed bij.</div>';
@@ -6314,12 +6467,12 @@ function mnKlik(e) {
     }
     return !!t('');
 }
-function kzExtra(w) {
+function kzExtra(w, link) {
     var v = venster(w), dec = String(w.decanteren || ''), gen = etenGenoemd(w);
     var regel = [gen.length ? 'Bij deze fles genoemd: ' + gen.join(', ').toLowerCase() : '', w.serveertemp ? 'Serveren ' + w.serveertemp : '', dec && !/^nee/i.test(dec) ? 'Decanteren ' + dec.replace(/^ja,\s*/i, '') : '', v.st === 'over' ? 'Proef eerst' : ''].filter(Boolean).join(' · ');
     var aan = mandGet().ids.indexOf(w.id) >= 0;
     var pb = kz.groep.size + kz.tan.size ? pvBronTxt(w) : '';
-    return (pb ? "<div class=\"kzx pvb\">Smaak: ".concat(pb, "</div>") : '') + (regel ? "<div class=\"kzx\">".concat(esc(regel), "</div>") : '') + "<button type=\"button\" class=\"kzm2 ".concat(aan ? 'on' : '', "\" data-kzm=\"").concat(esc(w.id), "\">").concat(aan ? 'In mandje ✓' : 'Dit drinken we', "</button>");
+    return (pb ? "<div class=\"kzx pvb\">Smaak: ".concat(pb, "</div>") : '') + (regel ? "<div class=\"kzx\">".concat(esc(regel), "</div>") : '') + "<button type=\"button\" class=\"kzm2 ".concat(aan ? 'on' : '', "\" data-kzm=\"").concat(esc(w.id), "\"").concat(link ? ' data-kzk="' + esc(link) + '"' : '', ">").concat(aan ? 'In mandje ✓' : 'Dit drinken we', "</button>");
 }
 function nogBeoordelen() { var m = mandGet(); return m.ids.map(function (id) { return wines.find(function (w) { return w.id === id; }); }).filter(function (w) { return w && w.aantal > 0 && !isGr(w) && !isHist(w) && m.dt[w.id] && m.dt[w.id] < m.d; }); }
 function tekenBeoord() {
@@ -7462,7 +7615,7 @@ function oudHTML() {
 // ---- Controle: wijnstijl per wijn ----
 var stOpen = function (w) { return !STIJLEN.some(function (x) { return x[0] === w.wijnstijl; }); };
 var stTwijfel = function (w) { var t = w.type; if (t === 'Bubbels' || t === 'Dessert' || t === 'Rosé' || /fino|manzanilla|port/i.test(String(w.naam)))
-    return false; var k = t === 'Rood' ? 'r' : 'w', eerst = String(w.druiven || '').split(/[,\/+&]/)[0]; return !(druifVind(eerst, k) || druifVind(w.druiven, k) || druifVind(w.naam, k, true)); };
+    return false; var k = t === 'Rood' ? 'r' : 'w', eerst = String(w.druiven || '').split(/[,\/+&]/)[0]; return !(druifVind(eerst, k) || druifVind(w.druiven, k) || druifVind(w.naam, k, true) || (k === 'w' && (druifVind(eerst, 'r') || druifVind(w.druiven, 'r')))); };
 var ctlStAlles = false;
 function stZet(w, val, melding) {
     return __awaiter(this, void 0, void 0, function () {
