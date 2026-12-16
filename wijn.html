@@ -705,6 +705,8 @@ h2.mnk{margin:2px 0 10px;font-size:calc(26px*var(--fs))}
 #kzf .ftg .chip.ft .ic{width:calc(22px*var(--fs));height:calc(22px*var(--fs));margin-bottom:2px}
 .kzgo{width:100%;margin:12px 0 0}
 @media (max-width:340px){.kmt{width:calc(100% - 8px)}.kzt .kmt{width:calc(50% - 8px)}}
+.gwhy{margin:10px 0 2px;border-top:1px solid var(--line)}.gwhy summary{padding:11px 2px;min-height:44px;box-sizing:border-box;font-weight:600;font-size:calc(15px*var(--fs));color:var(--brand);cursor:pointer}.gwhy .gw{padding:0 2px 10px}
+.stw .stv{margin:4px 0 6px}.stw .stv b{display:inline}.cseg.cc{-webkit-flex-wrap:wrap;flex-wrap:wrap}.cseg.cc button{-webkit-flex:1 1 32%;flex:1 1 32%;border-radius:0}.stw .stsel{display:block;width:100%;min-height:44px;margin:0 0 8px;font-size:calc(16px*var(--fs))}
 /* BEGIN-OUD */
 .nogap .top>*+*{margin-left:10px}
 .nogap .top>i:first-child,.nogap .top>svg:first-child{margin-right:10px}
@@ -961,7 +963,7 @@ h2.mnk{margin:2px 0 10px;font-size:calc(26px*var(--fs))}
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
       <p class="klein" id="s_md" style="margin-top:16px"></p>
-      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 15-12 17:30</p>
+      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 16-12 07:00</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -4847,9 +4849,11 @@ function kzLijst(negeerStatus) {
 // naam, kleur, body 1-3, zoet 0-2, zuur 1-3, tannine 0-3, alcohol 1-3, fruitig, hout, voorbeeld, temperatuur
 var STIJLEN = [
     ['Mousserend droog', 'wit', 1, 0, 3, 0, 2, 0, 0, 'Cava, Crémant brut', '6–8 °C'],
+    ['Fino-sherry', 'wit', 2, 0, 3, 0, 3, 0, 0, 'Fino, Manzanilla', '6–8 °C'],
     ['Fris strak wit', 'wit', 1, 0, 3, 0, 2, 0, 0, 'Sauvignon Blanc, Albariño, Muscadet, Johanniter', '7–10 °C'],
     ['Grüner Veltliner', 'wit', 2, 0, 3, 0, 2, 0, 0, 'Oostenrijk', '8–10 °C'],
     ['Rond fruitig wit', 'wit', 2, 0, 2, 0, 2, 1, 0, 'Pinot Gris / Grauburgunder, droge Chenin', '8–10 °C'],
+    ['Chardonnay zonder eik', 'wit', 2, 0, 3, 0, 2, 1, 0, 'Chablis, Mâcon, Chardonnay zonder eik', '9–11 °C'],
     ['Vol houtgerijpt wit', 'wit', 3, 0, 2, 0, 3, 0, 1, 'Chardonnay op eik', '10–13 °C'],
     ['Lichtzoete Riesling', 'wit', 1, 1, 3, 0, 1, 1, 0, 'Kabinett, feinherb', '7–9 °C'],
     ['Halfdroge Chenin', 'wit', 2, 1, 3, 0, 2, 1, 0, 'Vouvray demi-sec', '8–10 °C'],
@@ -4861,9 +4865,10 @@ var STIJLEN = [
     ['Zacht fruitig rood', 'rood', 2, 0, 2, 2, 3, 1, 0, 'Merlot, Grenache, Dornfelder', '15–17 °C'],
     ['Kruidig vol rood', 'rood', 3, 0, 2, 2, 3, 1, 0, 'Syrah / Shiraz, Malbec, Regent', '16–18 °C'],
     ['Stevig tanninerijk rood', 'rood', 3, 0, 2, 3, 3, 0, 1, 'Cabernet Sauvignon, Barolo', '16–18 °C'],
+    ['Gerijpt rood', 'rood', 3, 0, 2, 2, 2, 1, 1, 'Rioja reserva en gran reserva, rijpe Bordeaux, Barolo, Chianti riserva', '16–18 °C'],
     ['Lichtzoet mousserend', 'wit', 1, 2, 3, 0, 1, 1, 0, 'Moscato d’Asti', '6–8 °C'],
     ['Zoete witte wijn', 'wit', 3, 2, 2, 0, 2, 1, 0, 'Sauternes, late oogst', '8–10 °C'],
-    ['Port', 'rood', 3, 2, 2, 2, 3, 1, 0, 'Ruby, LBV', '14–16 °C']
+    ['Port', 'rood', 3, 2, 2, 2, 3, 1, 0, 'Port, Banyuls, Maury', '14–16 °C']
 ];
 // hoofdingrediënt: kracht, vet
 var G_HOOFD = [['Rood vlees', 3, 1], ['Lam & wild', 3, 0], ['Varken & kalf', 2, 1], ['Gevogelte', 2, 0], ['Vis', 1, 0], ['Schaaldieren', 1, 0], ['Pasta & rijst', 2, 0], ['Vegetarisch', 1, 0], ['Gemengd', 2, 0], ['Kaas', 2, 1], ['Dessert', 2, 0]];
@@ -5058,6 +5063,8 @@ function stijlAuto(w) {
     var hout = /(^|[^a-z])(hout|eik|vat|barrique|vanille|boterig|toast)/.test(String(w.smaak || '').toLowerCase() + ' ' + String(w.profiel || '').toLowerCase());
     if (/(^|[^a-z])port([^a-z]|$)|tawny|ruby port|late bottled/.test(naam))
         return 'Port';
+    if (/(^|[^a-z])(fino|manzanilla)([^a-z]|$)/.test(naam))
+        return 'Fino-sherry';
     if (type === 'Bubbels')
         return zoet || half || /moscato|asti/.test(naam + ' ' + dr) ? 'Lichtzoet mousserend' : 'Mousserend droog';
     if (type === 'Dessert' || zoet)
@@ -5078,14 +5085,19 @@ function stijlAuto(w) {
             st = 'Stevig tanninerijk rood';
         else if (tan === 'Laag' && (st === 'Zacht fruitig rood' || st === 'Kruidig vol rood' || st === 'Stevig tanninerijk rood'))
             st = 'Sappig Italiaans rood';
+        var lft = parseInt(w.jaar) ? NU - parseInt(w.jaar) : 0;
+        if (st !== 'Licht fris rood' && bd !== 'Licht' && (lft >= 10 || /gran reserva|gran riserva/.test(naam)))
+            st = 'Gerijpt rood';
         return st;
     }
     if (!wit)
         return '';
     if (/barrica|barrique|blanco reserva|reserva blanco/.test(naam))
         return 'Vol houtgerijpt wit';
+    if (/chablis|macon|mâcon/.test(naam) && !hout)
+        return 'Chardonnay zonder eik';
     if (/chardonnay|morillon/.test(eerst || naam))
-        return hout || bd === 'Vol' ? 'Vol houtgerijpt wit' : bd === 'Licht' ? 'Fris strak wit' : 'Rond fruitig wit';
+        return hout || bd === 'Vol' ? 'Vol houtgerijpt wit' : 'Chardonnay zonder eik';
     var r = pas(eerst) || pas(dr) || pas(naam, true);
     if (r)
         return r[1];
@@ -5613,30 +5625,163 @@ document.addEventListener('keydown', function (e) {
     }
 });
 var gerechtAan = function () { return kz.eten.size + kz.saus.size + kz.ber.size > 0; };
+var KP_GR = [["Licht fris rood", "Rond fruitig wit", "Stamppot met bittere groente en rook vraagt weinig tannine, want tannine maakt bitter harder. Frisheid houdt het vet in balans."], ["Lichtzoete Riesling", "Licht fris rood", "Zuurkool is zuur: de wijn heeft minstens evenveel frisheid nodig. Een klein beetje zoet verzacht de zuren."], ["Zacht fruitig rood", "Lichtzoete Riesling", "Gebraden varkensvlees past bij Merlot of bij een Riesling met een beetje zoet."], ["Grüner Veltliner", "Licht fris rood", "Gepaneerd en gebakken: frisse zuren snijden door het vet, en weinig tannine houdt het zacht."], ["Licht fris rood", "Chardonnay zonder eik", "Mager kalfsvlees past bij een elegante rode wijn of bij Chardonnay zonder veel eik."], ["Grüner Veltliner", "Rond fruitig wit", "Asperge is lastig: Grüner Veltliner of een zachte Pinot Gris of Pinot Blanc passen goed, zeker bij ei en ham."], ["Rond fruitig wit", "Grüner Veltliner", "Bitter witlof vraagt weinig tannine, en kaas en room vragen zachte frisheid."], ["Rond fruitig wit", "Licht fris rood", "Room en champignons: kies geen zware tannine."], ["Fris strak wit", "Licht fris rood", "De tonijnsaus met kappertjes en citroen is zuur: zuur past bij zuur."], ["Zacht fruitig rood", "Droge rosé", "Zoet BBQ-glazuur maakt een tanninerijke wijn hard. Kies fruit en weinig tannine."], ["Lichtzoete Riesling", "Licht fris rood", "Geglazuurde ham past bij een wijn met een beetje zoet, zoals Riesling, of bij fruitige Gamay."], ["Sappig Italiaans rood", "Zacht fruitig rood", "Tomaat is zuur: Sangiovese en Barbera hebben evenveel zuur en weinig tannine."], ["Sappig Italiaans rood", "Stevig tanninerijk rood", "Een lang gestoofde ragù vraagt structuur: Chianti riserva of Barolo."], ["Kruidig vol rood", "Zacht fruitig rood", "Vet, bonen en kruiden vragen body en wat tannine. Hier vond ik geen eigen bron, het is de algemene regel."], ["Zacht fruitig rood", "Kruidig vol rood", "Gestoofd rund vraagt een middelzware wijn met fruit. Jus en lang stoven maken veel tannine hard."], ["Licht fris rood", "Zacht fruitig rood", "De saus is gemaakt met rode bourgogne, dus Pinot Noir past erbij."], ["Stevig tanninerijk rood", "Kruidig vol rood", "Eiwit en vet in rood vlees maken tannine zachter, dus een stevige wijn past."], ["Zacht fruitig rood", "Droge rosé", "Vet en pittig: fruit, weinig tannine en matige alcohol."], ["Licht fris rood", "Sappig Italiaans rood", "Rauw vlees met zuur (citroen, mosterd): licht, fris en weinig tannine."], ["Gerijpt rood", "Kruidig vol rood", "Rioja is de klassieke partner van lam, net als Syrah of Malbec. Bij eenvoudig bereid lam komt een rijpe wijn het best tot zijn recht."], ["Zacht fruitig rood", "Kruidig vol rood", "Gekruid lam past bij jonge, fruitige rioja of een kruidige rode wijn met zachte tannine."], ["Gerijpt rood", "Stevig tanninerijk rood", "Wild heeft veel smaak: rijpe klassieke rode wijnen (rijpe Bordeaux, Barolo, Rioja gran reserva) passen goed."], ["Gerijpt rood", "Licht fris rood", "Hert is mager en fijn van structuur: een elegante rode wijn zoals rode bourgogne of een rijpe wijn past beter dan een zware."], ["Licht fris rood", "Gerijpt rood", "Gevederd wild past bij elegante rode bourgogne, of bij oudere rioja."], ["Chardonnay zonder eik", "Licht fris rood", "Gesmoord konijn met mosterd: een rijpere Chardonnay zonder veel eik, of een frisse rode wijn."], ["Chardonnay zonder eik", "Rond fruitig wit", "Kip met room of boter past bij Chardonnay zonder veel eik."], ["Fris strak wit", "Rond fruitig wit", "Citroen en olijf zijn zuur: de wijn heeft evenveel frisheid nodig."], ["Licht fris rood", "Zacht fruitig rood", "Eend en Pinot Noir is een klassieker. Fruit in de saus vraagt fruit in de wijn."], ["Licht fris rood", "Lichtzoete Riesling", "De zoete saus vraagt fruitige Pinot Noir of een wijn met een beetje zoet."], ["Licht fris rood", "Chardonnay zonder eik", "Kalkoen en gans met jus: een zachte rode wijn zonder veel tannine, of een rijpere witte."], ["Chardonnay zonder eik", "Lichtzoete Riesling", "Boter en room in de curry: Chardonnay zonder eik, of een beetje zoet tegen de hitte."], ["Lichtzoete Riesling", "Rond fruitig wit", "Heet met kokos: een beetje zoet verzacht de hitte, en off-dry Pinot Gris past bij kokos."], ["Lichtzoete Riesling", "Aromatisch wit", "Pittig vraagt een beetje zoet, weinig alcohol en weinig tannine."], ["Sappig Italiaans rood", "Droge rosé", "Tomaat vraagt zuur, pittig vraagt weinig tannine en alcohol: Barbera, licht gekoeld. Hier is geen eigen bron gevonden, het is de algemene regel."], ["Fris strak wit", "Droge rosé", "Pittige knoflookolie: een frisse, lichte wijn met weinig alcohol. Algemene regel."], ["Lichtzoete Riesling", "Aromatisch wit", "Zoet en pittig: een wijn met een beetje zoet en weinig tannine. Umami en zoet maken tannine hard."], ["Zacht fruitig rood", "Aromatisch wit", "Rendang is kruidig, zoet en vol: een fruitige rode wijn met weinig tannine."], ["Lichtzoete Riesling", "Rond fruitig wit", "Soja en zoet: umami maakt tannine hard. Een wijn met een beetje zoet en weinig tannine past."], ["Mousserend droog", "Lichtzoete Riesling", "Dim sum en Champagne is een klassieker: bubbels maken de mond schoon."], ["Fris strak wit", "Droge rosé", "Sushi past bij Albariño, Chablis, Sancerre of Provence-rosé."], ["Sappig Italiaans rood", "Fris strak wit", "Tomaat heeft zuur: Sangiovese of Barbera past, en een frisse Italiaanse witte kan ook."], ["Rond fruitig wit", "Grüner Veltliner", "Ei, spek en kaas: frisse zuren snijden door het vet."], ["Chardonnay zonder eik", "Mousserend droog", "Room en boter: Chardonnay zonder eik, of bubbels die het vet doorsnijden."], ["Chardonnay zonder eik", "Licht fris rood", "Truffel en room: geen zware tannine. Chardonnay of een zachte Pinot Noir."], ["Vol houtgerijpt wit", "Chardonnay zonder eik", "Pompoen en room passen bij een rijkere, licht gehoute Chardonnay."], ["Fris strak wit", "Mousserend droog", "Pesto en zeevruchten: frisse, mineralige wijn zoals Soave of Sauvignon Blanc."], ["Droge rosé", "Rond fruitig wit", "Saffraanrijst met vis en vlees: fris en soepel, niet te veel tannine. Hier vond ik geen directe bron, het is de algemene regel."], ["Chardonnay zonder eik", "Rond fruitig wit", "Ei en room in soep en hartige taart: Chardonnay zonder eik of een zachte Pinot Blanc."], ["Rond fruitig wit", "Mousserend droog", "Ei en room: Pinot Blanc of bubbels. Ook Droge rosé past."], ["Sappig Italiaans rood", "Droge rosé", "Gestoofde tomaat en groente: zuur bij zuur, weinig tannine."], ["Fris strak wit", "Droge rosé", "Tomatensoep is zuur: een frisse wijn met evenveel zuur."], ["Droge rosé", "Licht fris rood", "Pittige tomaat: Rosado of een lichte rode wijn."], ["Zacht fruitig rood", "Droge rosé", "Vegaburger met tomaat en vet: fruitig, weinig tannine."], ["Fris strak wit", "Droge rosé", "Azijn en geitenkaas vragen zuur: Sauvignon Blanc past bij vinaigrette en geitenkaas."], ["Droge rosé", "Fris strak wit", "Lichte, frisse gerechten: rosé of een frisse witte. Algemene regel."], ["Fino-sherry", "Mousserend droog", "Zoute hapjes (olijven, noten, ham): Fino of Manzanilla, of Cava. Dat staat zo in de gidsen van Spaanse sommeliers."], ["Mousserend droog", "Droge rosé", "Gefrituurd of gebakken: bubbels snijden door het vet."], ["Licht fris rood", "Rond fruitig wit", "Veel vet en zout met kaas en vlees: frisheid en weinig tannine. Hier vond ik geen eigen bron, het is de algemene regel."], ["Fris strak wit", "Licht fris rood", "Kaas met veel vet en zout: frisse wijn, of Gamay bij Comté of Gruyère."], ["Chardonnay zonder eik", "Mousserend droog", "Rauwe oesters: Chablis, Muscadet of Champagne."], ["Fris strak wit", "Mousserend droog", "Schelpdieren met zilte frisheid: Muscadet, Albariño, Picpoul of bubbels."], ["Fris strak wit", "Fino-sherry", "Gefrituurde inktvis: een droge witte of Fino."], ["Fris strak wit", "Chardonnay zonder eik", "Garnalen en coquilles: Sauvignon Blanc of Picpoul, of Chardonnay zonder eik bij boter."], ["Vol houtgerijpt wit", "Chardonnay zonder eik", "Kreeft en bisque hebben gewicht en boter: een rijkere Chardonnay past."], ["Fris strak wit", "Mousserend droog", "Zilte, vette vis: frisse zuren."], ["Mousserend droog", "Rond fruitig wit", "Gerookte zalm past bij blanc de blancs, Champagne of Pinot Gris."], ["Fris strak wit", "Rond fruitig wit", "Vette, gerookte vis: een frisse wijn met zuur. Algemene regel."], ["Licht fris rood", "Chardonnay zonder eik", "Gegrilde of gebakken zalm past bij Pinot Noir, Chablis of Chardonnay."], ["Licht fris rood", "Rond fruitig wit", "Tonijn is vlezig: lichte Pinot Noir of een Pinot Gris."], ["Chardonnay zonder eik", "Vol houtgerijpt wit", "Vis in boter of room past bij Chardonnay, licht gehout of zonder eik."], ["Fris strak wit", "Chardonnay zonder eik", "Zeebaars en dorade met citroen: frisse wijn."], ["Fris strak wit", "Mousserend droog", "Gebakken vis: frisheid en bubbels snijden door het vet."], ["Fris strak wit", "Fino-sherry", "Delicate rauwe vis met zuur: een frisse witte of een Fino."], ["Licht fris rood", "Droge rosé", "Vis in warme bouillon: Pinot Noir zonder eik, niet te koud."], ["Zacht fruitig rood", "Rond fruitig wit", "Gemengde kaas: halfharde kaas past bij fruitige rode wijn zoals Tempranillo, een rijpe rioja reserva is een betrouwbare keuze."], ["Mousserend droog", "Licht fris rood", "Brie past bij Champagne of Pinot Noir."], ["Fris strak wit", "Halfdroge Chenin", "Geitenkaas past bij Sauvignon Blanc (Sancerre) of Chenin."], ["Gerijpt rood", "Stevig tanninerijk rood", "Oude kaas past bij een rijpe wijn of een tanninerijke rode wijn zoals Cabernet."], ["Mousserend droog", "Stevig tanninerijk rood", "Parmezaan past bij Prosecco, of bij een stevige rode wijn."], ["Zoete witte wijn", "Port", "Blauwe kaas is zout: zoet vangt dat op. Roquefort met Sauternes, Stilton met Port."], ["Zoete witte wijn", "Lichtzoet mousserend", "De wijn moet zoeter zijn dan het gerecht, anders smaakt hij zuur. Fruit past bij een zoete witte wijn."], ["Zoete witte wijn", "Lichtzoet mousserend", "De wijn moet zoeter zijn dan het gerecht. Algemene regel."], ["Port", "Lichtzoet mousserend", "Koffie en cacao: Port, de wijn is zoeter dan het dessert."], ["Lichtzoet mousserend", "Zoete witte wijn", "Ijs en pannenkoeken zijn zoet: een zoete wijn is nodig. Algemene regel."], ["Port", "Zacht fruitig rood", "Chocolade past bij Port, Banyuls of Maury. Rode wijn kan alleen bij donkere chocolade met weinig suiker."]];
+var KP_G = { "Boerenkool met rookworst": 0, "Erwtensoep met rookworst": 0, "Andijviestamppot met spekjes": 0, "Kapucijners met spek": 0, "Hutspot met klapstuk": 0, "Stevige soep (algemeen)": 0, "Zuurkool met worst": 1, "Porchetta": 2, "Speklapjes": 2, "Gehaktbal met jus": 2, "Gehaktbrood": 2, "Varkenswangetjes": 2, "Schnitzel": 3, "Kalfsentrecote": 4, "Asperges met ham en ei": 5, "Witlof met ham en kaas": 6, "Varkenshaas in champignonsaus": 7, "Vitello tonnato": 8, "Spareribs": 9, "Pulled pork": 9, "Kippendijen van de BBQ": 9, "Gemengde barbecue": 9, "Ham met honing en mosterd": 10, "Ossobuco": 11, "Italiaanse worstjes van de grill": 11, "Wildzwijnragù": 12, "Cassoulet": 13, "Gyros of souvlaki": 13, "Hachee": 14, "Draadjesvlees": 14, "Stoofvlees met bier": 14, "Stoofvlees (algemeen)": 14, "Rundvlees met rode wijnsaus": 14, "Boeuf bourguignon": 15, "Coq au vin": 15, "Biefstuk": 16, "Biefstuk met pepersaus": 16, "Entrecote of ribeye van de grill": 16, "Rosbief": 16, "Ossenhaas met jus": 16, "Bavette van de BBQ": 16, "Beef Wellington": 16, "Gegrild vlees (algemeen)": 16, "Hamburger": 17, "Chili con carne": 17, "Taco's of wraps": 17, "Burrito": 17, "Carpaccio": 18, "Steak tartare": 18, "Lamsbout of lamskotelet": 19, "Lamsrack": 19, "Lamsschenkel": 19, "Lamsstoof": 19, "Tajine of couscous met lam": 20, "Lamskofta": 20, "Wildstoof": 21, "Wildgerecht (algemeen)": 21, "Hertenbiefstuk": 22, "Parelhoen of fazant": 23, "Konijn in mosterdsaus": 24, "Kip uit de oven": 25, "Gevulde kip": 25, "Kip in roomsaus": 25, "Kip met citroen en olijven": 26, "Eendenconfit": 27, "Eendenborst met vruchtensaus": 27, "Peking eend": 28, "Gans of kalkoen (feestdagen)": 29, "Kalkoen met cranberry": 29, "Chicken tikka masala": 30, "Thaise curry": 31, "Roti met kip": 32, "Biryani": 32, "Dal of linzencurry": 32, "Bloemkoolcurry": 32, "Curry (algemeen)": 32, "Piri-piri kip": 32, "Pasta arrabbiata": 33, "Gamba's pil pil": 34, "Saté met pindasaus": 35, "Rundersaté": 35, "Kipsaté": 35, "Nasi of bami": 35, "Indonesische rijsttafel": 35, "Rendang": 36, "Roerbak (algemeen)": 37, "Roerbakschotel met sojasaus": 37, "Ramen of pho": 37, "Pad thai": 37, "Zalm teriyaki": 37, "Poke bowl": 37, "Dim sum": 38, "Sushi": 39, "Spaghetti bolognese": 40, "Lasagne": 40, "Pizza": 40, "Pasta puttanesca": 40, "Aubergine parmigiana": 40, "Pasta carbonara": 41, "Ravioli met roomsaus": 42, "Gnocchi met salie en boter": 42, "Pasta met truffel": 43, "Paddenstoelenrisotto": 43, "Risotto met pompoen": 44, "Pasta pesto": 45, "Pasta vongole": 45, "Pasta met zeevruchten": 45, "Pasta met garnalen": 45, "Paella": 46, "Frittata": 47, "Pompoensoep": 47, "Champignonsoep": 47, "Hartige taart (algemeen)": 47, "Quiche": 48, "Ratatouille": 49, "Tomatensoep": 50, "Lichte soep (algemeen)": 50, "Gevulde paprika": 51, "Shakshuka": 51, "Vegaburger": 52, "Salade met geitenkaas": 53, "Salade met noten en fruit": 53, "Salade als maaltijd": 53, "Falafel met hummus": 54, "Mezze": 54, "Gegrilde groenten": 54, "Borrelplank met worst en ham": 55, "Olijven en noten": 55, "Tapas": 55, "Chips en dips": 55, "Bruschetta of tapenade": 55, "Bitterballen en kaasblokjes": 56, "Hapjes van bladerdeeg": 56, "Gevulde champignons": 56, "Gourmet of steengrill": 57, "Vleesfondue": 57, "Uiensoep met kaas": 57, "Kaasfondue": 58, "Raclette": 58, "Oesters": 59, "Krab": 60, "Mosselen": 60, "Calamari": 61, "Garnalen in knoflookboter": 62, "Zeevruchtenschotel": 62, "Coquilles": 62, "Kreeft": 63, "Bisque of kreeftensoep": 63, "Hollandse nieuwe haring": 64, "Gerookte zalm": 65, "Gerookte makreel of paling": 66, "Zalm uit de oven": 67, "Tonijnsteak": 68, "Witvis in botersaus": 69, "Tong meunière": 69, "Zeebaars": 69, "Zeeduivel": 69, "Forel met amandelen": 69, "Vispannetje": 69, "Dorade": 70, "Fish & chips": 71, "Kibbeling met saus": 71, "Ceviche": 72, "Bouillabaisse of visstoofpot": 73, "Kaasplankje": 74, "Brie of camembert uit de oven": 75, "Geitenkaas": 76, "Oude kaas": 77, "Parmezaan": 78, "Blauwschimmelkaas": 79, "Appeltaart": 80, "Appelcrumble": 80, "Vruchtentaart": 80, "Verse fruitsalade": 80, "Cheesecake": 80, "Crème brûlée": 81, "Panna cotta": 81, "Tiramisu": 82, "Pannenkoeken": 83, "IJs of sorbet": 83, "Chocoladedessert": 84, "Chocolademousse": 84 };
+// rangschikking van flessen binnen een stijl: eigen veld 'eten', dan op of voorbij de top, dan eerdere etentjes met sterren, dan score
+var scoreVan = function (w) { var a = [dmGetal(w.score), dmGetal(w.parker), dmGetal(w.vivino) * 20].filter(function (x) { return !isNaN(x) && x > 0; }); return a.length ? Math.max.apply(null, a) : 0; };
+function leerMap() {
+    var m = {};
+    if (!kz.gerecht && !kz.eten.size)
+        return m;
+    var naam = kz.gerecht ? gdPlat(kz.gerecht) : '', kws = [];
+    kz.eten.forEach(function (h) { var e = KZ_ETEN.filter(function (x) { return x[0] === h; })[0]; if (e)
+        e[1].forEach(function (k) { return kws.push(k); }); });
+    logAlle().forEach(function (l) {
+        var s = parseInt(l.sterren) || 0, t = String(l.gerecht || '');
+        if (!s || !t || !l.wijnId)
+            return;
+        if ((naam && gdPlat(t).indexOf(naam) >= 0) || (kws.length && kzHit(t.toLowerCase(), kws)))
+            m[l.wijnId] = Math.max(-4, Math.min(4, (m[l.wijnId] || 0) + (s - 3)));
+    });
+    return m;
+}
+function flesCmp(leer) {
+    var eet = function (w) { return etenGenoemd(w).length ? 1 : 0; }, top = function (w) { var s = venster(w).st; return s === 'over' || s === 'laatste' || s === 'piek' ? 0 : s === 'bewaren' ? 2 : 1; };
+    return function (a, b) { return eet(b) - eet(a) || top(a) - top(b) || (leer[b.id] || 0) - (leer[a.id] || 0) || scoreVan(b) - scoreVan(a) || String(a.naam).localeCompare(String(b.naam)); };
+}
+function kpVoor() { var n = kz.gerecht; if (!n || KP_G[n] === undefined)
+    return null; var r = KP_GR[KP_G[n]]; return { st: [r[0], r[1]], reden: r[2] }; }
+// bij een zelf samengesteld gerecht (berekening) tellen de drie nieuwe stijlen mee als hun dichtstbijzijnde oude stijl
+var CALC_ALIAS = { 'Fino-sherry': 'Fris strak wit', 'Gerijpt rood': 'Stevig tanninerijk rood', 'Chardonnay zonder eik': 'Rond fruitig wit' };
+// ---- zelf samengesteld gerecht: basis per hoofdgroep (en bereiding), de saus past aan of beslist ----
+// Bronnen: Wine Spectator (dominant element is vaak de saus of bereiding), Wine Folly, Firstleaf (sauzen), What's Up Mag (saus gaat voor bij lichte eiwitten).
+// De volgorde bij meerdere sauzen en de keuze per combinatie is een eigen samenstelling.
+var SAMEN_BASIS = {
+    'Rood vlees': { s: ['Stevig tanninerijk rood', 'Kruidig vol rood'], r: 'Eiwit en vet in rood vlees maken tannine zachter, dus een stevige wijn past.',
+        'Gestoofd': [['Zacht fruitig rood', 'Kruidig vol rood'], 'Gestoofd rund vraagt een middelzware wijn met fruit: lang stoven maakt veel tannine hard.'],
+        'Rauw of gestoomd': [['Licht fris rood', 'Sappig Italiaans rood'], 'Rauw vlees is delicaat: licht, fris en weinig tannine.'] },
+    'Lam & wild': { s: ['Gerijpt rood', 'Kruidig vol rood'], r: 'Rioja en rijpe klassieke rode wijnen zijn de klassieke partners van lam en wild.',
+        'Gestoofd': [['Gerijpt rood', 'Stevig tanninerijk rood'], 'Gestoofd wild heeft veel smaak: rijpe klassieke rode wijnen passen goed.'] },
+    'Varken & kalf': { s: ['Zacht fruitig rood', 'Chardonnay zonder eik'], r: 'Gebraden varken past bij Merlot, mager kalf bij Chardonnay zonder veel eik. Algemene regel, geen eigen bron voor deze combinatie.' },
+    'Gevogelte': { s: ['Chardonnay zonder eik', 'Licht fris rood'], r: 'Kip past bij Chardonnay zonder veel eik, eend en kalkoen bij een lichte Pinot Noir.' },
+    'Vis': { s: ['Fris strak wit', 'Chardonnay zonder eik'], r: 'Vis vraagt frisheid en geen tannine; rijkere vis past bij Chardonnay zonder veel eik.',
+        'Gebakken': [['Fris strak wit', 'Mousserend droog'], 'Gebakken vis: frisheid en bubbels snijden door het vet.'],
+        'Gegrild': [['Chardonnay zonder eik', 'Fris strak wit'], 'Gegrilde vis heeft meer body: Chardonnay zonder veel eik past.'],
+        'Rauw of gestoomd': [['Fris strak wit', 'Mousserend droog'], 'Delicate vis: een frisse, mineralige wijn of bubbels.'],
+        'Gestoofd': [['Licht fris rood', 'Droge rosé'], 'Vis in een stoof: een lichte Pinot Noir zonder eik, niet te koud.'] },
+    'Schaaldieren': { s: ['Fris strak wit', 'Chardonnay zonder eik'], r: 'Schaaldieren: Sauvignon Blanc of Picpoul, of Chardonnay zonder eik bij boter.',
+        'Rauw of gestoomd': [['Chardonnay zonder eik', 'Mousserend droog'], 'Rauwe schelpdieren: Chablis, Muscadet of bubbels.'] },
+    'Pasta & rijst': { s: ['Rond fruitig wit', 'Sappig Italiaans rood'], r: 'Pasta zonder saus is neutraal: de saus beslist. Algemene regel, geen eigen bron voor deze combinatie.' },
+    'Vegetarisch': { s: ['Fris strak wit', 'Droge rosé'], r: 'Lichte, frisse gerechten: een frisse witte wijn of rosé. Algemene regel.' },
+    'Dessert': { s: ['Zoete witte wijn', 'Lichtzoet mousserend'], r: 'De wijn moet zoeter zijn dan het gerecht, anders smaakt hij zuur.', vast: 1 }
+};
+var SAUS_PRIO = ['Heet', 'Mild pittig', 'Zoet', 'Tomaat, citroen, mosterd', 'Room, boter, kokos', 'Gerookt', 'Soja, paddenstoel, kaas', 'Bittere groente', 'Jus'];
+var SAUS_REDEN = {
+    'Heet': 'Hitte wordt heter door tannine en alcohol. Een beetje zoet verzacht en weinig tannine houdt het zacht.',
+    'Mild pittig': 'Pittig vraagt weinig tannine, matige alcohol en een beetje zoet.',
+    'Zoet': 'Een zoete saus vraagt een wijn die minstens zo zoet is, anders smaakt hij dun en zuur.',
+    'Tomaat, citroen, mosterd': 'Tomaat, citroen en mosterd zijn zuur: de wijn heeft minstens evenveel zuur nodig, met weinig tannine.',
+    'Room, boter, kokos': 'Room en boter maken het gerecht rijk: Chardonnay zonder eik of bubbels brengen frisheid en structuur.',
+    'Soja, paddenstoel, kaas': 'Umami (soja, paddenstoel, kaas) maakt tannine hard: kies weinig tannine.',
+    'Bittere groente': 'Bitter op bitter is slecht: kies weinig tannine en frisse zuren.',
+    'Jus': 'Bij jus volgt de wijn het hoofdgerecht.'
+};
+function samenVoor() {
+    if (kz.gerecht)
+        return null;
+    var h = G_HOOFD.filter(function (x) { return kz.eten.has(x[0]); })[0];
+    if (!h)
+        return null;
+    var B = SAMEN_BASIS[h[0]];
+    if (!B)
+        return null;
+    var b = Array.from(kz.ber)[0] || '', bb = B[b];
+    var st = bb ? bb[0] : B.s, rd = bb ? bb[1] : B.r;
+    if (B.vast)
+        return { st: st, reden: rd + ' Zelf samengesteld: de wijn is gekozen op het soort gerecht.' };
+    var sauzen = SAUS_PRIO.filter(function (x) { return kz.saus.has(x); }), s = sauzen[0];
+    if (s === 'Gerookt')
+        return null;
+    if (s) {
+        var zwaar = h[0] === 'Rood vlees' || h[0] === 'Lam & wild', vis = h[0] === 'Vis' || h[0] === 'Schaaldieren', pj = h[0] === 'Gevogelte' || h[0] === 'Varken & kalf';
+        var n = null, tekst = SAUS_REDEN[s];
+        if (s === 'Jus') {
+            if (pj) {
+                n = ['Licht fris rood', st[0] === 'Licht fris rood' ? st[1] : st[0]];
+                tekst = 'Pinot Noir past bij pan- en jussauzen van gevogelte en varken.';
+            }
+        }
+        else if (s === 'Room, boter, kokos') {
+            if (zwaar) {
+                tekst = 'Room en boter maken het rijk. Bij rood vlees blijft een stevige rode wijn passen.';
+            }
+            else
+                n = ['Chardonnay zonder eik', 'Mousserend droog'];
+        }
+        else if (s === 'Tomaat, citroen, mosterd')
+            n = zwaar ? ['Sappig Italiaans rood', st[0]] : vis ? ['Fris strak wit', 'Rond fruitig wit'] : ['Sappig Italiaans rood', 'Fris strak wit'];
+        else if (s === 'Zoet')
+            n = zwaar ? ['Zacht fruitig rood', 'Lichtzoete Riesling'] : pj ? ['Lichtzoete Riesling', 'Licht fris rood'] : ['Lichtzoete Riesling', 'Halfdroge Chenin'];
+        else if (s === 'Mild pittig')
+            n = zwaar ? ['Zacht fruitig rood', 'Droge rosé'] : vis ? ['Lichtzoete Riesling', 'Droge rosé'] : ['Lichtzoete Riesling', 'Zacht fruitig rood'];
+        else if (s === 'Heet')
+            n = zwaar ? ['Zacht fruitig rood', 'Lichtzoete Riesling'] : ['Lichtzoete Riesling', 'Aromatisch wit'];
+        else if (s === 'Soja, paddenstoel, kaas')
+            n = zwaar ? ['Zacht fruitig rood', 'Licht fris rood'] : vis ? ['Chardonnay zonder eik', 'Rond fruitig wit'] : ['Licht fris rood', 'Chardonnay zonder eik'];
+        else if (s === 'Bittere groente')
+            n = zwaar ? ['Zacht fruitig rood', 'Licht fris rood'] : ['Fris strak wit', 'Grüner Veltliner'];
+        if (n) {
+            st = n;
+            rd = (zwaar && s !== 'Jus' ? 'De saus past de keuze aan. ' : 'De saus beslist. ') + tekst;
+        }
+        else
+            rd = tekst + ' ' + rd;
+        if (sauzen.length > 1)
+            rd += ' Bij meer sauzen telt de pittigste of zoetste het zwaarst (eigen inschatting).';
+    }
+    return { st: st, reden: rd };
+}
 function gerechtAdvies(flessen) {
-    var d = gerechtProfiel(), bij = {};
-    flessen.forEach(function (w) { var st = stijlVan(w); (bij[st] = bij[st] || []).push(w); });
-    Object.keys(bij).forEach(function (k) { return bij[k].sort(function (a, b) { return (etenGenoemd(b).length ? 1 : 0) - (etenGenoemd(a).length ? 1 : 0); }); });
+    var kp = kpVoor() || samenVoor(), d = gerechtProfiel(), bij = {}, leer = leerMap();
+    flessen.forEach(function (w) { var s0 = stijlVan(w), st = kp ? s0 : (CALC_ALIAS[s0] || s0); (bij[st] = bij[st] || []).push(w); });
+    Object.keys(bij).forEach(function (k) { return bij[k].sort(flesCmp(leer)); });
     var n = function (st) { return (bij[st[0]] || []).length; };
-    var c = STIJLEN.map(function (st, i) { return ({ st: st, i: i, p: stijlScore(st, d) }); }).filter(function (x) { return x.p !== null; }).sort(function (a, b) { return b.p - a.p || n(b.st) - n(a.st) || a.i - b.i; });
-    if (!c.length)
-        return { d: d, keuze: [] };
-    var top = c[0].p, keuze = [c[0]];
-    var ander = c.filter(function (x) { return x.st[1] !== c[0].st[1] && x.p >= top - 3 && x.p > 0; })[0];
-    if (ander)
-        keuze.push(ander);
-    c.forEach(function (x) { if (keuze.length < 3 && keuze.indexOf(x) < 0 && x.p >= top - 3 && x.p > 0)
-        keuze.push(x); });
-    if (!keuze.some(function (x) { return n(x.st); })) {
-        var k = c.filter(function (x) { return n(x.st) && x.p >= top - 4 && x.p > 0; })[0];
-        if (k)
-            keuze.push(k);
+    var c = STIJLEN.filter(function (x) { return kp || !CALC_ALIAS[x[0]]; }).map(function (st, i) { return ({ st: st, i: i, p: stijlScore(st, d) }); }).filter(function (x) { return x.p !== null; }).sort(function (a, b) { return b.p - a.p || n(b.st) - n(a.st) || a.i - b.i; });
+    var keuze, top;
+    if (kp) {
+        keuze = kp.st.map(function (nm, i) { return ({ st: STIJLEN.filter(function (x) { return x[0] === nm; })[0], p: 2 - i }); });
+        top = 2;
+        if (!keuze.some(function (x) { return n(x.st); })) {
+            var k = c.filter(function (x) { return n(x.st) && x.p > 0; })[0];
+            if (k)
+                keuze.push({ st: k.st, p: 0 });
+        }
+    }
+    else {
+        if (!c.length)
+            return { d: d, keuze: [] };
+        top = c[0].p;
+        keuze = [c[0]];
+        var ander = c.filter(function (x) { return x.st[1] !== c[0].st[1] && x.p >= top - 3 && x.p > 0; })[0];
+        if (ander)
+            keuze.push(ander);
+        c.forEach(function (x) { if (keuze.length < 3 && keuze.indexOf(x) < 0 && x.p >= top - 3 && x.p > 0)
+            keuze.push(x); });
+        if (!keuze.some(function (x) { return n(x.st); })) {
+            var k = c.filter(function (x) { return n(x.st) && x.p >= top - 4 && x.p > 0; })[0];
+            if (k)
+                keuze.push(k);
+        }
     }
     keuze.sort(function (a, b) { return b.p - a.p; });
-    return { d: d, keuze: keuze.map(function (x) { return ({ naam: x.st[0], vb: x.st[9], temp: x.st[10], best: x.p === top, flessen: bij[x.st[0]] || [] }); }) };
+    return { d: d, reden: kp ? kp.reden : '', keuze: keuze.map(function (x) { return ({ naam: x.st[0], vb: x.st[9], temp: x.st[10], best: x.p === top, flessen: bij[x.st[0]] || [], leer: leer, reden: kp ? kp.reden : '' }); }) };
 }
 // ---- kort advies, waarom, leren ----
 function gerechtKort(a) {
+    if (a.reden) {
+        var b = a.keuze.filter(function (x) { return x.best; }).map(function (x) { return x.naam; }), o = a.keuze.filter(function (x) { return !x.best; }).map(function (x) { return x.naam; });
+        return 'Eerste keus: ' + b.join(' of ') + (o.length ? '. Tweede keus: ' + o.join(' of ') : '') + '.';
+    }
     var d = a.d, m = [];
     if (!d.z && d.p === 2)
         m.push('een beetje zoet');
@@ -5718,8 +5863,10 @@ function waaromHTML(naam, d) {
 function flesWaarom(w, a, d) {
     var u = [], st = stijlVan(w), v = venster(w), gen = etenGenoemd(w), pl = stijlWaarom(st, d).plus;
     u.push((a.best ? 'Valt in de eerste keus: ' : 'Valt in een goed alternatief: ') + st + (w.wijnstijl === st ? ' (door jou gekozen)' : ' (ingeschat op druif en type)'));
-    if (pl.length)
+    if (pl.length && !a.reden)
         u.push(hoofdletter(pl.join(', ')));
+    if (a.leer && a.leer[w.id] > 0)
+        u.push('Bij een eerder etentje met een vergelijkbaar gerecht gaf je deze wijn een goede beoordeling');
     if (gen.length)
         u.push('Bij deze fles staat ' + gen.join(', ').toLowerCase() + ' als eetcombinatie');
     var dr = { laatste: 'Nu opdrinken', piek: 'Op dronk', nu: 'Venster onbekend', beter: 'Jong, kan al: wordt nog beter', over: 'Over datum: proef eerst', bewaren: 'Eigenlijk nog laten liggen' }[v.st];
@@ -5734,7 +5881,7 @@ function gerechtHTML(l) {
         return '<div class="leeg">Hier past geen stijl uit de lijst goed bij.</div>';
     var h = "<div class=\"gadv\"><p>".concat(esc(gerechtKort(a)), "</p>").concat(letop.length ? '<b>Let op</b><ul class="gul">' + letop.map(function (x) { return "<li>".concat(esc(x), "</li>"); }).join('') + '</ul>' : '', "</div>");
     var best = a.keuze.filter(function (x) { return x.best; });
-    h += tegel('t1', 'Beste keus', best.map(function (x) { return x.naam; }).join(' of '), a.keuze.map(function (x) { return "<div class=\"gstijl\"><small class=\"".concat(x.best ? 'best' : '', "\">").concat(x.best ? 'Beste keus' : 'Alternatief', "</small><h3>").concat(esc(x.naam), "</h3><div>").concat(esc(x.vb), " \u00B7 ").concat(x.temp, "</div></div>").concat(waaromHTML(x.naam, d)); }).join(''));
+    h += tegel('t1', 'Beste keus', best.map(function (x) { return x.naam; }).join(' of '), a.keuze.map(function (x) { return "<div class=\"gstijl\"><small class=\"".concat(x.best ? 'best' : '', "\">").concat(x.best ? 'Beste keus' : 'Alternatief', "</small><h3>").concat(esc(x.naam), "</h3><div>").concat(esc(x.vb), " \u00B7 ").concat(x.temp, "</div></div>").concat(a.reden ? '' : waaromHTML(x.naam, d)); }).join('') + (a.reden ? "<details class=\"gwhy\"><summary>Waarom deze keuze?</summary><div class=\"gw\">".concat(esc(a.reden), "</div></details>") : ''));
     var fl = a.keuze.reduce(function (r, x) { return r.concat(x.flessen.map(function (w) { return ({ w: w, x: x }); })); }, []);
     var top = fl[0];
     var k = '';
@@ -5789,6 +5936,9 @@ var LEER_STIJL = {
     'Mousserend droog': ['Chardonnay, Pinot Noir, Macabeo. Champagne, Crémant, Cava, Franciacorta.', 'Aperitief, gefrituurd, zoute hapjes, schaaldieren.'],
     'Fris strak wit': ['Sauvignon Blanc (Sancerre, Marlborough), Albariño (Rías Baixas), Muscadet, Chablis, Verdejo (Rueda), droge Riesling.', 'Vis, schaaldieren, geitenkaas, citroen.'],
     'Grüner Veltliner': ['Weinviertel, Kamptal, Wachau.', 'Groente, schnitzel, kruidige gerechten.'],
+    'Fino-sherry': ['Fino en Manzanilla (Jerez, Sanlúcar). Droog, zilt en nootachtig; goed gekoeld.', 'Olijven, noten, ham, tapas, gefrituurde vis.'],
+    'Chardonnay zonder eik': ['Chablis, Mâcon, Chardonnay zonder of met weinig hout.', 'Oesters, vis in boter of room, kip in roomsaus, romige pasta.'],
+    'Gerijpt rood': ['Rioja reserva en gran reserva, rijpe Bordeaux, Barolo, Chianti riserva.', 'Lam, wild, oude kaas, eenvoudig bereid vlees.'],
     'Rond fruitig wit': ['Pinot Gris (Elzas), droge Chenin (Loire, Zuid-Afrika), Viognier en witte Rhône-blends.', 'Gevogelte, romige saus, mild gekruid.'],
     'Vol houtgerijpt wit': ['Chardonnay (Meursault, Californië, Australië), witte Rioja op vat.', 'Boter- en roomsaus, geroosterde kip, kreeft.'],
     'Lichtzoete Riesling': ['Mosel Kabinett of feinherb.', 'Pittig, Aziatisch, zoetzuur.'],
@@ -5803,7 +5953,7 @@ var LEER_STIJL = {
     'Stevig tanninerijk rood': ['Cabernet Sauvignon (Bordeaux, Napa), Nebbiolo (Barolo), Tannat (Madiran).', 'Rood vlees, lam, harde kaas.'],
     'Lichtzoet mousserend': ['Moscato d’Asti (Piemonte).', 'Fruitdessert, lichte taart.'],
     'Zoete witte wijn': ['Sauternes, Tokaji Aszú, Riesling Auslese en zoeter.', 'Dessert, blauwe kaas, foie gras.'],
-    'Port': ['Douro (Portugal).', 'Chocolade, noten, blauwe kaas.']
+    'Port': ['Douro (Portugal), ook Banyuls en Maury (Zuid-Frankrijk).', 'Chocolade, noten, blauwe kaas.']
 };
 function openLeer() {
     var el = $('#ls'), aan = gerechtAan(), d = aan ? gerechtProfiel() : null;
@@ -7298,6 +7448,57 @@ function oudHTML() {
     return '<div class="klein" style="margin:0 0 8px">Deze oude labels (Dagelijks, Weekend, Cadeau) tellen niet meer mee. Ze zijn nog niet verwijderd, zodat je ze rustig kunt nalopen. Cadeau vind je nu als aparte tegel bij Kelder (wijnen met 1 fles). Tik op Verwijder als je het label niet meer nodig hebt, of op de wijn om te bekijken.</div>'
         + (l.length ? l.map(function (w) { return "<div class=\"crij\" data-id=\"".concat(esc(w.id), "\"><b>").concat(esc(w.naam)).concat(w.jaar ? ' ' + esc(w.jaar) : '', "</b><div class=\"cm2\">Nu: ").concat(esc(w.drinkmoment), "</div><div class=\"cmis\">Oud: ").concat(esc(dmOud(w).join(', ')), " <button type=\"button\" class=\"knop sec dmv\" data-dmv=\"").concat(esc(w.id), "\" style=\"min-height:36px;margin-left:8px\">Verwijder</button></div></div>"); }).join('') : '<p class="klein">Geen oude labels meer.</p>');
 }
+// ---- Controle: wijnstijl per wijn ----
+var stOpen = function (w) { return !STIJLEN.some(function (x) { return x[0] === w.wijnstijl; }); };
+var stTwijfel = function (w) { var t = w.type; if (t === 'Bubbels' || t === 'Dessert' || t === 'Rosé' || /fino|manzanilla|port/i.test(String(w.naam)))
+    return false; var k = t === 'Rood' ? 'r' : 'w', eerst = String(w.druiven || '').split(/[,\/+&]/)[0]; return !(druifVind(eerst, k) || druifVind(w.druiven, k) || druifVind(w.naam, k, true)); };
+var ctlStAlles = false;
+function stZet(w, val, melding) {
+    return __awaiter(this, void 0, void 0, function () {
+        var oud, e_26;
+        return __generator(this, function (_a) {
+            switch (_a.label) {
+                case 0:
+                    oud = w.wijnstijl || '';
+                    w.wijnstijl = val;
+                    _a.label = 1;
+                case 1:
+                    _a.trys.push([1, 3, , 4]);
+                    return [4 /*yield*/, api({ action: 'save', wijn: { id: w.id, wijnstijl: val } })];
+                case 2:
+                    _a.sent();
+                    LS.set('wijn_cache', JSON.stringify(wines));
+                    if (melding)
+                        toast(melding, 3000, { label: 'Ongedaan', fn: function () { return stZet(w, oud); } });
+                    return [3 /*break*/, 4];
+                case 3:
+                    e_26 = _a.sent();
+                    w.wijnstijl = oud;
+                    toast('Niet opgeslagen: ' + e_26.message, 6000);
+                    return [3 /*break*/, 4];
+                case 4:
+                    if (document.querySelector('#ov.open [data-ct]'))
+                        showControle();
+                    return [2 /*return*/];
+            }
+        });
+    });
+}
+function stijlHTML() {
+    var alle = dmWijnen(), open = alle.filter(stOpen), twijfel = open.filter(stTwijfel), zeker = open.length - twijfel.length;
+    var rij = (ctlStAlles ? alle : open).slice().sort(function (a, b) { return (stTwijfel(b) ? 1 : 0) - (stTwijfel(a) ? 1 : 0) || String(a.naam).localeCompare(String(b.naam)); });
+    var kaart = function (w) {
+        var auto = stijlAuto(w), huidig = stOpen(w) ? '' : w.wijnstijl, tw = stOpen(w) && stTwijfel(w);
+        return "<div class=\"crij stw\" data-id=\"".concat(esc(w.id), "\"><b>").concat(esc(w.naam)).concat(w.jaar ? ' ' + esc(w.jaar) : '', "</b><div class=\"cm2\">").concat(esc([w.type, w.druiven, w.body].filter(Boolean).join(' · ')), "</div>")
+            + "<div class=\"stv\">".concat(huidig ? 'Gekozen: <b>' + esc(huidig) + '</b>' : 'Voorstel: <b>' + (esc(auto) || 'geen') + '</b>' + (tw ? ' <span class="elt">twijfel: druif niet herkend</span>' : ''), "</div>")
+            + "<select class=\"stsel\" data-stz=\"".concat(esc(w.id), "\" aria-label=\"Wijnstijl\"><option value=\"\">Automatisch").concat(auto ? ' (' + esc(auto) + ')' : '', "</option>").concat(STIJLEN.map(function (x) { return "<option ".concat(w.wijnstijl === x[0] ? 'selected' : '', ">").concat(esc(x[0]), "</option>"); }).join(''), "</select>")
+            + (stOpen(w) && auto ? "<button type=\"button\" class=\"knop sec s\" data-stn=\"".concat(esc(w.id), "\">Neem voorstel over</button>") : '') + '</div>';
+    };
+    return "<div class=\"klein\" style=\"margin:0 0 8px\">De wijnstijl bepaalt bij welk gerecht een fles wordt voorgesteld. Nu schat de app de stijl uit druif, type en jaargang. Hier bevestig of wijzig je dat per wijn. Wat je kiest wordt in je Sheet bewaard. Een rode wijn van 10 jaar of ouder (of een gran reserva) krijgt als voorstel Gerijpt rood.</div>"
+        + "<div class=\"cvr\"><span>".concat(open.length, " wijnen nog niet bevestigd \u00B7 ").concat(twijfel.length, " met twijfel</span><button type=\"button\" id=\"stAlles\">").concat(ctlStAlles ? 'Alleen onbevestigd' : 'Toon alle wijnen', "</button></div>")
+        + (zeker ? "<button type=\"button\" class=\"knop sec\" id=\"stNeem\" style=\"margin:0 0 10px\">Alle zekere voorstellen overnemen (".concat(zeker, " wijnen)</button>") : '')
+        + (rij.length ? rij.map(kaart).join('') : '<p class="klein">Alle wijnen zijn bevestigd.</p>');
+}
 // ===================== CONTROLE =====================
 var CTL_VELDEN = [['producent', 'Producent'], ['jaar', 'Jaargang'], ['type', 'Type'], ['land', 'Land'], ['regio', 'Regio'], ['druiven', 'Druiven'], ['alcohol', 'Alcohol'], ['smaak', 'Smaak'], ['body', 'Body'], ['eten', 'Past bij'], ['serveertemp', 'Serveertemp.'], ['decanteren', 'Decanteren'], ['drinkvanaf', 'Drinkvenster'], ['vak', 'Vak'], ['vivino', 'Vivino'], ['parker', 'Parker'], ['score', 'Eigen score'], ['fotoId', 'Foto']];
 var ctlTab = 'zoek', ctlVeld = '', ctlLeeg = false, ctlInst = false, ctlOud = false, ctlDmAlles = false;
@@ -7380,7 +7581,7 @@ function eetHTML() {
 // alleen een leeg veld vullen; ongedaan maken zet het weer leeg
 function zetZoetheid(w, z) {
     return __awaiter(this, void 0, void 0, function () {
-        var oud, ververs, e_26;
+        var oud, ververs, e_27;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -7400,26 +7601,26 @@ function zetZoetheid(w, z) {
                         toast(w.naam + ': ' + z.toLowerCase(), 4000, { label: 'Ongedaan', fn: function () { return zetZoetheid(w, oud); } });
                     return [3 /*break*/, 4];
                 case 3:
-                    e_26 = _a.sent();
+                    e_27 = _a.sent();
                     w.zoetheid = oud;
                     ververs();
-                    toast('Niet opgeslagen: ' + e_26.message, 6000);
+                    toast('Niet opgeslagen: ' + e_27.message, 6000);
                     return [3 /*break*/, 4];
                 case 4: return [2 /*return*/];
             }
         });
     });
 }
-var ovCtl = function () { return (ctlTab === 'eet' || ctlTab === 'dm') && !!document.querySelector('#ov.open [data-ct]'); };
+var ovCtl = function () { return (ctlTab === 'eet' || ctlTab === 'dm' || ctlTab === 'stijl') && !!document.querySelector('#ov.open [data-ct]'); };
 function ctlTelling() {
     var sk = ctlSkip(), l = ctlWijnen();
-    return { zoek: l.filter(function (w) { return !zoekStatus(w).datum && sk[w.id] !== LK_PV; }).length, mis: l.filter(function (w) { return ontbreekt(w).length; }).length, eet: eetLijst().length, dm: dmWijnen().filter(function (w) { return dmOpen(w) || dmZeker(w); }).length, oud: dmWijnen().filter(function (w) { return dmOud(w).length; }).length };
+    return { zoek: l.filter(function (w) { return !zoekStatus(w).datum && sk[w.id] !== LK_PV; }).length, mis: l.filter(function (w) { return ontbreekt(w).length; }).length, eet: eetLijst().length, dm: dmWijnen().filter(function (w) { return dmOpen(w) || dmZeker(w); }).length, stijl: dmWijnen().filter(stOpen).length, oud: dmWijnen().filter(function (w) { return dmOud(w).length; }).length };
 }
 function showControle() {
     var _this = this;
     var t = ctlTelling(), l = ctlWijnen();
-    var h = "<div class=\"cseg\"><button type=\"button\" data-ct=\"zoek\" class=\"".concat(ctlTab === 'zoek' ? 'on' : '', "\">Opzoeken (").concat(t.zoek, ")</button><button type=\"button\" data-ct=\"mis\" class=\"").concat(ctlTab === 'mis' ? 'on' : '', "\">Ontbrekend (").concat(t.mis, ")</button><button type=\"button\" data-ct=\"eet\" class=\"").concat(ctlTab === 'eet' ? 'on' : '', "\">Bij eten (").concat(t.eet, ")</button><button type=\"button\" data-ct=\"dm\" class=\"").concat(ctlTab === 'dm' ? 'on' : '', "\">Indelen (").concat(t.dm, ")</button>").concat(t.oud ? "<button type=\"button\" data-ct=\"oud\" class=\"".concat(ctlTab === 'oud' ? 'on' : '', "\">Oud (").concat(t.oud, ")</button>") : '', "</div>");
-    if (ctlTab !== 'eet' && ctlTab !== 'dm' && ctlTab !== 'oud')
+    var h = "<div class=\"cseg cc\"><button type=\"button\" data-ct=\"zoek\" class=\"".concat(ctlTab === 'zoek' ? 'on' : '', "\">Opzoeken (").concat(t.zoek, ")</button><button type=\"button\" data-ct=\"mis\" class=\"").concat(ctlTab === 'mis' ? 'on' : '', "\">Ontbrekend (").concat(t.mis, ")</button><button type=\"button\" data-ct=\"eet\" class=\"").concat(ctlTab === 'eet' ? 'on' : '', "\">Bij eten (").concat(t.eet, ")</button><button type=\"button\" data-ct=\"dm\" class=\"").concat(ctlTab === 'dm' ? 'on' : '', "\">Indelen (").concat(t.dm, ")</button><button type=\"button\" data-ct=\"stijl\" class=\"").concat(ctlTab === 'stijl' ? 'on' : '', "\">Stijl (").concat(t.stijl, ")</button>").concat(t.oud ? "<button type=\"button\" data-ct=\"oud\" class=\"".concat(ctlTab === 'oud' ? 'on' : '', "\">Oud (").concat(t.oud, ")</button>") : '', "</div>");
+    if (ctlTab !== 'eet' && ctlTab !== 'dm' && ctlTab !== 'oud' && ctlTab !== 'stijl')
         h += "<div class=\"cvr\"><span>".concat(ctlLeeg ? 'Inclusief lege flessen' : 'Alleen wijnen met voorraad', " \u00B7 plus Elders en Wenslijst (basisvelden)</span><button type=\"button\" id=\"ctLeeg\">").concat(ctlLeeg ? 'Verberg lege' : 'Toon ook lege', "</button></div>");
     if (ctlTab === 'zoek') {
         var sk_1 = ctlSkip();
@@ -7435,6 +7636,9 @@ function showControle() {
     }
     else if (ctlTab === 'dm') {
         h += dmHTML();
+    }
+    else if (ctlTab === 'stijl') {
+        h += stijlHTML();
     }
     else if (ctlTab === 'oud') {
         h += oudHTML();
@@ -7463,14 +7667,64 @@ function showControle() {
     o.querySelectorAll('.aKop').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); kopieerPrompt(wines.find(function (x) { return x.id === b.getAttribute('data-id'); })); }; });
     o.querySelectorAll('[data-dm]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var w = wines.find(function (x) { return x.id === b.getAttribute('data-dm'); }); if (w)
         dmWissel(w, b.getAttribute('data-k')); }; });
+    o.querySelectorAll('[data-stz]').forEach(function (s) { s.onclick = function (e) { return e.stopPropagation(); }; s.onchange = function () { var w = wines.find(function (x) { return x.id === s.getAttribute('data-stz'); }); if (w)
+        stZet(w, s.value, s.value ? 'Wijnstijl bij ' + w.naam + ': ' + s.value : 'Wijnstijl bij ' + w.naam + ': automatisch'); }; });
+    o.querySelectorAll('[data-stn]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var w = wines.find(function (x) { return x.id === b.getAttribute('data-stn'); }); if (w)
+        stZet(w, stijlAuto(w), 'Wijnstijl bij ' + w.naam + ': ' + stijlAuto(w)); }; });
+    var sa = $('#stAlles');
+    if (sa)
+        sa.onclick = function () { ctlStAlles = !ctlStAlles; showControle(); };
+    var sn = $('#stNeem');
+    if (sn)
+        sn.onclick = function () { return __awaiter(_this, void 0, void 0, function () {
+            var l, l_1, l_1_1, w, e_28_1;
+            var e_28, _a;
+            return __generator(this, function (_b) {
+                switch (_b.label) {
+                    case 0:
+                        l = dmWijnen().filter(function (w) { return stOpen(w) && !stTwijfel(w) && stijlAuto(w); });
+                        if (!l.length || !confirm(l.length + ' wijnen: het voorstel overnemen als wijnstijl? Je kunt ze daarna per wijn aanpassen.'))
+                            return [2 /*return*/];
+                        _b.label = 1;
+                    case 1:
+                        _b.trys.push([1, 6, 7, 8]);
+                        l_1 = __values(l), l_1_1 = l_1.next();
+                        _b.label = 2;
+                    case 2:
+                        if (!!l_1_1.done) return [3 /*break*/, 5];
+                        w = l_1_1.value;
+                        return [4 /*yield*/, stZet(w, stijlAuto(w))];
+                    case 3:
+                        _b.sent();
+                        _b.label = 4;
+                    case 4:
+                        l_1_1 = l_1.next();
+                        return [3 /*break*/, 2];
+                    case 5: return [3 /*break*/, 8];
+                    case 6:
+                        e_28_1 = _b.sent();
+                        e_28 = { error: e_28_1 };
+                        return [3 /*break*/, 8];
+                    case 7:
+                        try {
+                            if (l_1_1 && !l_1_1.done && (_a = l_1.return)) _a.call(l_1);
+                        }
+                        finally { if (e_28) throw e_28.error; }
+                        return [7 /*endfinally*/];
+                    case 8:
+                        toast(l.length + ' wijnen bevestigd', 3000);
+                        return [2 /*return*/];
+                }
+            });
+        }); };
     var da = $('#dmAlles');
     if (da)
         da.onclick = function () { ctlDmAlles = !ctlDmAlles; showControle(); };
     var dn = $('#dmNeem');
     if (dn)
         dn.onclick = function () { return __awaiter(_this, void 0, void 0, function () {
-            var l, _loop_7, l_1, l_1_1, w, e_27_1;
-            var e_27, _a;
+            var l, _loop_7, l_2, l_2_1, w, e_29_1;
+            var e_29, _a;
             return __generator(this, function (_b) {
                 switch (_b.label) {
                     case 0:
@@ -7493,28 +7747,28 @@ function showControle() {
                         _b.label = 1;
                     case 1:
                         _b.trys.push([1, 6, 7, 8]);
-                        l_1 = __values(l), l_1_1 = l_1.next();
+                        l_2 = __values(l), l_2_1 = l_2.next();
                         _b.label = 2;
                     case 2:
-                        if (!!l_1_1.done) return [3 /*break*/, 5];
-                        w = l_1_1.value;
+                        if (!!l_2_1.done) return [3 /*break*/, 5];
+                        w = l_2_1.value;
                         return [5 /*yield**/, _loop_7(w)];
                     case 3:
                         _b.sent();
                         _b.label = 4;
                     case 4:
-                        l_1_1 = l_1.next();
+                        l_2_1 = l_2.next();
                         return [3 /*break*/, 2];
                     case 5: return [3 /*break*/, 8];
                     case 6:
-                        e_27_1 = _b.sent();
-                        e_27 = { error: e_27_1 };
+                        e_29_1 = _b.sent();
+                        e_29 = { error: e_29_1 };
                         return [3 /*break*/, 8];
                     case 7:
                         try {
-                            if (l_1_1 && !l_1_1.done && (_a = l_1.return)) _a.call(l_1);
+                            if (l_2_1 && !l_2_1.done && (_a = l_2.return)) _a.call(l_2);
                         }
-                        finally { if (e_27) throw e_27.error; }
+                        finally { if (e_29) throw e_29.error; }
                         return [7 /*endfinally*/];
                     case 8:
                         toast(l.length + ' wijnen ingedeeld', 3000);
@@ -7667,7 +7921,7 @@ function bindDetail(root, w) {
     r('#bProef').onclick = function () { return openLog(w); };
     r('#bMand').onclick = function () { var aan = mandWissel(w.id); r('#bMand').innerHTML = mandIco(aan); r('#bMand').classList.toggle('on', aan); toast(aan ? 'In het mandje voor vanavond' : 'Uit het mandje', 2500); };
     var wissel = function () { return __awaiter(_this, void 0, void 0, function () {
-        var prev, nu, j, gbd, bt, e_28;
+        var prev, nu, j, gbd, bt, e_30;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -7692,10 +7946,10 @@ function bindDetail(root, w) {
                     toast(nu ? 'In de grabbelton gezet' : 'Terug in de kelder', 5000, { label: 'Ongedaan', fn: wissel });
                     return [3 /*break*/, 4];
                 case 3:
-                    e_28 = _a.sent();
+                    e_30 = _a.sent();
                     w.grabbelton = prev;
                     teken();
-                    toast('Niet opgeslagen: ' + e_28.message, 6000);
+                    toast('Niet opgeslagen: ' + e_30.message, 6000);
                     return [3 /*break*/, 4];
                 case 4: return [2 /*return*/];
             }
@@ -7707,7 +7961,7 @@ function bindDetail(root, w) {
     r('#bPrint').onclick = function () { return printLabel(w); };
     r('#bInfo').onclick = function () { return printLabel(w, 'info'); };
     r('#bDel').onclick = function () { return __awaiter(_this, void 0, void 0, function () {
-        var e_29;
+        var e_31;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -7731,8 +7985,8 @@ function bindDetail(root, w) {
                         back();
                     return [3 /*break*/, 4];
                 case 3:
-                    e_29 = _a.sent();
-                    toast('Mislukt: ' + e_29.message, 4500);
+                    e_31 = _a.sent();
+                    toast('Mislukt: ' + e_31.message, 4500);
                     return [3 /*break*/, 4];
                 case 4: return [2 /*return*/];
             }
@@ -8318,7 +8572,7 @@ document.addEventListener('input', function (e) { if (e.target.id === 'xq') {
 } });
 function verwijderWijn(w) {
     return __awaiter(this, void 0, void 0, function () {
-        var p, e_30;
+        var p, e_32;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -8340,8 +8594,8 @@ function verwijderWijn(w) {
                         back();
                     return [3 /*break*/, 3];
                 case 2:
-                    e_30 = _a.sent();
-                    toast('Mislukt: ' + e_30.message, 4500);
+                    e_32 = _a.sent();
+                    toast('Mislukt: ' + e_32.message, 4500);
                     return [3 /*break*/, 3];
                 case 3: return [2 /*return*/];
             }
@@ -8446,7 +8700,7 @@ function elderLogVan(w) {
 }
 function bewaarLog(l) {
     return __awaiter(this, void 0, void 0, function () {
-        var j, e_31;
+        var j, e_33;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -8463,8 +8717,8 @@ function bewaarLog(l) {
                     tekenLog();
                     return [3 /*break*/, 4];
                 case 3:
-                    e_31 = _a.sent();
-                    toast('Proefregel niet in het logboek gezet: ' + e_31.message, 6000);
+                    e_33 = _a.sent();
+                    toast('Proefregel niet in het logboek gezet: ' + e_33.message, 6000);
                     return [3 /*break*/, 4];
                 case 4: return [2 /*return*/];
             }
@@ -8473,7 +8727,7 @@ function bewaarLog(l) {
 }
 function zetStatus(w, st, extra) {
     return __awaiter(this, void 0, void 0, function () {
-        var prevS, prevA, prevV, prevW, prevP, e_32;
+        var prevS, prevA, prevV, prevW, prevP, e_34;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -8500,14 +8754,14 @@ function zetStatus(w, st, extra) {
                     LS.set('wijn_cache', JSON.stringify(wines));
                     return [2 /*return*/, true];
                 case 3:
-                    e_32 = _a.sent();
+                    e_34 = _a.sent();
                     w.status = prevS;
                     w.aantal = prevA;
                     w.vak = prevV;
                     w.wens = prevW;
                     w.prijs = prevP;
                     teken();
-                    toast('Niet opgeslagen: ' + e_32.message + (/Onbekende actie/.test(e_32.message) ? ' (werk Code.gs bij)' : ''), 6000);
+                    toast('Niet opgeslagen: ' + e_34.message + (/Onbekende actie/.test(e_34.message) ? ' (werk Code.gs bij)' : ''), 6000);
                     return [2 /*return*/, false];
                 case 4: return [2 /*return*/];
             }
@@ -8602,8 +8856,8 @@ function bindHist(root, w) {
 }
 function naarHistorieAlles() {
     return __awaiter(this, void 0, void 0, function () {
-        var l, ok, l_2, l_2_1, w, e_33_1;
-        var e_33, _a;
+        var l, ok, l_3, l_3_1, w, e_35_1;
+        var e_35, _a;
         return __generator(this, function (_b) {
             switch (_b.label) {
                 case 0:
@@ -8616,11 +8870,11 @@ function naarHistorieAlles() {
                     _b.label = 1;
                 case 1:
                     _b.trys.push([1, 6, 7, 8]);
-                    l_2 = __values(l), l_2_1 = l_2.next();
+                    l_3 = __values(l), l_3_1 = l_3.next();
                     _b.label = 2;
                 case 2:
-                    if (!!l_2_1.done) return [3 /*break*/, 5];
-                    w = l_2_1.value;
+                    if (!!l_3_1.done) return [3 /*break*/, 5];
+                    w = l_3_1.value;
                     return [4 /*yield*/, zetStatus(w, 'historie')];
                 case 3:
                     if (_b.sent())
@@ -8629,18 +8883,18 @@ function naarHistorieAlles() {
                         return [3 /*break*/, 5];
                     _b.label = 4;
                 case 4:
-                    l_2_1 = l_2.next();
+                    l_3_1 = l_3.next();
                     return [3 /*break*/, 2];
                 case 5: return [3 /*break*/, 8];
                 case 6:
-                    e_33_1 = _b.sent();
-                    e_33 = { error: e_33_1 };
+                    e_35_1 = _b.sent();
+                    e_35 = { error: e_35_1 };
                     return [3 /*break*/, 8];
                 case 7:
                     try {
-                        if (l_2_1 && !l_2_1.done && (_a = l_2.return)) _a.call(l_2);
+                        if (l_3_1 && !l_3_1.done && (_a = l_3.return)) _a.call(l_3);
                     }
-                    finally { if (e_33) throw e_33.error; }
+                    finally { if (e_35) throw e_35.error; }
                     return [7 /*endfinally*/];
                 case 8:
                     toast(ok + ' naar de historie gezet' + (ok < l.length ? ' (gestopt door een fout)' : ''), 5000);
@@ -8833,7 +9087,7 @@ function showForm(w, md) {
         return null;
     } };
     $('#bNaarClaude').onclick = function () { return __awaiter(_this, void 0, void 0, function () {
-        var p, f, e_34, e_35;
+        var p, f, e_36, e_37;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -8849,8 +9103,8 @@ function showForm(w, md) {
                     return [2 /*return*/];
                 case 3: return [3 /*break*/, 5];
                 case 4:
-                    e_34 = _a.sent();
-                    if (e_34 && e_34.name === 'AbortError')
+                    e_36 = _a.sent();
+                    if (e_36 && e_36.name === 'AbortError')
                         return [2 /*return*/];
                     return [3 /*break*/, 5];
                 case 5:
@@ -8861,7 +9115,7 @@ function showForm(w, md) {
                     toast(fotoData ? 'Vraag gekopieerd. Plak hem in Claude en voeg de foto toe.' : 'Vraag gekopieerd. Plak hem in Claude (met foto van het etiket).', 5000);
                     return [3 /*break*/, 8];
                 case 7:
-                    e_35 = _a.sent();
+                    e_37 = _a.sent();
                     $('#plakJson').value = p;
                     toast('Kopieer de tekst uit het vak');
                     return [2 /*return*/];
@@ -8872,7 +9126,7 @@ function showForm(w, md) {
         });
     }); };
     $('#bKopie').onclick = function () { return __awaiter(_this, void 0, void 0, function () {
-        var p, e_36;
+        var p, e_38;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -8889,7 +9143,7 @@ function showForm(w, md) {
                         toast('Zoekopdracht gekopieerd. Plak hem in Claude, het liefst met een foto van het etiket.', 4500);
                     return [3 /*break*/, 4];
                 case 3:
-                    e_36 = _a.sent();
+                    e_38 = _a.sent();
                     $('#plakJson').value = p;
                     toast('Kopieer de tekst uit het vak');
                     return [3 /*break*/, 4];
@@ -8930,7 +9184,7 @@ function showForm(w, md) {
         zi.textContent = m ? 'Laatst opgezocht op ' + m[1] + ' met zoekopdracht van ' + m[2] + (m[2] < LK_PV ? ' (er is een nieuwere versie).' : ' (actueel).') : m2 ? 'Laatst opgezocht op ' + m2[1] + ' met een oudere zoekopdracht.' : 'Nog niet met Claude opgezocht.';
     }
     $('#bPlakVul').onclick = function () { return __awaiter(_this, void 0, void 0, function () {
-        var t, e_37, d;
+        var t, e_39, d;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -8943,7 +9197,7 @@ function showForm(w, md) {
                     t = _a.sent();
                     return [3 /*break*/, 4];
                 case 3:
-                    e_37 = _a.sent();
+                    e_39 = _a.sent();
                     return [3 /*break*/, 4];
                 case 4:
                     if (t && t.indexOf('{') >= 0) {
@@ -9165,7 +9419,7 @@ function showForm(w, md) {
         R.querySelector('#lkRows').appendChild(row);
     };
     $('#bSave').onclick = function () { return __awaiter(_this, void 0, void 0, function () {
-        var x, sn, d, open0, btn, sl_1, dub_1, wat, plus0, y_1, lgDub, j, i0, id_2, e_38, n0, plus, id_3, e_39, j_1, i, id_4, kwijt, e_40;
+        var x, sn, d, open0, btn, sl_1, dub_1, wat, plus0, y_1, lgDub, j, i0, id_2, e_40, n0, plus, id_3, e_41, j_1, i, id_4, kwijt, e_42;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -9257,8 +9511,8 @@ function showForm(w, md) {
                     }
                     return [3 /*break*/, 4];
                 case 3:
-                    e_38 = _a.sent();
-                    toast('Mislukt: ' + e_38.message, 5000);
+                    e_40 = _a.sent();
+                    toast('Mislukt: ' + e_40.message, 5000);
                     btn.disabled = false;
                     btn.textContent = 'Wijn toevoegen';
                     return [3 /*break*/, 4];
@@ -9294,8 +9548,8 @@ function showForm(w, md) {
                     }
                     return [3 /*break*/, 10];
                 case 9:
-                    e_39 = _a.sent();
-                    toast('Mislukt: ' + e_39.message, 5000);
+                    e_41 = _a.sent();
+                    toast('Mislukt: ' + e_41.message, 5000);
                     btn.disabled = false;
                     btn.textContent = 'Wijn toevoegen';
                     return [3 /*break*/, 10];
@@ -9350,8 +9604,8 @@ function showForm(w, md) {
                     }
                     return [3 /*break*/, 16];
                 case 15:
-                    e_40 = _a.sent();
-                    toast('Mislukt: ' + e_40.message, 5000);
+                    e_42 = _a.sent();
+                    toast('Mislukt: ' + e_42.message, 5000);
                     btn.disabled = false;
                     btn.textContent = nieuw && !mode ? 'Wijn toevoegen' : 'Opslaan';
                     return [3 /*break*/, 16];
@@ -9666,7 +9920,7 @@ function prefZet(paren) {
 }
 function prefSync() {
     return __awaiter(this, void 0, void 0, function () {
-        var j_2, o_1, nieuw_2, eerst, e_41;
+        var j_2, o_1, nieuw_2, eerst, e_43;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -9695,7 +9949,7 @@ function prefSync() {
                         tekenPlat();
                     return [3 /*break*/, 4];
                 case 3:
-                    e_41 = _a.sent();
+                    e_43 = _a.sent();
                     prefInfo = 'fout';
                     return [3 /*break*/, 4];
                 case 4: return [2 /*return*/];
@@ -10228,7 +10482,7 @@ function wbRaster(html, draai) {
 }
 function wbPdfBewaar() {
     return __awaiter(this, void 0, void 0, function () {
-        var b, t0, p1, p2, j, e_42;
+        var b, t0, p1, p2, j, e_44;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -10255,8 +10509,8 @@ function wbPdfBewaar() {
                     toast('PDF opgeslagen in Drive-map "' + (j.map || 'Wijnapp backup') + '": ' + (j.bestand || ''), 6000);
                     return [3 /*break*/, 7];
                 case 5:
-                    e_42 = _a.sent();
-                    toast('PDF bewaren lukt niet: ' + e_42.message + '. Kies Printen en dan Bewaar als PDF.', 7000);
+                    e_44 = _a.sent();
+                    toast('PDF bewaren lukt niet: ' + e_44.message + '. Kies Printen en dan Bewaar als PDF.', 7000);
                     return [3 /*break*/, 7];
                 case 6:
                     b.disabled = false;
