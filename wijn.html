@@ -10,9 +10,9 @@
 <meta name="theme-color" content="#6b1d2a">
 <link rel="apple-touch-icon" href="wijn-icon.png">
 <style>
-:root{--fs:1.25;--fst:1.05;--brand:#7d2237;--accent:#7d2237;--bg:#f7f2ed;--card:#fffdfb;--text:#241b1c;--muted:#5c4f51;--line:#e4d9d1;--soft:#f0e7e0;
+:root{--fs:1.25;--fst:1.05;--brand:#7d2237;--accent:#7d2237;--klik:#7d2237;--klikbg:#f3e6e8;--klikrand:#c9a1a8;--bg:#f7f2ed;--card:#fffdfb;--text:#241b1c;--muted:#5c4f51;--line:#e4d9d1;--soft:#f0e7e0;
 --ok:#1f6b3f;--okbg:#dff3e6;--warn:#9a5200;--warnbg:#ffecd1;--bad:#c4161c;--badbg:#fcdcdb;--info:#1c5d99;--infobg:#dcebfb;--idle:#5b5870;--idlebg:#ebe8f1;--tabh:68px}
-html[data-t=dark]{color-scheme:dark;--brand:#a3283f;--accent:#e8b9ab;--bg:#1b1517;--card:#261e20;--text:#f3ebe6;--muted:#cdbfbb;--line:#3a2f31;--soft:#2e2426;
+html[data-t=dark]{color-scheme:dark;--brand:#a3283f;--accent:#e8b9ab;--klik:#e8b9ab;--klikbg:#33282a;--klikrand:#6b4a4f;--bg:#1b1517;--card:#261e20;--text:#f3ebe6;--muted:#cdbfbb;--line:#3a2f31;--soft:#2e2426;
 --ok:#7bd69d;--okbg:#16301f;--warn:#ffb866;--warnbg:#3a2a12;--bad:#ff7d76;--badbg:#45201f;--info:#8cc2f5;--infobg:#172a3d;--idle:#bdb8d6;--idlebg:#27242f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-text-size-adjust:100%}
@@ -707,6 +707,17 @@ h2.mnk{margin:2px 0 10px;font-size:calc(26px*var(--fs))}
 @media (max-width:340px){.kmt{width:calc(100% - 8px)}.kzt .kmt{width:calc(50% - 8px)}}
 .gwhy{margin:10px 0 2px;border-top:1px solid var(--line)}.gwhy summary{padding:11px 2px;min-height:44px;box-sizing:border-box;font-weight:600;font-size:calc(15px*var(--fs));color:var(--brand);cursor:pointer}.gwhy .gw{padding:0 2px 10px}
 .stw .stv{margin:4px 0 6px}.stw .stv b{display:inline}.cseg.cc{-webkit-flex-wrap:wrap;flex-wrap:wrap}.cseg.cc button{-webkit-flex:1 1 32%;flex:1 1 32%;border-radius:0}.stw .stsel{display:block;width:100%;min-height:44px;margin:0 0 8px;font-size:calc(16px*var(--fs))}
+/* aanklikbare tekst: tegel of pilknop met leesbare kleur (donker 9,3 en licht 9,6 contrast) */
+.gadv>b,.mngk,.det .schenk b,.gstijl small.best{color:var(--klik)}
+.gwhy{border-top:0;margin:12px 0 2px}
+.gwhy summary,.mnrest summary,.lrs>summary{position:relative;display:block;list-style:none;min-height:48px;line-height:1.3;padding:12px 52px 12px 14px;border:1px solid var(--klikrand);border-radius:12px;background:var(--klikbg);color:var(--klik);font-weight:700;cursor:pointer;box-sizing:border-box}
+.gwhy summary::-webkit-details-marker,.mnrest summary::-webkit-details-marker,.lrs>summary::-webkit-details-marker{display:none}
+.gwhy summary::after,.mnrest summary::after,.lrs>summary::after{content:"\25BE";position:absolute;right:12px;top:50%;margin-top:-13px;width:26px;height:26px;line-height:26px;text-align:center;border-radius:13px;background:var(--klik);color:var(--card);font-size:16px}
+.gwhy[open]>summary::after,.mnrest[open]>summary::after,.lrs[open]>summary::after{content:"\25B4"}
+.mnrest,.lrs{margin-top:10px}
+button.kzm2,button.gknop,.mnga button,.glink{border:1.5px solid var(--klik);border-radius:22px;background:transparent;color:var(--klik);font-weight:700;text-decoration:none;padding:0 16px;min-height:40px}
+button.gmeer{width:100%;min-height:46px;margin-top:8px;border:1px solid var(--klikrand);border-radius:12px;background:var(--klikbg);color:var(--klik);font-weight:700}
+.mnterug{display:inline-block;min-height:40px;margin:2px 0 8px;padding:0 16px 0 12px;border:1px solid var(--klikrand);border-radius:22px;background:var(--klikbg);color:var(--klik);font-weight:700}
 /* BEGIN-OUD */
 .nogap .top>*+*{margin-left:10px}
 .nogap .top>i:first-child,.nogap .top>svg:first-child{margin-right:10px}
@@ -963,7 +974,7 @@ h2.mnk{margin:2px 0 10px;font-size:calc(26px*var(--fs))}
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
       <p class="klein" id="s_md" style="margin-top:16px"></p>
-      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 16-12 07:00</p>
+      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 16-12 08:00</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
