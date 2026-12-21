@@ -729,6 +729,19 @@ button.kkt.on{background:var(--brand);border-color:var(--brand);color:#fff}butto
 .kirk{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}.kirk b{-webkit-flex:none;flex:none;margin-right:6px}
 .kirk input.kiN{-webkit-flex:1;flex:1;min-width:0;box-sizing:border-box;margin:0}
 .kir select{width:100%;box-sizing:border-box;margin:6px 0 0}
+#dmpop{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9000;background:rgba(0,0,0,.55);-webkit-overflow-scrolling:touch}
+#dmpop .dpk{position:absolute;left:0;right:0;top:0;bottom:0;max-width:560px;margin:0 auto;background:var(--bg);color:var(--text);display:block}
+#dmpop .dph{position:absolute;left:0;right:0;top:0;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line);height:110px;box-sizing:border-box;overflow:hidden}
+#dmpop .dph b{display:block;font-size:calc(15px*var(--fs));line-height:1.2;max-height:2.4em;overflow:hidden}#dmpop .dph small{color:var(--muted);font-size:calc(12px*var(--fs))}
+#dmpop .dpt{position:absolute;left:12px;bottom:6px;font-size:calc(12px*var(--fs));color:var(--muted);text-align:right}
+#dmpop .dpb2{position:absolute;left:0;right:0;top:110px;bottom:66px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#dmpop .dpf{position:absolute;left:0;right:0;bottom:0;height:66px;box-sizing:border-box;padding:8px;background:var(--card);border-top:1px solid var(--line);display:-webkit-flex;display:flex}
+#dmpop .dpf button{margin:0 4px;min-height:48px;padding:0 4px;font-size:calc(14px*var(--fs))}#dmpop .dpf #dpStop{-webkit-flex:1;flex:1}#dmpop .dpf #dpVor{width:52px}#dmpop .dpf #dpVol{-webkit-flex:2;flex:2}
+#dmpop .dpd{padding:8px 12px;font-size:calc(13px*var(--fs))}#dmpop .dpd summary{color:var(--accent);cursor:pointer}#dmpop .dpd div{margin-top:4px}
+#dmpop .dpr{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;padding:7px 12px;border-top:1px solid var(--line);font-size:calc(15px*var(--fs))}
+#dmpop .dpb{min-width:58px;height:40px;margin-left:6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font-size:calc(14px*var(--fs));font-weight:600}
+#dmpop .dpb.j{background:#7b1e2b;border-color:#7b1e2b;color:#fff}#dmpop .dpb.z{background:#e8b9bf;border-color:#e8b9bf;color:#7b1e2b}#dmpop .dpb.n{background:var(--line);border-color:var(--line)}
+#dmpop .dpq,#dmpop .dpz{font-size:calc(11px*var(--fs));border-radius:6px;padding:1px 7px;margin-left:6px}#dmpop .dpq{background:#f6c453;color:#5a4300}#dmpop .dpz{background:#e8b9bf;color:#7b1e2b}
 /* BEGIN-OUD */
 .nogap .top>*+*{margin-left:10px}
 .nogap .top>i:first-child,.nogap .top>svg:first-child{margin-right:10px}
@@ -985,7 +998,7 @@ button.kkt.on{background:var(--brand);border-color:var(--brand);color:#fff}butto
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
       <p class="klein" id="s_md" style="margin-top:16px"></p>
-      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 19-12 16:00</p>
+      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 21-12 16:00</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -7592,8 +7605,23 @@ function dmVoorstel(w) {
     return r;
 }
 var dmWijnen = function () { return act().filter(function (w) { return w.aantal > 0; }); };
-var dmOpen = function (w) { var s = dmSet(w), v = dmVoorstel(w); return DM_ALLE.some(function (k) { return !s[k] && v[k] === '?'; }); };
-var dmZeker = function (w) { var s = dmSet(w), v = dmVoorstel(w); return DM_ALLE.some(function (k) { return !s[k] && v[k] === 'Z'; }); };
+// Nee-keuzes per wijn (gedeeld via prefSync): {wijnId:[drinkmomenten]}. Een moment met Nee is geen vraagteken of voorstel meer.
+var dmNeeAlle = function () { try {
+    var o = JSON.parse(kaartTekst('dmnee') || '{}');
+    return o && typeof o === 'object' ? o : {};
+}
+catch (e) {
+    return {};
+} };
+var dmNeeVan = function (w) { return dmNeeAlle()[w.id] || []; };
+function dmNeeZet(w, lijst) { var o = dmNeeAlle(); if (lijst.length)
+    o[w.id] = lijst;
+else
+    delete o[w.id]; prefZet([['kaart:dmnee', JSON.stringify(o)]]); }
+var dmV = function (w) { var v = dmVoorstel(w), n = dmNeeVan(w); n.forEach(function (k) { if (v[k])
+    v[k] = ''; }); return v; };
+var dmOpen = function (w) { var s = dmSet(w), v = dmV(w); return DM_ALLE.some(function (k) { return !s[k] && v[k] === '?'; }); };
+var dmZeker = function (w) { var s = dmSet(w), v = dmV(w); return DM_ALLE.some(function (k) { return !s[k] && v[k] === 'Z'; }); };
 function dmZet(w, tokens, melding) {
     return __awaiter(this, void 0, void 0, function () {
         var oud, nw, e_25;
@@ -7628,20 +7656,24 @@ function dmZet(w, tokens, melding) {
 function dmWissel(w, k) {
     var raw = dmRaw(w), aan = !!dmSet(w)[k];
     var rest = raw.filter(function (t) { return dmNorm(t) !== k; });
+    if (!aan && dmNeeVan(w).indexOf(k) >= 0)
+        dmNeeZet(w, dmNeeVan(w).filter(function (x) { return x !== k; }));
     return dmZet(w, aan ? rest : rest.concat([k]), (aan ? 'Uit: ' : 'Aan: ') + k + ' bij ' + w.naam);
 }
+var dmLijst = [], dmPop = { ids: [], i: 0 };
 function dmHTML() {
-    var l = dmWijnen().map(function (w) { return ({ w: w, s: dmSet(w), v: dmVoorstel(w) }); });
+    var l = dmWijnen().map(function (w) { return ({ w: w, s: dmSet(w), v: dmV(w) }); });
     var rij = ctlDmAlles ? l : l.filter(function (x) { return DM_ALLE.some(function (k) { return !x.s[k] && x.v[k]; }); });
     var open = l.filter(function (x) { return dmOpen(x.w); }).length, zeker = l.filter(function (x) { return dmZeker(x.w); }).length;
     rij.sort(function (a, b) { return (dmOpen(b.w) ? 1 : 0) - (dmOpen(a.w) ? 1 : 0) || String(a.w.naam).localeCompare(String(b.w.naam)); });
+    dmLijst = rij.map(function (x) { return x.w.id; });
     var cel = function (x, k) { var on = x.s[k], v = x.v[k]; return "<td><button type=\"button\" class=\"dmc ".concat(on ? 'on' : v === 'Z' ? 'z' : v === '?' ? 'q' : '', "\" data-dm=\"").concat(esc(x.w.id), "\" data-k=\"").concat(esc(k), "\" aria-label=\"").concat(esc(k), "\">").concat(on ? '✓' : v === 'Z' ? '✓' : v === '?' ? '?' : '', "</button></td>"); };
     var kop = function (k) { return "<th>".concat(esc(k.replace('Bijzonder diner', 'Bijz. diner').replace('Speciaal genieten', 'Speciaal')), "</th>"); };
-    return "<div class=\"klein\" style=\"margin:0 0 8px\">Tik een vakje om aan of uit te zetten. <b>Donkerrood</b> = gekozen. <b>Lichtrood \u2713</b> = zeker voorstel (staat in je gegevens). <b>Geel ?</b> = twijfel, jij beslist. Wat al ingesteld is blijft staan.</div>"
+    return "<div class=\"klein\" style=\"margin:0 0 8px\">Tik een vakje om aan of uit te zetten, of tik op een wijnnaam om de wijn te zien en per drinkmoment Ja of Nee te kiezen. <b>Donkerrood</b> = gekozen. <b>Lichtrood \u2713</b> = zeker voorstel (staat in je gegevens). <b>Geel ?</b> = twijfel, jij beslist. Wat al ingesteld is blijft staan.</div>"
         + "<div class=\"cvr\"><span>".concat(open, " wijnen met twijfel \u00B7 ").concat(zeker, " met zeker voorstel</span><button type=\"button\" id=\"dmAlles\">").concat(ctlDmAlles ? 'Alleen voorstellen' : 'Toon alle wijnen', "</button></div>")
         + (zeker ? "<button type=\"button\" class=\"knop sec\" id=\"dmNeem\" style=\"margin:0 0 10px\">Alle zekere voorstellen overnemen (".concat(zeker, " wijnen)</button>") : '')
         + (rij.length ? "<div class=\"dmw\"><table class=\"dmt\"><tr><th rowspan=\"2\" class=\"dmn\">Wijn</th><th colspan=\"5\" class=\"dmg1\">Drinkmoment</th><th colspan=\"3\" class=\"dmg2\">Met of zonder eten</th></tr><tr>".concat(DM_ALLE.map(kop).join(''), "</tr>")
-            + rij.map(function (x) { return "<tr><td class=\"dmn\"><b>".concat(esc(x.w.naam)).concat(x.w.jaar ? ' ' + esc(x.w.jaar) : '', "</b><small>").concat(esc([x.w.type, x.w.body].filter(Boolean).join(' · '))).concat(x.v.mis.length ? ' · mist ' + esc(x.v.mis.join(' en ')) : '', "</small></td>").concat(DM_ALLE.map(function (k) { return cel(x, k); }).join(''), "</tr>"); }).join('') + '</table></div>'
+            + rij.map(function (x) { return "<tr><td class=\"dmn\" data-dmw=\"".concat(esc(x.w.id), "\"><b>").concat(esc(x.w.naam)).concat(x.w.jaar ? ' ' + esc(x.w.jaar) : '', "</b><small>").concat(esc([x.w.type, x.w.body].filter(Boolean).join(' · '))).concat(x.v.mis.length ? ' · mist ' + esc(x.v.mis.join(' en ')) : '', "</small></td>").concat(DM_ALLE.map(function (k) { return cel(x, k); }).join(''), "</tr>"); }).join('') + '</table></div>'
             : '<p class="klein">Alle voorstellen zijn verwerkt.</p>')
         + "<p class=\"klein\" style=\"margin:10px 0 0\">Wijnen waar <b>eetadvies</b> of <b>scores</b> (eigen score op 100, Vivino, Parker) ontbreken staan onder Opzoeken en Ontbrekend. Zodra die er zijn wordt het voorstel scherper. Zonder score krijgt een wijn nooit een zeker vinkje bij Speciaal genieten of Bijzonder diner.</p>";
 }
@@ -7867,6 +7899,7 @@ function showControle() {
     o.scrollTop = sc;
     o.querySelectorAll('[data-ct]').forEach(function (b) { b.onclick = function () { ctlTab = b.getAttribute('data-ct'); showControle(); }; });
     o.querySelectorAll('.aKop').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); kopieerPrompt(wines.find(function (x) { return x.id === b.getAttribute('data-id'); })); }; });
+    o.querySelectorAll('[data-dmw]').forEach(function (td) { td.onclick = function () { return dmPopOpen(td.getAttribute('data-dmw')); }; });
     o.querySelectorAll('[data-dm]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var w = wines.find(function (x) { return x.id === b.getAttribute('data-dm'); }); if (w)
         dmWissel(w, b.getAttribute('data-k')); }; });
     o.querySelectorAll('[data-stz]').forEach(function (s) { s.onclick = function (e) { return e.stopPropagation(); }; s.onchange = function () { var w = wines.find(function (x) { return x.id === s.getAttribute('data-stz'); }); if (w)
@@ -7938,7 +7971,7 @@ function showControle() {
                             return __generator(this, function (_c) {
                                 switch (_c.label) {
                                     case 0:
-                                        s = dmSet(w), v = dmVoorstel(w), nieuw = DM_ALLE.filter(function (k) { return !s[k] && v[k] === 'Z'; });
+                                        s = dmSet(w), v = dmV(w), nieuw = DM_ALLE.filter(function (k) { return !s[k] && v[k] === 'Z'; });
                                         return [4 /*yield*/, dmZet(w, dmRaw(w).concat(nieuw))];
                                     case 1:
                                         _c.sent();
@@ -8001,6 +8034,100 @@ function showControle() {
     o.querySelectorAll('.crij').forEach(function (r) { r.onclick = function () { var w = wines.find(function (x) { return x.id === r.getAttribute('data-id'); }); if (w)
         toonForm(w); }; });
 }
+// ---- Indelen per wijn: kaart met wijninfo en Ja/Nee per drinkmoment ----
+function dmPopOpen(id) { dmPop = { ids: dmLijst.length ? dmLijst.slice() : [id], i: 0 }; var i = dmPop.ids.indexOf(id); dmPop.i = i >= 0 ? i : 0; if (i < 0)
+    dmPop.ids = [id]; dmPopTeken(); }
+function dmPopSluit() { var p = document.getElementById('dmpop'); if (p)
+    p.parentNode.removeChild(p); }
+function dmPopTeken() {
+    var w = wines.find(function (x) { return x.id === dmPop.ids[dmPop.i]; });
+    if (!w) {
+        dmPopSluit();
+        return;
+    }
+    var s = dmSet(w), v = dmV(w), nee = dmNeeVan(w), dv = venster(w);
+    var feit = [['Kleur', w.type], ['Druiven', w.druiven], ['Body', w.body], ['Zoetheid', w.zoetheid], ['Alcohol', w.alcohol ? w.alcohol + ' %' : ''], ['Smaak', w.smaak], ['Eetadvies', w.eten], ['Drinkvenster', dv && dv.tekst ? dv.tekst : ''], ['Herkomst', [w.producent, w.regio, w.land].filter(Boolean).join(' · ')], ['Scores', [w.score && 'eigen ' + w.score, w.vivino && 'Vivino ' + w.vivino, w.parker && 'Parker ' + w.parker].filter(Boolean).join(' · ')], ['Flessen', w.aantal]].filter(function (x) { return x[1] !== '' && x[1] != null; });
+    var open = DM_ALLE.filter(function (k) { return !s[k] && v[k] === '?'; }).length;
+    var rij = DM_ALLE.map(function (k) {
+        var aan = !!s[k], isN = !aan && nee.indexOf(k) >= 0, tag = !aan && v[k] === '?' ? '<span class="dpq">twijfel</span>' : !aan && v[k] === 'Z' ? '<span class="dpz">voorstel</span>' : '';
+        return "<div class=\"dpr\"><span>".concat(esc(k)).concat(tag, "</span><span><button type=\"button\" data-pk=\"").concat(esc(k), "\" data-pv=\"j\" class=\"dpb ").concat(aan ? 'j' : v[k] === 'Z' ? 'z' : '', "\">Ja</button><button type=\"button\" data-pk=\"").concat(esc(k), "\" data-pv=\"n\" class=\"dpb ").concat(isN ? 'n' : '', "\">Nee</button></span></div>");
+    }).join('');
+    var p = document.getElementById('dmpop');
+    if (!p) {
+        p = document.createElement('div');
+        p.id = 'dmpop';
+        document.body.appendChild(p);
+    }
+    var sy = p.querySelector('.dpb2') ? p.querySelector('.dpb2').scrollTop : 0;
+    p.innerHTML = "<div class=\"dpk\"><div class=\"dph\"><div><b>".concat(esc(w.naam)).concat(w.jaar ? ' ' + esc(w.jaar) : '', "</b><small>").concat(esc([w.type, w.body].filter(Boolean).join(' · ')), "</small></div><span class=\"dpt\">").concat(dmPop.i + 1, " van ").concat(dmPop.ids.length).concat(open ? ' · ' + open + ' open' : '', "</span></div>")
+        + "<div class=\"dpb2\"><details class=\"dpd\"><summary>Alle details van deze wijn</summary>".concat(feit.map(function (f) { return "<div><b>".concat(esc(f[0]), "</b> ").concat(esc(f[1]), "</div>"); }).join(''), "<button type=\"button\" class=\"knop sec s\" id=\"dpDet\" style=\"margin-top:8px\">Open alle gegevens</button></details>").concat(rij, "<div style=\"padding:10px 12px\"><button type=\"button\" class=\"knop sec\" id=\"dpRest\" style=\"width:100%\">Alle ? op nee zetten</button></div></div>")
+        + "<div class=\"dpf\"><button type=\"button\" class=\"knop sec\" id=\"dpStop\">Stoppen</button><button type=\"button\" class=\"knop sec\" id=\"dpVor\" aria-label=\"Vorige wijn\">\u2039</button><button type=\"button\" class=\"knop\" id=\"dpVol\">".concat(dmPop.i < dmPop.ids.length - 1 ? 'Volgende ›' : 'Klaar', "</button></div></div>");
+    var nb = p.querySelector('.dpb2');
+    if (nb)
+        nb.scrollTop = sy;
+}
+document.addEventListener('click', function (e) {
+    var p = document.getElementById('dmpop');
+    if (!p || !p.contains(e.target))
+        return;
+    var w = wines.find(function (x) { return x.id === dmPop.ids[dmPop.i]; });
+    if (!w)
+        return;
+    var b = e.target.closest('button');
+    if (!b)
+        return;
+    if (b.getAttribute('data-pk')) {
+        var k_2 = b.getAttribute('data-pk'), aan = !!dmSet(w)[k_2], ja = b.getAttribute('data-pv') === 'j';
+        if (ja) {
+            if (!aan)
+                dmWissel(w, k_2);
+        }
+        else {
+            dmNeeZet(w, dmNeeVan(w).filter(function (x) { return x !== k_2; }).concat([k_2]));
+            if (aan)
+                dmWissel(w, k_2);
+            else if (document.querySelector('#ov.open [data-ct]'))
+                showControle();
+        }
+        dmPopTeken();
+        return;
+    }
+    if (b.id === 'dpRest') {
+        var s_1 = dmSet(w), v_1 = dmV(w), n_1 = dmNeeVan(w).slice();
+        DM_ALLE.forEach(function (k) { if (!s_1[k] && v_1[k] === '?' && n_1.indexOf(k) < 0)
+            n_1.push(k); });
+        dmNeeZet(w, n_1);
+        if (document.querySelector('#ov.open [data-ct]'))
+            showControle();
+        dmPopTeken();
+        return;
+    }
+    if (b.id === 'dpStop') {
+        dmPopSluit();
+        return;
+    }
+    if (b.id === 'dpVor') {
+        if (dmPop.i > 0) {
+            dmPop.i--;
+            dmPopTeken();
+        }
+        return;
+    }
+    if (b.id === 'dpVol') {
+        if (dmPop.i < dmPop.ids.length - 1) {
+            dmPop.i++;
+            dmPopTeken();
+        }
+        else
+            dmPopSluit();
+        return;
+    }
+    if (b.id === 'dpDet') {
+        dmPopSluit();
+        toonDetail(w.id);
+        return;
+    }
+});
 function ctlKnop() {
     var t0 = ctlTelling(), ca = $('#cAl'), cs = $('#bCtlS');
     if (ca) {
@@ -9593,9 +9720,9 @@ function showForm(w, md) {
                 return;
             if (act === 'rep') {
                 var nu2 = proefSplits(proefLees($('#fProfielIn')).proef);
-                var tags_1 = nu2.tags.slice(), eigen_1 = nu2.eigen, n_1 = 0;
+                var tags_1 = nu2.tags.slice(), eigen_1 = nu2.eigen, n_2 = 0;
                 row.querySelectorAll('.chip.on').forEach(function (b) {
-                    n_1++;
+                    n_2++;
                     if (b.getAttribute('data-eigen')) {
                         eigen_1 = [eigen_1, overig].filter(Boolean).join(', ');
                         return;
@@ -9605,7 +9732,7 @@ function showForm(w, md) {
                         tags_1 = tags_1.filter(function (o) { return kop(o) !== kop(t); });
                     tags_1.push(t);
                 });
-                if (n_1) {
+                if (n_2) {
                     var type = val('type');
                     if (eigen_1)
                         tags_1.push(PV_EIGEN + eigen_1);
@@ -10102,9 +10229,9 @@ function prefAlle() {
     var o = lsObj('wijn_pref');
     // eerder alleen op dit toestel bewaard: telt als oudste, overschrijft dus niets wat al gedeeld is
     if (!LS.get('wijn_pref')) {
-        var n_2 = lsObj('wijn_ass_norm'), s_1 = lsObj('wijn_smaak');
-        Object.keys(n_2).forEach(function (k) { o['norm:' + k] = { v: n_2[k], t: 1 }; });
-        Object.keys(s_1).forEach(function (k) { (s_1[k] || []).forEach(function (v) { o['smaak:' + k + ':' + v] = { v: 1, t: 1 }; }); });
+        var n_3 = lsObj('wijn_ass_norm'), s_2 = lsObj('wijn_smaak');
+        Object.keys(n_3).forEach(function (k) { o['norm:' + k] = { v: n_3[k], t: 1 }; });
+        Object.keys(s_2).forEach(function (k) { (s_2[k] || []).forEach(function (v) { o['smaak:' + k + ':' + v] = { v: 1, t: 1 }; }); });
     }
     // welkomsttekst en likeurregels die nog alleen op dit toestel staan: als oudste meesturen
     var wb = lsObj('wijn_wb');
@@ -11000,15 +11127,15 @@ function openKaasinleg() {
         }
         if (e.target.closest('#kiKz')) {
             var nieuw = KAAS6.filter(function (k) { return kz.kaas.has(k.id); }).map(function (k) { return ({ g: k.id, n: '' }); }).concat(kz.eigen.on && kz.eigen.g ? [{ g: kz.eigen.g, n: (kz.eigen.n || '').trim() }] : []);
-            var n_3 = 0;
+            var n_4 = 0;
             nieuw.forEach(function (x) { if (rijen.length < KI_MAX && !rijen.some(function (r) { return r.g === x.g && (r.n || '').trim() === x.n; })) {
                 var lab_2 = x.n || kiGroep(x).kort, f = mw.filter(function (y) { return y.kaas && y.t === lab_2; })[0];
                 rijen.push({ g: x.g, n: x.n, w: f ? f.w.id : '' });
-                n_3++;
+                n_4++;
             } });
             bewaar();
             teken();
-            toast(n_3 ? n_3 + (n_3 === 1 ? ' kaas overgenomen' : ' kazen overgenomen') : 'In Kiezen zijn geen (nieuwe) kazen aangetikt', 3000);
+            toast(n_4 ? n_4 + (n_4 === 1 ? ' kaas overgenomen' : ' kazen overgenomen') : 'In Kiezen zijn geen (nieuwe) kazen aangetikt', 3000);
             return;
         }
         if (e.target.closest('#kiPrint')) {
