@@ -1007,7 +1007,7 @@ a.fnrij{display:block;text-decoration:none;color:inherit}a.fnrij b{display:block
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
       <p class="klein" id="s_md" style="margin-top:16px"></p>
-      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 22-12 20:00</p>
+      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 22-12 21:00</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -11084,8 +11084,8 @@ function wbPdfBewaar() {
                     b = $('#wbPdf');
                     if (!b || b.disabled)
                         return [2 /*return*/];
-                    if (wbOut.et && gsVer < 10) {
-                        toast('Plak eerst de nieuwe Code_wijn.gs (versie 10) in je Apps Script; daarna kan dit.', 7000);
+                    if (gsVer < 11) {
+                        toast('Plak eerst de nieuwe Code_wijn.gs (versie 11) in je Apps Script; daarna kan dit.', 7000);
                         return [2 /*return*/];
                     }
                     t0 = b.textContent;
