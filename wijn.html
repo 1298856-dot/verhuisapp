@@ -429,7 +429,7 @@ svg.i{stroke-width:1.8}
 #tabs .add .plus svg.i{width:26px;height:26px;stroke-width:2.2}
 .knop.ik svg.i{stroke-width:1.9}
 #wbpv{display:none;position:fixed;left:0;right:0;top:0;bottom:0;z-index:70;padding:calc(env(safe-area-inset-top) + 8px) 0 110px;-webkit-box-sizing:border-box;box-sizing:border-box;background:#3a3335;overflow:auto;-webkit-overflow-scrolling:touch}#wbpv.open{display:block}.wbbar{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#2a2325}.wbbar .knop{margin:0 8px 0 0;flex:1;min-height:44px;font-size:calc(15px*var(--fs));padding:0 6px;white-space:nowrap}.wbnoot{color:#e8dcd4;font-size:calc(14px*var(--fs));text-align:center;padding:8px 14px}.wbsh{padding:6px 0 4px}
-@media print{html.wbprint,html.wbprint body{background:#fff!important;margin:0;padding:0}#printArea.pw .wbs{background:transparent!important}#printArea.pw{display:block;width:auto;height:auto;overflow:visible;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}#printArea.pw .wbp{position:relative;overflow:hidden;width:1122px;height:792px;page-break-after:always;break-after:page}#printArea.pw .wbp:last-child{page-break-after:auto;break-after:auto}#printArea.pw .wbp.st{display:block;font-size:0;line-height:0;width:210mm;height:296mm;overflow:hidden;page-break-inside:avoid;break-inside:avoid}#printArea.pw .wbp.st img{display:block;width:210mm;height:296mm}#printArea.pw .wbp.st:last-child{page-break-after:avoid;break-after:avoid}}
+@media print{html.wbprint,html.wbprint body{background:#fff!important;margin:0;padding:0}#printArea.pw .wbs{background:transparent!important}#printArea.pw{display:block;width:auto;height:auto;overflow:visible;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}#printArea.pw .wbp{position:relative;overflow:hidden;width:1122px;height:792px;page-break-after:always;break-after:page}#printArea.pw .wbp:last-child{page-break-after:auto;break-after:auto}#printArea.pw .wbp.st{display:block;width:793px;height:1118px;overflow:hidden;page-break-inside:avoid;break-inside:avoid}#printArea.pw .wbp.st:last-child{page-break-after:avoid;break-after:avoid}}
 
 /* smaaklijst */
 .weg{display:none !important}
@@ -1007,7 +1007,7 @@ a.fnrij{display:block;text-decoration:none;color:inherit}a.fnrij b{display:block
       <p class="klein" id="s_linktip" hidden>Stuur deze link naar je ander apparaat (mail, Berichten, Notities) en tik daar op de link. De app stelt zichzelf dan in.</p>
       </details>
       <p class="klein" id="s_md" style="margin-top:16px"></p>
-      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 22-12 15:30</p>
+      <p class="klein" id="s_ver" style="margin-top:4px">Versie: 22-12 18:00</p>
       <p class="klein" id="s_err"></p>
       <p class="klein" style="margin-top:16px">Alle gegevens staan in je Google Sheet (tabblad “Wijnen”). Download als Excel via Bestand → Downloaden → Microsoft Excel.</p>
     </div></section>
@@ -3888,77 +3888,66 @@ function etGefilterd() {
         (!etF.q.trim() || zoekHit({ t: [nlDat(m.datum), m.datum, etWaar(m), m.gel, m.namen.join(' '), m.wijnen.map(function (w) { return [w.naam, w.jaar, w.gerecht, etGang(w), w.notitie].join(' '); }).join(' ')].join(' ') }, etF.q, ['t'])); });
 }
 var etProducent = function (id) { return (wines.filter(function (w) { return w.id === id; })[0] || {}).producent || ''; };
-// ===== Etentje op A4 staand: menu links, wijnen rechts, schrijfruimte per gang =====
-var ET_W = 794, ET_H = 1123, ET_ML = 80, ET_MR = 30, ET_MT = 34, ET_MB = 34;
+// ===== Etentje als menukaart op A4 staand (zoals de wijnkaart als blad geprint): menu links, wijnen rechts, schrijfruimte per gang =====
+var ET_W = 793, ET_H = 1118, ET_PAD = [42, 40, 34, 70], ET_MENU = 330;
 var ET_KLEUR = { Rood: '#8b1e33', Wit: '#d9b91f', Bubbels: '#c9a46a', 'Rosé': '#e8949c', Dessert: '#b87a22', Oranje: '#dc7f2c' };
 var ET_MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 var etLang = function (d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); return m ? parseInt(m[3], 10) + ' ' + ET_MAANDEN[parseInt(m[2], 10) - 1] + ' ' + m[1] : String(d || ''); };
 var etPdfNaam = function (m) { return [etDatum6(m.datum), 'Etentje', m.waar === 'thuis' ? 'Thuis' : m.waar === 'anderen' ? 'Elders' : '', String(m.gel || '').trim()].filter(Boolean).join(' - '); };
-function etBladWijn(w, s) {
-    var x = wines.filter(function (v) { return v.id === w.wijnId; })[0], h = x ? wbHerkomst(x) : '', k = x ? wbKort(x) : '', kl = x && ET_KLEUR[x.type];
+var ET_GR = '#8d8582';
+function etKaartWijn(w, s) {
     if (w.geen)
         return '<div style="font-size:' + (16 * s) + 'px;font-style:italic;color:#5c4a3f">geen wijn</div>';
-    return '<div style="margin:0 0 ' + (6 * s) + 'px"><div style="font-size:' + (18 * s) + 'px;line-height:1.2;font-weight:bold">' + (kl ? '<span style="display:inline-block;width:' + (10 * s) + 'px;height:' + (10 * s) + 'px;border-radius:50%;background:' + kl + ';border:1px solid #b9a9ab;margin-right:6px"></span>' : '') + esc(w.naam) + (w.jaar ? ' ' + esc(w.jaar) : '') + '</div>'
-        + (h ? '<div style="font-size:' + (15 * s) + 'px;color:#3a2a22;line-height:1.3">' + esc(h) + '</div>' : '')
+    var x = wines.filter(function (v) { return v.id === w.wijnId; })[0], h = x ? wbHerkomst(x) : '', k = x ? wbKort(x) : '', kl = x && ET_KLEUR[x.type];
+    return '<div style="font-size:' + (17 * s) + 'px;font-weight:bold;line-height:1.25">' + (kl ? '<span style="display:inline-block;width:' + (10 * s) + 'px;height:' + (10 * s) + 'px;border-radius:50%;background:' + kl + ';border:1px solid #b9a9ab;margin-right:7px"></span>' : '') + esc(w.naam) + (w.jaar ? ' ' + esc(w.jaar) : '') + '</div>'
+        + (h ? '<div style="font-size:' + (14 * s) + 'px;color:#3a2a22;line-height:1.3">' + esc(h) + '</div>' : '')
         + (k ? '<div style="font-size:' + (14 * s) + 'px;font-style:italic;color:#5c4a3f;line-height:1.25">' + esc(k) + '</div>' : '')
-        + (w.notitie ? '<div style="font-size:' + (14 * s) + 'px;color:#6b1a2b;line-height:1.25;margin-top:2px">Notitie: ' + esc(w.notitie) + '</div>' : '') + '</div>';
+        + (w.notitie ? '<div style="font-size:' + (14 * s) + 'px;color:#6b1a2b;line-height:1.25">Notitie: ' + esc(w.notitie) + '</div>' : '');
 }
-function etBladRij(b, s, lijnen) {
-    var c = ETKL[String(b.g || '').split(' ')[0]] || '#8a7f7a';
+function etKaartGang(b, s) {
     var paren = [];
     b.l.forEach(function (w) { var g = String(w.gerecht || '').trim(), l0 = paren[paren.length - 1]; if (g && l0 && l0.g === g)
         l0.w.push(w);
     else
         paren.push({ g: g, w: [w] }); });
-    var lijn = function (m) { var h = ''; for (var i = 0; i < lijnen; i++)
-        h += '<div style="flex:1 1 0;min-height:' + Math.round(20 * s) + 'px;border-bottom:1px solid #b8aaa4"></div>'; return '<div style="flex:1;display:flex;flex-direction:column;' + m + '">' + h + '</div>'; };
-    var prs = paren.map(function (p, i) { return '<div style="display:flex;align-items:stretch;padding:' + (4 * s) + 'px 0;' + (i ? 'border-top:1px dotted #cdbfbb' : '') + '">'
-        + '<div style="flex:1;padding-right:4px;font-size:' + (17 * s) + 'px;line-height:1.3">' + (p.g ? esc(p.g) : '<span style="color:#8a7a7c;font-style:italic;font-size:' + (13 * s) + 'px">geen gerecht ingevuld</span>') + '</div>'
-        + '<div style="width:' + (24 * s) + 'px;text-align:center;font-size:' + (18 * s) + 'px;line-height:1.1;color:' + c + ';font-weight:bold">&#8594;</div>'
-        + '<div style="flex:1;padding-left:6px">' + p.w.map(function (w) { return etBladWijn(w, s); }).join('') + '</div></div>'; }).join('');
-    return '<div style="flex:1 1 auto;display:flex;flex-direction:column;border-top:1px solid #e4d9d1;border-left:5px solid ' + c + ';padding:' + (6 * s) + 'px 0 ' + (6 * s) + 'px 10px">'
-        + '<div style="font-size:' + (12 * s) + 'px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:' + c + ';margin-bottom:2px">' + esc(b.g || 'Gang') + '</div>' + prs
-        + '<div style="display:flex;margin-top:' + (4 * s) + 'px;flex:1 1 auto">' + lijn('margin-right:' + (14 * s) + 'px') + lijn('margin-left:' + (14 * s) + 'px') + '</div></div>';
+    var lijn = '<div style="flex:1;height:1px;background:#cfc7c2"></div>';
+    var kop = '<div style="display:flex;align-items:center;justify-content:center;margin:' + (14 * s) + 'px 0 ' + (4 * s) + 'px">' + lijn + '<div style="flex:none;padding:0 14px;font-size:' + (12.5 * s) + 'px;letter-spacing:.18em;text-transform:uppercase;color:' + ET_GR + '">' + esc(b.g || 'Gang') + '</div>' + lijn + '</div>';
+    return '<div>' + kop + paren.map(function (p, i) { return '<div style="display:flex;align-items:flex-start;padding:' + (6 * s) + 'px 0;' + (i ? 'border-top:1px dotted #d9d0cb' : '') + '">'
+        + '<div style="flex:none;width:' + ET_MENU + 'px;box-sizing:border-box;padding-right:6px;font-size:' + (17 * s) + 'px;line-height:1.3">' + (p.g ? esc(p.g) : '<span style="color:#8a7a7c;font-style:italic">geen gerecht ingevuld</span>') + '</div>'
+        + '<div style="flex:none;width:26px;text-align:center;color:#a9a19d;font-size:' + (17 * s) + 'px;line-height:1.3">&#8594;</div>'
+        + '<div style="flex:1;padding-left:2px">' + p.w.map(function (w) { return etKaartWijn(w, s); }).join('') + '</div></div>'; }).join('') + '</div>';
 }
-function etBladKop(m, s, vervolg) {
-    var kop = '<div style="font-size:' + (18 * s) + 'px;color:#6b1a2b;font-weight:bold;border-bottom:3px solid #6b1a2b;padding-bottom:6px;margin-bottom:' + (8 * s) + 'px">' + esc(m.gel || 'Etentje') + (vervolg ? ' <span style="font-weight:normal;font-size:' + (13 * s) + 'px;color:#8a7a7c">(vervolg)</span>' : '') + '</div>';
-    var box = function (t, x, f) { return '<div style="flex:' + f + ';border:1px solid #c9a1a8;border-radius:4px;padding:5px 9px"><div style="font-size:' + (11 * s) + 'px;letter-spacing:.08em;color:#8a7a7c">' + t + '</div><div style="font-size:' + (14 * s) + 'px;line-height:1.3">' + x + '</div></div>'; };
-    var velden = vervolg ? '' : '<div style="display:flex;margin-bottom:' + (8 * s) + 'px">' + box('DATUM EN PLAATS', '<b>' + esc(etLang(m.datum)) + '</b><br>' + esc(etWaar(m)), 1).replace('<div style="flex:1;', '<div style="flex:1;margin-right:8px;') + box('AAN TAFEL', esc(m.namen.length ? namenZin(m.namen) : '–'), 2) + '</div>';
-    return '<div>' + kop + velden + '<div style="display:flex;font-size:' + (11 * s) + 'px;letter-spacing:.08em;color:#8a7a7c;padding:0 0 3px 15px"><div style="flex:1">MENU</div><div style="width:' + (24 * s) + 'px"></div><div style="flex:1;padding-left:6px">WIJNEN</div></div></div>';
+function etKaartKop(m, s, vervolg) {
+    return '<div><div style="font-size:' + (32 * s) + 'px;font-weight:bold;color:#6b1a2b;text-align:center;line-height:1.1">' + esc(m.gel || 'Etentje') + (vervolg ? ' <span style="font-weight:normal;font-size:' + (14 * s) + 'px;color:' + ET_GR + '">(vervolg)</span>' : '') + '</div>'
+        + (vervolg ? '' : '<div style="font-size:' + (16 * s) + 'px;text-align:center;color:#5c4a3f;margin-top:5px">' + esc(etLang(m.datum)) + ' · ' + esc(etWaar(m)) + '</div>'
+            + (m.namen.length ? '<div style="font-size:' + (14 * s) + 'px;text-align:center;color:#5c4a3f;margin-top:2px">' + esc(namenZin(m.namen)) + '</div>' : '')) + '</div>';
 }
 function etBladPages(m) {
-    var groepen = etGroepen(m.wijnen), inner = ET_W - ET_ML - ET_MR, hmax = ET_H - ET_MT - ET_MB;
+    var groepen = etGroepen(m.wijnen), inner = ET_W - ET_PAD[1] - ET_PAD[3], hmax = ET_H - ET_PAD[0] - ET_PAD[2];
     var mt = document.createElement('div');
     mt.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;width:' + inner + 'px;font-family:' + WB_F + ';color:#241b1c';
     document.body.appendChild(mt);
     var meet = function (h) { mt.innerHTML = h; return mt.firstChild.offsetHeight; };
-    var pagina = function (kop, rijen) { return '<div style="position:relative;width:' + ET_W + 'px;height:' + ET_H + 'px;box-sizing:border-box;padding:' + ET_MT + 'px ' + ET_MR + 'px ' + ET_MB + 'px ' + ET_ML + 'px;background:#fff;display:flex;flex-direction:column;font-family:' + WB_F + ';color:#241b1c">' + kop + '<div style="flex:1 1 auto;display:flex;flex-direction:column">' + rijen.join('') + '</div></div>'; };
+    var pagina = function (kop, blokken) { return '<div style="position:relative;width:' + ET_W + 'px;height:' + ET_H + 'px;box-sizing:border-box;padding:' + ET_PAD[0] + 'px ' + ET_PAD[1] + 'px ' + ET_PAD[2] + 'px ' + ET_PAD[3] + 'px;background:#fff;overflow:hidden;font-family:' + WB_F + ';color:#241b1c">' + kop + blokken.join('') + '</div>'; };
     try {
-        var sch_1 = [1, .94, .88, .82, .76, .7];
-        var sc_1 = sch_1[sch_1.length - 1], enkel = false;
+        var sch_1 = [1.08, 1, .95, .9, .85, .8, .75, .7];
         var _loop_3 = function (i) {
-            var kh = meet(etBladKop(m, sch_1[i], false));
-            var tot = kh;
-            groepen.forEach(function (b) { tot += meet(etBladRij(b, sch_1[i], 2)); });
-            if (tot <= hmax) {
-                sc_1 = sch_1[i];
-                enkel = true;
-                return "break";
-            }
+            var tot = meet(etKaartKop(m, sch_1[i], false));
+            groepen.forEach(function (b) { tot += meet(etKaartGang(b, sch_1[i])); });
+            if (tot <= hmax)
+                return { value: [pagina(etKaartKop(m, sch_1[i], false), groepen.map(function (b) { return etKaartGang(b, sch_1[i]); }))] };
         };
         for (var i = 0; i < sch_1.length; i++) {
             var state_2 = _loop_3(i);
-            if (state_2 === "break")
-                break;
+            if (typeof state_2 === "object")
+                return state_2.value;
         }
-        if (enkel)
-            return [pagina(etBladKop(m, sc_1, false), groepen.map(function (b) { return etBladRij(b, sc_1, 2); }))];
-        var paginas_1 = [];
-        var rijen_1 = [], vrij_1 = hmax - meet(etBladKop(m, sc_1, false)), eerste_1 = true;
-        var sluit_1 = function () { paginas_1.push(pagina(etBladKop(m, sc_1, !eerste_1), rijen_1)); rijen_1 = []; eerste_1 = false; vrij_1 = hmax - meet(etBladKop(m, sc_1, true)); };
-        groepen.forEach(function (b) { var h = meet(etBladRij(b, sc_1, 2)); if (h > vrij_1 && rijen_1.length)
-            sluit_1(); rijen_1.push(etBladRij(b, sc_1, 2)); vrij_1 -= h; });
-        if (rijen_1.length)
+        var sc_1 = .85, paginas_1 = [];
+        var blokken_1 = [], vrij_1 = hmax - meet(etKaartKop(m, sc_1, false)), eerste_1 = true;
+        var sluit_1 = function () { paginas_1.push(pagina(etKaartKop(m, sc_1, !eerste_1), blokken_1)); blokken_1 = []; eerste_1 = false; vrij_1 = hmax - meet(etKaartKop(m, sc_1, true)); };
+        groepen.forEach(function (b) { var h = meet(etKaartGang(b, sc_1)); if (h > vrij_1 && blokken_1.length)
+            sluit_1(); blokken_1.push(etKaartGang(b, sc_1)); vrij_1 -= h; });
+        if (blokken_1.length)
             sluit_1();
         return paginas_1;
     }
@@ -3972,7 +3961,7 @@ function etBladOpen(m) {
     pv.className = 'open';
     document.body.style.overflow = 'hidden';
     pv.scrollTop = 0;
-    wbOut = { staand: true, pages: pages, naam: etPdfNaam(m), soort: 'Etentje', o: { datum: m.datum } };
+    wbOut = { et: true, staand: true, pages: pages, naam: etPdfNaam(m), soort: 'Etentje', o: { datum: m.datum } };
 }
 // ===== Mijn PDF's: zoeken en openen (uit Drive) =====
 var pdfL = [], pdfF = { q: '', s: '' }, pdfMapUrl = '';
@@ -11019,87 +11008,23 @@ function printKlaar() {
     $('#prKlaarNee').onclick = function () { o.remove(); $('#printArea').innerHTML = ''; };
 }
 function wbSluitPv() { var pv = $('#wbpv'); pv.className = ''; pv.innerHTML = ''; document.body.style.overflow = ''; }
-function wbPrintStaand(pa) {
-    return __awaiter(this, void 0, void 0, function () {
-        var b, t0, imgs, _a, _b, h, _c, _d, e_45_1, ps0, e_46;
-        var e_45, _e;
-        return __generator(this, function (_f) {
-            switch (_f.label) {
-                case 0:
-                    b = $('#wbPrint'), t0 = b ? b.textContent : '';
-                    if (b) {
-                        b.disabled = true;
-                        b.textContent = 'Bezig …';
-                    }
-                    _f.label = 1;
-                case 1:
-                    _f.trys.push([1, 11, 12, 13]);
-                    imgs = [];
-                    _f.label = 2;
-                case 2:
-                    _f.trys.push([2, 7, 8, 9]);
-                    _a = __values(wbOut.pages), _b = _a.next();
-                    _f.label = 3;
-                case 3:
-                    if (!!_b.done) return [3 /*break*/, 6];
-                    h = _b.value;
-                    _d = (_c = imgs).push;
-                    return [4 /*yield*/, wbRaster(h, false, ET_DIM)];
-                case 4:
-                    _d.apply(_c, [_f.sent()]);
-                    _f.label = 5;
-                case 5:
-                    _b = _a.next();
-                    return [3 /*break*/, 3];
-                case 6: return [3 /*break*/, 9];
-                case 7:
-                    e_45_1 = _f.sent();
-                    e_45 = { error: e_45_1 };
-                    return [3 /*break*/, 9];
-                case 8:
-                    try {
-                        if (_b && !_b.done && (_e = _a.return)) _e.call(_a);
-                    }
-                    finally { if (e_45) throw e_45.error; }
-                    return [7 /*endfinally*/];
-                case 9:
-                    pa.innerHTML = imgs.map(function (x) { return '<div class="wbp st"><img alt="" src="data:image/jpeg;base64,' + x + '"></div>'; }).join('');
-                    return [4 /*yield*/, Promise.all([].map.call(pa.querySelectorAll('img'), function (im) { return im.complete ? 1 : new Promise(function (r) { im.onload = r; im.onerror = r; }); }))];
-                case 10:
-                    _f.sent();
-                    document.documentElement.classList.add('wbprint');
-                    window.addEventListener('afterprint', function wbKlaar() { document.documentElement.classList.remove('wbprint'); window.removeEventListener('afterprint', wbKlaar); });
-                    ps0 = $('#pgStyle');
-                    if (!ps0) {
-                        ps0 = document.createElement('style');
-                        ps0.id = 'pgStyle';
-                        document.head.appendChild(ps0);
-                    }
-                    ps0.textContent = '@page{size:A4 portrait;margin:0}';
-                    printNu();
-                    return [3 /*break*/, 13];
-                case 11:
-                    e_46 = _f.sent();
-                    toast('Printen lukt niet: ' + e_46.message, 6000);
-                    return [3 /*break*/, 13];
-                case 12:
-                    if (b) {
-                        b.disabled = false;
-                        b.textContent = t0;
-                    }
-                    return [7 /*endfinally*/];
-                case 13: return [2 /*return*/];
-            }
-        });
-    });
-}
 function wbPrintNu() {
     if (!wbOut)
         return;
     var pa = $('#printArea');
     pa.className = 'pw';
-    if (wbOut.staand) {
-        wbPrintStaand(pa);
+    if (wbOut.et) {
+        pa.innerHTML = wbOut.pages.map(function (h) { return '<div class="wbp st"><div class="wbs" style="position:relative;width:793px;height:1118px;background:#fff;overflow:hidden">' + h + '</div></div>'; }).join('');
+        document.documentElement.classList.add('wbprint');
+        window.addEventListener('afterprint', function wbKlaar() { document.documentElement.classList.remove('wbprint'); window.removeEventListener('afterprint', wbKlaar); });
+        var ps0 = $('#pgStyle');
+        if (!ps0) {
+            ps0 = document.createElement('style');
+            ps0.id = 'pgStyle';
+            document.head.appendChild(ps0);
+        }
+        ps0.textContent = '@page{size:A4 portrait;margin:0}';
+        printNu();
         return;
     }
     pa.innerHTML = (wbOut.kaas ? [wbOut.s1] : [wbOut.s1, wbOut.s2]).map(function (h, i) { return '<div class="wbp"><div class="wbs" style="' + wbSheetStijl(i ? wbDraai() : '') + '">' + h + '</div></div>'; }).join('');
@@ -11144,12 +11069,12 @@ function wbRaster(html, draai, dim) {
         img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     });
 }
-var ET_DIM = { W: 794, H: 1123, S: 3, bg: '#fff', stijl: 'position:relative;width:794px;height:1123px;box-sizing:border-box;background:#fff;overflow:hidden;font-family:' + WB_F + ';color:#241b1c;' };
+var ET_DIM = { W: 793, H: 1118, S: 3, bg: '#fff', stijl: 'position:relative;width:793px;height:1118px;box-sizing:border-box;background:#fff;overflow:hidden;font-family:' + WB_F + ';color:#241b1c;' };
 var etDatum6 = function (d) { return String(d || dagStr()).slice(2, 10).replace(/-/g, ''); };
 function wbPdfBewaar() {
     return __awaiter(this, void 0, void 0, function () {
-        var b, t0, paginas, naam, soort, dim, _a, _b, h, _c, _d, e_47_1, p1, p2, _e, j, e_48;
-        var e_47, _f;
+        var b, t0, paginas, naam, soort, dim, _a, _b, h, _c, _d, e_45_1, p1, p2, _e, j, e_46;
+        var e_45, _f;
         return __generator(this, function (_g) {
             switch (_g.label) {
                 case 0:
@@ -11158,8 +11083,8 @@ function wbPdfBewaar() {
                     b = $('#wbPdf');
                     if (!b || b.disabled)
                         return [2 /*return*/];
-                    if (wbOut.staand && gsVer < 9) {
-                        toast('Plak eerst de nieuwe Code_wijn.gs (versie 9) in je Apps Script; daarna kan dit.', 7000);
+                    if (wbOut.et && gsVer < 10) {
+                        toast('Plak eerst de nieuwe Code_wijn.gs (versie 10) in je Apps Script; daarna kan dit.', 7000);
                         return [2 /*return*/];
                     }
                     t0 = b.textContent;
@@ -11169,7 +11094,7 @@ function wbPdfBewaar() {
                 case 1:
                     _g.trys.push([1, 17, 18, 19]);
                     paginas = void 0, naam = void 0, soort = void 0;
-                    if (!wbOut.staand) return [3 /*break*/, 10];
+                    if (!wbOut.et) return [3 /*break*/, 10];
                     dim = ET_DIM;
                     paginas = [];
                     _g.label = 2;
@@ -11190,14 +11115,14 @@ function wbPdfBewaar() {
                     return [3 /*break*/, 3];
                 case 6: return [3 /*break*/, 9];
                 case 7:
-                    e_47_1 = _g.sent();
-                    e_47 = { error: e_47_1 };
+                    e_45_1 = _g.sent();
+                    e_45 = { error: e_45_1 };
                     return [3 /*break*/, 9];
                 case 8:
                     try {
                         if (_b && !_b.done && (_f = _a.return)) _f.call(_a);
                     }
-                    finally { if (e_47) throw e_47.error; }
+                    finally { if (e_45) throw e_45.error; }
                     return [7 /*endfinally*/];
                 case 9:
                     naam = wbOut.naam;
@@ -11225,8 +11150,8 @@ function wbPdfBewaar() {
                     toast('PDF opgeslagen in Drive-map "' + (j.map || 'Wijnapp backup') + '": ' + (j.bestand || ''), 6000);
                     return [3 /*break*/, 19];
                 case 17:
-                    e_48 = _g.sent();
-                    toast('PDF bewaren lukt niet: ' + e_48.message + '. Kies Printen en dan Bewaar als PDF.', 7000);
+                    e_46 = _g.sent();
+                    toast('PDF bewaren lukt niet: ' + e_46.message + '. Kies Printen en dan Bewaar als PDF.', 7000);
                     return [3 /*break*/, 19];
                 case 18:
                     b.disabled = false;
